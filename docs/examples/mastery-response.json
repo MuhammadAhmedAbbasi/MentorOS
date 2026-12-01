@@ -1,0 +1,31 @@
+{
+  "contract_version": "1",
+  "request_id": "86d37fb9-0670-5bb6-adaa-a09a78a3f19a",
+  "snapshot_version": "synthetic-v1",
+  "persistence": "not_committed",
+  "policy_version": "heuristic-v1",
+  "calculation": {
+    "new_score": "0.220",
+    "applied_delta": "-0.030",
+    "raw_delta": "-0.0300",
+    "base_delta": "-0.04",
+    "difficulty_weight": "0.75",
+    "hint_weight": "1",
+    "recency_weight": "1"
+  },
+  "attempts_count_after": 5,
+  "last_attempt_at_after": "2026-11-30T12:00:00Z",
+  "event_proposals": [
+    {
+      "event_type": "mastery_updated",
+      "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+      "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+      "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+      "attempt_id": "adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a",
+      "previous_score": "0.250",
+      "new_score": "0.220",
+      "policy_version": "heuristic-v1",
+      "idempotency_key": "mastery_updated:adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+"""Export reviewed OpenAPI and synthetic Java request/response examples."""
+
+import asyncio
+import json
+from pathlib import Path
+
+from mentoros_ai.adapters.synthetic import (
+    DEMO_TIME,
+    synthetic_assessment,
+    synthetic_context,
+    synthetic_id,
+    synthetic_turn,
+)
+from mentoros_ai.assessment.evaluator import MathEvaluator
+from mentoros_ai.assessment.service import evaluate_assessment
+from mentoros_ai.contracts.mastery import MasteryRequest
+from mentoros_ai.contracts.misconceptions import EvaluatedAttempt, MisconceptionRequest
+from mentoros_ai.main import app
+from mentoros_ai.mastery.service import propose_mastery
+from mentoros_ai.misconceptions.evidence import analyze_misconceptions
+
+
+async def export() -> None:
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    examples = docs / "examples"
+    examples.mkdir(parents=True, exist_ok=True)
+
+    def write(name, value):
+        (docs / name).write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+
+    write("openapi.json", app.openapi())
+    context = synthetic_context()
+    write("examples/learning-context.json", context.model_dump(mode="json"))
+    write("examples/context-request.json", synthetic_turn().model_dump(mode="json", include={
+        "student_id", "session_id", "subject_code", "topic_code", "snapshot_version",
+        "active_exercise_id",
+    }))
+    write("examples/tutoring-request.json", synthetic_turn(inline=True).model_dump(mode="json"))
+    from mentoros_ai.adapters.mock_backend import InMemoryContextLoader
+    from mentoros_ai.agent.service import TutoringAgentService
+
+    tutoring = await TutoringAgentService(InMemoryContextLoader([context]), MathEvaluator()).decide(
+        synthetic_turn(),
+    )
+    write("examples/tutoring-response.json", tutoring.model_dump(mode="json"))
+    evaluator = MathEvaluator()
+    existing = ()
+    for index in (0, 1):
+        assessment = synthetic_assessment(index)
+        result = await evaluate_assessment(assessment, evaluator)
+        if index == 0:
+            write("examples/assessment-request.json", assessment.model_dump(mode="json"))
+            write("examples/assessment-response.json", result.model_dump(mode="json"))
+        analysis = MisconceptionRequest(
+            student_id=context.student_id, session_id=context.session_id,
+            subject_code=context.subject_code, topic_id=assessment.topic_id,
+            topic_code=assessment.topic_code, request_id=synthetic_id(f"analyze-{index}"),
+            snapshot_version=context.snapshot_version, verified_observations=existing,
+            current_attempt=EvaluatedAttempt(
+                attempt_id=assessment.attempt_id, exercise_id=assessment.exercise_id,
+                attempted_at=DEMO_TIME, evaluation=result.internal_evaluation,
+            ),
+        )
+        proposed = analyze_misconceptions(analysis)
+        existing = (*existing, *proposed.candidate_observations)
+        write(f"examples/misconceptions-{index + 1}-request.json", analysis.model_dump(mode="json"))
+        write(f"examples/misconceptions-{index + 1}-response.json", proposed.model_dump(mode="json"))
+    mastery = MasteryRequest(
+        student_id=context.student_id, session_id=context.session_id, subject_code=context.subject_code,
+        topic_id=synthetic_id("fractions"), topic_code="fractions", snapshot_version="synthetic-v1",
+        request_id=synthetic_id("calculate"), attempt_id=synthetic_id("attempt-0"),
+        previous_score="0.250", attempts_count=4, result="incorrect", difficulty=3,
+        hints_used=0, attempted_at=DEMO_TIME,
+    )
+    write("examples/mastery-request.json", mastery.model_dump(mode="json"))
+    write("examples/mastery-response.json", propose_mastery(mastery).model_dump(mode="json"))
+
+
+if __name__ == "__main__":
+    asyncio.run(export())

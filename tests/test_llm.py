@@ -12,10 +12,10 @@ from langchain_ollama import ChatOllama
 from ollama import ResponseError
 from pydantic import ValidationError
 
-from mentoros.core.config import Settings, get_settings
-from mentoros.core.exceptions import LLMInvocationError
-from mentoros.infrastructure.llm.base import invoke_chat_model
-from mentoros.infrastructure.llm.provider import get_chat_model
+from mentoros_ai.core.config import Settings, get_settings
+from mentoros_ai.core.exceptions import LLMInvocationError
+from mentoros_ai.llm.base import invoke_chat_model
+from mentoros_ai.llm.provider import get_chat_model
 
 
 def settings(**overrides):
@@ -73,7 +73,7 @@ async def test_replaceable_model():
 @pytest.fixture
 def no_backoff(monkeypatch):
     sleep = AsyncMock()
-    monkeypatch.setattr("mentoros.infrastructure.llm.base.asyncio.sleep", sleep)
+    monkeypatch.setattr("mentoros_ai.llm.base.asyncio.sleep", sleep)
     return sleep
 
 

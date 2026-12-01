@@ -1,0 +1,2212 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MentorOS AI internal API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/tutoring/decide": {
+      "post": {
+        "summary": "Decide",
+        "operationId": "decide_internal_v1_tutoring_decide_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutoringRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutoringResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Context ownership mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Authorized context unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 256 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request or evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/v1/assessment/evaluate": {
+      "post": {
+        "summary": "Evaluate",
+        "operationId": "evaluate_internal_v1_assessment_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Context ownership mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Authorized context unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 256 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request or evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/v1/mastery/calculate": {
+      "post": {
+        "summary": "Mastery",
+        "operationId": "mastery_internal_v1_mastery_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasteryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasteryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Context ownership mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Authorized context unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 256 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request or evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/v1/misconceptions/analyze": {
+      "post": {
+        "summary": "Misconceptions",
+        "operationId": "misconceptions_internal_v1_misconceptions_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MisconceptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MisconceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Context ownership mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Authorized context unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 256 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request or evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/v1/tutoring/generate": {
+      "post": {
+        "summary": "Generate",
+        "operationId": "generate_internal_v1_tutoring_generate_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "501": {
+            "description": "Planned for Day 9",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Context ownership mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Authorized context unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 256 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request or evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnswerRules": {
+        "properties": {
+          "answer_variable": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "y",
+                  "z"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Variable",
+            "default": "x"
+          },
+          "error_patterns": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorPattern"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Error Patterns",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnswerRules"
+      },
+      "AssessmentRecord": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "incorrect",
+              "ambiguous"
+            ],
+            "title": "Result"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "equivalent",
+              "not_equivalent",
+              "unsupported_input",
+              "timeout",
+              "resource_limit",
+              "worker_failure"
+            ],
+            "title": "Reason"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "assignment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Assignment Id"
+          },
+          "submission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Submission Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result",
+          "reason",
+          "attempt_id",
+          "assignment_id",
+          "submission_id"
+        ],
+        "title": "AssessmentRecord"
+      },
+      "AssessmentRequest": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Topic Code"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "assignment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Assignment Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "submission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Submission Id"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Answer"
+          },
+          "reference_expression": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Reference Expression"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/AnswerRules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "request_id",
+          "snapshot_version",
+          "topic_id",
+          "topic_code",
+          "exercise_id",
+          "assignment_id",
+          "attempt_id",
+          "submission_id",
+          "answer",
+          "reference_expression"
+        ],
+        "title": "AssessmentRequest"
+      },
+      "AssessmentResponse": {
+        "properties": {
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "persistence": {
+            "type": "string",
+            "const": "not_committed",
+            "title": "Persistence",
+            "default": "not_committed"
+          },
+          "evaluator_version": {
+            "type": "string",
+            "const": "restricted-sympy-v1",
+            "title": "Evaluator Version",
+            "default": "restricted-sympy-v1"
+          },
+          "detector_version": {
+            "type": "string",
+            "const": "authored-match-v1",
+            "title": "Detector Version",
+            "default": "authored-match-v1"
+          },
+          "public_result": {
+            "$ref": "#/components/schemas/AssessmentRecord"
+          },
+          "internal_evaluation": {
+            "$ref": "#/components/schemas/Evaluation"
+          },
+          "event_proposals": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptProposal"
+            },
+            "type": "array",
+            "title": "Event Proposals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "snapshot_version",
+          "public_result",
+          "internal_evaluation",
+          "event_proposals"
+        ],
+        "title": "AssessmentResponse"
+      },
+      "AttemptProposal": {
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "const": "attempt_evaluated",
+            "title": "Event Type",
+            "default": "attempt_evaluated"
+          },
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "submission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Submission Id"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "incorrect",
+              "ambiguous"
+            ],
+            "title": "Result"
+          },
+          "evaluator_version": {
+            "type": "string",
+            "const": "restricted-sympy-v1",
+            "title": "Evaluator Version",
+            "default": "restricted-sympy-v1"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "topic_id",
+          "attempt_id",
+          "submission_id",
+          "result",
+          "idempotency_key"
+        ],
+        "title": "AttemptProposal"
+      },
+      "CalculationDetails": {
+        "properties": {
+          "new_score": {
+            "type": "string",
+            "title": "New Score"
+          },
+          "applied_delta": {
+            "type": "string",
+            "title": "Applied Delta"
+          },
+          "raw_delta": {
+            "type": "string",
+            "title": "Raw Delta"
+          },
+          "base_delta": {
+            "type": "string",
+            "title": "Base Delta"
+          },
+          "difficulty_weight": {
+            "type": "string",
+            "title": "Difficulty Weight"
+          },
+          "hint_weight": {
+            "type": "string",
+            "title": "Hint Weight"
+          },
+          "recency_weight": {
+            "type": "string",
+            "title": "Recency Weight"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "new_score",
+          "applied_delta",
+          "raw_delta",
+          "base_delta",
+          "difficulty_weight",
+          "hint_weight",
+          "recency_weight"
+        ],
+        "title": "CalculationDetails"
+      },
+      "Decision": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/TeachingAction"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "decision_only",
+              "assessment_unavailable",
+              "missing_active_exercise",
+              "unsupported_intent",
+              "evaluated"
+            ],
+            "title": "Status",
+            "default": "decision_only"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "reason"
+        ],
+        "title": "Decision"
+      },
+      "DiagnosticSignal": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "DiagnosticSignal"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "service_unauthorized",
+              "context_mismatch",
+              "context_unavailable",
+              "backend_unavailable",
+              "invalid_request",
+              "invalid_evidence",
+              "request_too_large",
+              "internal_error",
+              "assessment_configuration_invalid",
+              "llm_invocation_failed",
+              "generation_not_implemented"
+            ],
+            "title": "Code"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "request_id"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorPattern": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Code"
+          },
+          "expression": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Expression"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "expression"
+        ],
+        "title": "ErrorPattern"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "EvaluatedAttempt": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "attempted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Attempted At"
+          },
+          "detector_version": {
+            "type": "string",
+            "const": "authored-match-v1",
+            "title": "Detector Version",
+            "default": "authored-match-v1"
+          },
+          "evaluation": {
+            "$ref": "#/components/schemas/Evaluation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "exercise_id",
+          "attempted_at",
+          "evaluation"
+        ],
+        "title": "EvaluatedAttempt"
+      },
+      "Evaluation": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "incorrect",
+              "ambiguous"
+            ],
+            "title": "Result"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "equivalent",
+              "not_equivalent",
+              "unsupported_input",
+              "timeout",
+              "resource_limit",
+              "worker_failure"
+            ],
+            "title": "Reason"
+          },
+          "misconception_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Misconception Codes",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result",
+          "reason"
+        ],
+        "title": "Evaluation"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "service": {
+            "type": "string",
+            "const": "mentoros-ai",
+            "title": "Service",
+            "default": "mentoros-ai"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "HealthResponse"
+      },
+      "Hypothesis": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "add_numerators_and_denominators",
+              "partial_distribution"
+            ],
+            "title": "Code"
+          },
+          "detector_version": {
+            "type": "string",
+            "const": "authored-match-v1",
+            "title": "Detector Version",
+            "default": "authored-match-v1"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          },
+          "independent_exercises": {
+            "type": "integer",
+            "maximum": 101.0,
+            "minimum": 1.0,
+            "title": "Independent Exercises"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "worked_example"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "confidence",
+          "independent_exercises",
+          "confirmed",
+          "recommendation"
+        ],
+        "title": "Hypothesis"
+      },
+      "Intent": {
+        "type": "string",
+        "enum": [
+          "question",
+          "clarification",
+          "answer",
+          "unknown"
+        ],
+        "title": "Intent"
+      },
+      "LearningContext": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "topic_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Code"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          },
+          "active_exercise_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Exercise Id"
+          },
+          "mastery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MasteryEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prerequisites": {
+            "items": {
+              "$ref": "#/components/schemas/PrerequisiteContext"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Prerequisites",
+            "default": []
+          },
+          "misconceptions": {
+            "items": {
+              "$ref": "#/components/schemas/MisconceptionEvidence"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Misconceptions",
+            "default": []
+          },
+          "recent_messages": {
+            "items": {
+              "$ref": "#/components/schemas/RecentMessage"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Recent Messages",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "snapshot_version"
+        ],
+        "title": "LearningContext"
+      },
+      "MasteryEvidence": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "attempts_count": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Attempts Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score",
+          "attempts_count"
+        ],
+        "title": "MasteryEvidence"
+      },
+      "MasteryProposal": {
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "const": "mastery_updated",
+            "title": "Event Type",
+            "default": "mastery_updated"
+          },
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "previous_score": {
+            "type": "string",
+            "title": "Previous Score"
+          },
+          "new_score": {
+            "type": "string",
+            "title": "New Score"
+          },
+          "policy_version": {
+            "type": "string",
+            "const": "heuristic-v1",
+            "title": "Policy Version",
+            "default": "heuristic-v1"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "topic_id",
+          "attempt_id",
+          "previous_score",
+          "new_score",
+          "idempotency_key"
+        ],
+        "title": "MasteryProposal"
+      },
+      "MasteryRequest": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Topic Code"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "previous_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Previous Score"
+          },
+          "attempts_count": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Attempts Count"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "incorrect",
+              "ambiguous"
+            ],
+            "title": "Result"
+          },
+          "difficulty": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Difficulty"
+          },
+          "hints_used": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Hints Used"
+          },
+          "attempted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Attempted At"
+          },
+          "previous_attempt_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Attempt At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "request_id",
+          "snapshot_version",
+          "topic_id",
+          "topic_code",
+          "attempt_id",
+          "previous_score",
+          "attempts_count",
+          "result",
+          "difficulty",
+          "hints_used",
+          "attempted_at"
+        ],
+        "title": "MasteryRequest"
+      },
+      "MasteryResponse": {
+        "properties": {
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "persistence": {
+            "type": "string",
+            "const": "not_committed",
+            "title": "Persistence",
+            "default": "not_committed"
+          },
+          "policy_version": {
+            "type": "string",
+            "const": "heuristic-v1",
+            "title": "Policy Version",
+            "default": "heuristic-v1"
+          },
+          "calculation": {
+            "$ref": "#/components/schemas/CalculationDetails"
+          },
+          "attempts_count_after": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Attempts Count After"
+          },
+          "last_attempt_at_after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Attempt At After"
+          },
+          "event_proposals": {
+            "items": {
+              "$ref": "#/components/schemas/MasteryProposal"
+            },
+            "type": "array",
+            "title": "Event Proposals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "snapshot_version",
+          "calculation",
+          "attempts_count_after",
+          "last_attempt_at_after",
+          "event_proposals"
+        ],
+        "title": "MasteryResponse"
+      },
+      "MisconceptionEvidence": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "add_numerators_and_denominators",
+              "partial_distribution"
+            ],
+            "title": "Code"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/VerifiedObservation"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "observations"
+        ],
+        "title": "MisconceptionEvidence"
+      },
+      "MisconceptionRequest": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Topic Code"
+          },
+          "current_attempt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluatedAttempt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verified_observations": {
+            "items": {
+              "$ref": "#/components/schemas/VerifiedObservation"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Verified Observations",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "request_id",
+          "snapshot_version",
+          "topic_id",
+          "topic_code"
+        ],
+        "title": "MisconceptionRequest"
+      },
+      "MisconceptionResponse": {
+        "properties": {
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "persistence": {
+            "type": "string",
+            "const": "not_committed",
+            "title": "Persistence",
+            "default": "not_committed"
+          },
+          "detector_version": {
+            "type": "string",
+            "const": "authored-match-v1",
+            "title": "Detector Version",
+            "default": "authored-match-v1"
+          },
+          "candidate_observations": {
+            "items": {
+              "$ref": "#/components/schemas/VerifiedObservation"
+            },
+            "type": "array",
+            "title": "Candidate Observations"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/Hypothesis"
+            },
+            "type": "array",
+            "title": "Hypotheses"
+          },
+          "event_proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationProposal"
+            },
+            "type": "array",
+            "title": "Event Proposals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "snapshot_version",
+          "candidate_observations",
+          "hypotheses",
+          "event_proposals"
+        ],
+        "title": "MisconceptionResponse"
+      },
+      "ObservationProposal": {
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "const": "misconception_observed",
+            "title": "Event Type",
+            "default": "misconception_observed"
+          },
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Code"
+          },
+          "detector_version": {
+            "type": "string",
+            "const": "authored-match-v1",
+            "title": "Detector Version",
+            "default": "authored-match-v1"
+          },
+          "visibility": {
+            "type": "string",
+            "const": "internal",
+            "title": "Visibility",
+            "default": "internal"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "topic_id",
+          "attempt_id",
+          "exercise_id",
+          "code",
+          "idempotency_key"
+        ],
+        "title": "ObservationProposal"
+      },
+      "PrerequisiteContext": {
+        "properties": {
+          "topic_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Topic Code"
+          },
+          "mastery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MasteryEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "topic_code"
+        ],
+        "title": "PrerequisiteContext"
+      },
+      "RecentMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "student",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "RecentMessage"
+      },
+      "Route": {
+        "type": "string",
+        "enum": [
+          "conversation",
+          "answer",
+          "unsupported"
+        ],
+        "title": "Route"
+      },
+      "TeachingAction": {
+        "type": "string",
+        "enum": [
+          "explain",
+          "diagnose",
+          "practice",
+          "hint",
+          "review_prerequisite",
+          "worked_example",
+          "advance",
+          "fallback"
+        ],
+        "title": "TeachingAction"
+      },
+      "TutoringRequest": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "student_message": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Student Message"
+          },
+          "intent": {
+            "$ref": "#/components/schemas/Intent",
+            "default": "question"
+          },
+          "requested_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeachingAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "topic_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Code"
+          },
+          "active_exercise_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Exercise Id"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assessment_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "request_id",
+          "snapshot_version",
+          "student_message"
+        ],
+        "title": "TutoringRequest"
+      },
+      "TutoringResponse": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "persistence": {
+            "type": "string",
+            "const": "not_committed",
+            "title": "Persistence",
+            "default": "not_committed"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "diagnostic_signal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiagnosticSignal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "topic_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Code"
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event_proposals": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AttemptProposal"
+                },
+                {
+                  "$ref": "#/components/schemas/MasteryProposal"
+                },
+                {
+                  "$ref": "#/components/schemas/ObservationProposal"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Event Proposals",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "request_id",
+          "snapshot_version",
+          "route",
+          "diagnostic_signal",
+          "decision",
+          "topic_code"
+        ],
+        "title": "TutoringResponse"
+      },
+      "VerifiedObservation": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "const": "math",
+            "title": "Subject Code"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Topic Code"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "add_numerators_and_denominators",
+              "partial_distribution"
+            ],
+            "title": "Code"
+          },
+          "detector_version": {
+            "type": "string",
+            "const": "authored-match-v1",
+            "title": "Detector Version",
+            "default": "authored-match-v1"
+          },
+          "result": {
+            "type": "string",
+            "const": "incorrect",
+            "title": "Result",
+            "default": "incorrect"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "topic_id",
+          "topic_code",
+          "exercise_id",
+          "attempt_id",
+          "code",
+          "observed_at"
+        ],
+        "title": "VerifiedObservation"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

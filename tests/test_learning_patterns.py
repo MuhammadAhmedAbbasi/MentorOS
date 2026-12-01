@@ -5,12 +5,12 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from mentoros.core.exceptions import AssessmentError
-from mentoros.domains.assessment.evaluator import MathEvaluator
-from mentoros.domains.assessment.schemas import AnswerRules, ErrorPattern, Evaluation
-from mentoros.domains.memory.misconception_policy import confidence_for_support
-from mentoros.domains.tutoring.schemas.decisions import DiagnosticSignal, TeachingAction
-from mentoros.domains.tutoring.services.strategy import choose_action
+from mentoros_ai.assessment.evaluator import MathEvaluator
+from mentoros_ai.assessment.schemas import AnswerRules, ErrorPattern, Evaluation
+from mentoros_ai.contracts.decisions import DiagnosticSignal, TeachingAction
+from mentoros_ai.core.exceptions import AssessmentError
+from mentoros_ai.misconceptions.policy import confidence_for_support
+from mentoros_ai.teaching.strategy import choose_action
 
 
 @pytest.mark.parametrize("answer, result, codes", [

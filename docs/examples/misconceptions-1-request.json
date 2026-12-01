@@ -1,0 +1,24 @@
+{
+  "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+  "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+  "subject_code": "math",
+  "contract_version": "1",
+  "request_id": "f16d78b6-1bf4-59ad-862c-4b6897262612",
+  "snapshot_version": "synthetic-v1",
+  "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+  "topic_code": "fractions",
+  "current_attempt": {
+    "attempt_id": "adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a",
+    "exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+    "attempted_at": "2026-11-30T12:00:00Z",
+    "detector_version": "authored-match-v1",
+    "evaluation": {
+      "result": "incorrect",
+      "reason": "not_equivalent",
+      "misconception_codes": [
+        "add_numerators_and_denominators"
+      ]
+    }
+  },
+  "verified_observations": []
+}

@@ -1,0 +1,35 @@
+{
+  "contract_version": "1",
+  "request_id": "db03b997-f458-5c4b-90f5-d9534d678107",
+  "snapshot_version": "synthetic-v1",
+  "persistence": "not_committed",
+  "evaluator_version": "restricted-sympy-v1",
+  "detector_version": "authored-match-v1",
+  "public_result": {
+    "result": "incorrect",
+    "reason": "not_equivalent",
+    "attempt_id": "adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a",
+    "assignment_id": "1b88b7ac-f529-538c-a91e-94e0bf389cef",
+    "submission_id": "74cc4ce2-901d-5870-9bcf-be4c30f9775e"
+  },
+  "internal_evaluation": {
+    "result": "incorrect",
+    "reason": "not_equivalent",
+    "misconception_codes": [
+      "add_numerators_and_denominators"
+    ]
+  },
+  "event_proposals": [
+    {
+      "event_type": "attempt_evaluated",
+      "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+      "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+      "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+      "attempt_id": "adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a",
+      "submission_id": "74cc4ce2-901d-5870-9bcf-be4c30f9775e",
+      "result": "incorrect",
+      "evaluator_version": "restricted-sympy-v1",
+      "idempotency_key": "attempt_evaluated:adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a"
+    }
+  ]
+}

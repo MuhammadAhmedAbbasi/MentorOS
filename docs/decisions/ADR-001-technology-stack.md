@@ -1,3 +1,5 @@
+> Historical integrated-app ADR, preserved for rationale. Current runtime boundaries and paths: [standalone architecture](../architecture.md).
+
 # ADR-001 — Technology Stack
 
 **Date:** 2026-11-20

@@ -1,0 +1,46 @@
+{
+  "contract_version": "1",
+  "request_id": "f16d78b6-1bf4-59ad-862c-4b6897262612",
+  "snapshot_version": "synthetic-v1",
+  "persistence": "not_committed",
+  "detector_version": "authored-match-v1",
+  "candidate_observations": [
+    {
+      "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+      "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+      "subject_code": "math",
+      "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+      "topic_code": "fractions",
+      "exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+      "attempt_id": "adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a",
+      "code": "add_numerators_and_denominators",
+      "detector_version": "authored-match-v1",
+      "result": "incorrect",
+      "observed_at": "2026-11-30T12:00:00Z"
+    }
+  ],
+  "hypotheses": [
+    {
+      "code": "add_numerators_and_denominators",
+      "detector_version": "authored-match-v1",
+      "confidence": "0.400",
+      "independent_exercises": 1,
+      "confirmed": false,
+      "recommendation": null
+    }
+  ],
+  "event_proposals": [
+    {
+      "event_type": "misconception_observed",
+      "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+      "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+      "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+      "attempt_id": "adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a",
+      "exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+      "code": "add_numerators_and_denominators",
+      "detector_version": "authored-match-v1",
+      "visibility": "internal",
+      "idempotency_key": "misconception_observed:825c6e5c-23b5-5f87-aeed-ba63ebfb34fb:add_numerators_and_denominators:2ddc7152-fb5d-5753-9f34-fa0657301abf"
+    }
+  ]
+}
