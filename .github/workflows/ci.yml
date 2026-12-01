@@ -45,6 +45,9 @@ jobs:
       - name: Ruff lint
         run: ruff check src tests scripts migrations
 
+      - name: Type check tutoring and LLM modules
+        run: mypy src/mentoros/domains/tutoring src/mentoros/infrastructure/llm
+
       - name: Create test database
         run: PGPASSWORD=mentoros psql -h localhost -U mentoros -d mentoros -c "CREATE DATABASE mentoros_test"
 

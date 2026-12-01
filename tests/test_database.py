@@ -226,6 +226,31 @@ async def test_message_cannot_reference_another_students_session(session):
         await session.flush()
 
 
+async def test_attempt_cannot_reference_another_students_session(session):
+    ids = await _seeded(session)
+    owner, tutoring = await _student_session(session)
+    other_student = Student(display_name="Other Student")
+    exercise = Exercise(
+        topic_id=ids["linear_equations"], question_text="Solve x + 1 = 3",
+        answer_expression="2", difficulty=1,
+    )
+    session.add_all([other_student, exercise])
+    await session.flush()
+
+    # An owner attempt succeeds, so the later failure isolates the ownership FK.
+    session.add(ExerciseAttempt(
+        exercise_id=exercise.id, student_id=owner.id, session_id=tutoring.id,
+        student_answer="2", result="correct",
+    ))
+    await session.flush()
+    session.add(ExerciseAttempt(
+        exercise_id=exercise.id, student_id=other_student.id, session_id=tutoring.id,
+        student_answer="2", result="correct",
+    ))
+    with pytest.raises(IntegrityError, match="fk_exercise_attempts_student_session"):
+        await session.flush()
+
+
 async def test_topic_code_unique_per_subject_not_globally(session):
     """Two different subjects can share a topic code without conflict."""
     await _seeded(session)

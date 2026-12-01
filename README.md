@@ -12,9 +12,10 @@ Agentic AI-powered personalized learning operating system. MentorOS provides eve
 
 - Python 3.12+
 - Docker Desktop (for PostgreSQL)
-- [Ollama](https://ollama.com) with `qwen3.5:9b` pulled locally
+- [Ollama](https://ollama.com) with `qwen3.5:9b` for future generated tutoring responses;
+  the Day 4 graph, health endpoint, and unit tests do not require it
 
-Pull the model before running:
+Pull the model before making real LLM calls:
 ```bash
 ollama pull qwen3.5:9b
 ```
@@ -55,9 +56,11 @@ Key variables:
 |---|---|---|
 | `DATABASE_URL` | `postgresql+asyncpg://mentoros:mentoros@localhost:5433/mentoros` | Async PostgreSQL URL |
 | `TEST_DATABASE_URL` | `postgresql+asyncpg://mentoros:mentoros@localhost:5433/mentoros_test` | Database used by `tests/test_database.py` |
-| `LLM_PROVIDER` | `ollama` | `ollama` or `anthropic` |
+| `LLM_PROVIDER` | `ollama` | Only `ollama` is implemented; other providers raise a clear error |
 | `LLM_MODEL` | `qwen3.5:9b` | Model name for the chosen provider |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama server |
+| `LLM_TIMEOUT_SECONDS` | `60` | Per-attempt timeout, 1–300 seconds |
+| `LLM_MAX_RETRIES` | `2` | Additional transient-failure attempts, 0–5 |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, or `ERROR` |
 
 ---
@@ -96,6 +99,11 @@ After changing ORM models, generate a migration and review it before applying:
 alembic revision --autogenerate -m "describe the change"
 ```
 
+Rolling back revision `36aa5d9d7496` restores globally unique topic codes. Rollback
+fails if different subjects now share a topic code; resolve those conflicts before
+attempting it. PostgreSQL rolls back that migration atomically on failure. Perform
+destructive migration checks only on disposable databases, as the migration tests do.
+
 ---
 
 ## Running the API
@@ -124,7 +132,16 @@ docker exec mentoros_db psql -U mentoros -d mentoros -c "CREATE DATABASE mentoro
 ```bash
 pytest -q
 ```
-If the test database is unreachable, the database tests are skipped rather than failing.
+If PostgreSQL is unreachable locally, database tests are skipped. With `CI=true`,
+connection failures fail the suite. Migration tests create and remove uniquely named
+`mentoros_migration_*` databases on the test server, so the test role needs `CREATEDB`
+permission. They never downgrade the development or existing test database.
+
+Run just the deterministic tutoring and mocked LLM tests without PostgreSQL or Ollama:
+
+```bash
+pytest tests/test_tutoring.py tests/test_llm.py -q
+```
 
 Run with verbose output:
 ```bash
@@ -133,8 +150,22 @@ pytest tests/ -v
 
 Run linting:
 ```bash
-ruff check src tests
+ruff check src tests scripts migrations
+mypy src/mentoros/domains/tutoring src/mentoros/infrastructure/llm
 ```
+
+## Day 4 Graph Development
+
+```bash
+python scripts/inspect_tutoring_graph.py
+```
+
+This synthetic run returns an intent route, diagnosis, and structured teaching
+decision. For application-side invocation, construct `TutoringState` and call
+`await build_tutoring_graph(loader).ainvoke(state.model_dump())` with a read-only,
+authorized `ContextLoader`. No public tutoring endpoint is exposed yet. Persistence,
+checkpointing, assessment, mastery updates, and generated responses remain later
+milestones. See [the workflow design](docs/architecture/ai-workflow.md).
 
 ---
 

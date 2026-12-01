@@ -2,9 +2,9 @@
 
 ## Current Status
 
-**Day:** 3
+**Day:** 4
 **Task:** Complete
-**Date:** 2026-11-22
+**Date:** 2026-12-01
 
 ---
 
@@ -130,7 +130,95 @@
 
 - Docker CLI is not on the default PATH in new terminals; add `C:\Users\Administrator\AppData\Local\Programs\DockerDesktop\resources\bin` to the user PATH.
 - Two native PostgreSQL services are installed (16 stopped, 19 running). They are not used by MentorOS and can be uninstalled.
-- CI changes are untested until the first push runs on GitHub.
+- At the Day 3 handoff, CI was awaiting remote verification; the successful run
+  was confirmed during Day 4 (see below).
+
+---
+
+## Day 4 — LangGraph Tutoring Foundation ✓
+
+### Repository Audit
+
+- Started from a clean `main` at `cd5b525707e0ebc33b449cf589f5691563b70820`.
+- Working branch: `feature/day4-tutoring-foundation`.
+- Used `mentorenv` (Python 3.12.8); the default shell Python is 3.10 and is unsuitable.
+- Baseline: editable installation and Ruff passed; `pytest -q` reported **9 passed,
+  9 skipped** while Docker PostgreSQL was stopped. Started the existing Compose
+  database for subsequent integration verification.
+- Confirmed the existing commit's GitHub workflow **completed successfully**:
+  https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/45107690041
+  This resolves the earlier Day 3 CI uncertainty. Day 4 results below describe local
+  verification; check GitHub Actions for the published branch's remote CI result.
+
+### Implemented
+
+- Pydantic `TutoringState` with UUID identity, explicit intent/action enums, bounded
+  input, typed context snapshots, diagnosis, route, and structured `Decision` output.
+  Answer keys and assessment results are absent from execution state.
+- Read-only async `ContextLoader` protocol with student/session/subject/topic scope
+  checks. Per-turn outputs reset on load; partial node updates preserve input.
+  The loader contract requires ownership authorization and active exercise validation;
+  the synthetic development loader is not an authentication mechanism.
+- A real compiled LangGraph DAG with conditional conversation, answer, and unknown
+  intent paths. Numeric messages alone never imply answer submission. The graph
+  ends after deterministic planning or an explicit unavailable/unsupported outcome.
+- Evidence-based diagnosis: no evaluated attempts means unknown; thresholds are
+  0.3 and 0.65. Prerequisite gaps require attempts and a score below 0.4.
+- Deterministic action selection with explicit hint priority for an active exercise,
+  prerequisite review, student requests, and safe fallback. High mastery defaults
+  to practice; advancement requires an explicit request and sufficient evidence.
+- Settings-driven `get_chat_model()` returns an Ollama `BaseChatModel` without
+  contacting a server. Unsupported providers fail clearly. Settings validate model,
+  HTTP(S) URL, timeout (1–300 seconds), and retries (0–5 additional attempts).
+- `invoke_chat_model()` applies per-attempt async timeout and bounded backoff.
+  Only transient connection/timeouts and HTTP 429/500/502/503/504 retry. Permanent
+  failures stop immediately; cancellation propagates; no tools or writes execute.
+- `scripts/inspect_tutoring_graph.py` supplies a synthetic, local invocation rather
+  than a public stub endpoint. Updated README, environment example, and workflow
+  design to describe the implemented scope and remove answer-key contradictions.
+- Repaired the existing migration's downgrade ordering, preserving dependent FK
+  removal before the session unique constraint. Added exercise-attempt ownership
+  regression coverage and actual Alembic round-trip tests on fresh temporary databases.
+- CI now type-checks tutoring and LLM modules in addition to lint and the full suite.
+
+### Final Verification
+
+| Check | Observed result |
+|---|---|
+| `pip install -e ".[dev]"` using `mentorenv` | Passed |
+| `CI=true pytest -q` | **102 passed, 0 failed, 0 skipped** |
+| Tutoring and mocked LLM tests | 81 tests; no database or Ollama required |
+| Existing smoke and curriculum/database tests, including new ownership regression | 19 passed |
+| Disposable PostgreSQL migration tests | 2 passed |
+| `ruff check src tests scripts migrations` | Passed |
+| `mypy src/mentoros/domains/tutoring src/mentoros/infrastructure/llm` | Passed, 15 source files |
+| Explicit FastAPI startup → health request → shutdown | HTTP 200; `{"status":"ok","version":"0.1.0"}` |
+| `python scripts/inspect_tutoring_graph.py` | Conversation → unknown → diagnose; `decision_only` |
+| Migration `head → previous → head → base → head`, with `alembic check` | Passed; no schema drift |
+| Rollback with duplicate topic codes across subjects | Expected uniqueness failure; upgraded schema preserved atomically |
+| `git diff --check` | Passed |
+
+Migration tests create uniquely named `mentoros_migration_*` databases and remove
+them afterward; they do not downgrade development or pre-existing test databases.
+The test role needs database creation permission. Database connection failures
+fail in CI and may skip locally; none were skipped in the final run.
+
+### Limitations and Day 5 Handoff
+
+- No unresolved local verification blockers. Remote CI for the published commit
+  must be checked separately. Actual Ollama inference has not been exercised; provider
+  construction, timeout, retry, error, and cancellation behavior use fake models.
+- There is no database-backed context loader, real session authorization, public
+  tutoring API, checkpointer, assessment evaluator, memory writer, mastery updater,
+  or generated tutoring response in Day 4. Decisions do not imply these occurred.
+- Reverting to globally unique topic codes can fail once subjects share a code;
+  conflicting data must be resolved before rollback. No automated data deletion
+  or renaming was introduced.
+- Day 5 should implement session create/resume, authorized recent-context loading,
+  message persistence, and PostgreSQL checkpointing scoped by student and session.
+  Preserve the absence of answer keys from checkpoints and the ownership constraints.
+- Assessment, mastery updates, misconception persistence, and generated responses
+  remain assigned to their later roadmap milestones.
 
 ---
 
