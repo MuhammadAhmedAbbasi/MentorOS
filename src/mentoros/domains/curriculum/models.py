@@ -63,7 +63,10 @@ class Misconception(Base):
     """Catalog of known misconception types for a topic. Not student-specific."""
 
     __tablename__ = "misconceptions"
-    __table_args__ = (UniqueConstraint("topic_id", "code"),)
+    __table_args__ = (
+        UniqueConstraint("topic_id", "code"),
+        UniqueConstraint("topic_id", "id", name="uq_misconceptions_topic_identity"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     topic_id: Mapped[uuid.UUID] = mapped_column(

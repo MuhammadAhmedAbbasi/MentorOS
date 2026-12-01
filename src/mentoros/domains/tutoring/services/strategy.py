@@ -27,6 +27,7 @@ def choose_action(
     requested_action: TeachingAction | None = None,
     student_message: str = "",
     has_active_exercise: bool = False,
+    confirmed_misconception: bool = False,
 ) -> Decision:
     if signal not in set(DiagnosticSignal):
         return Decision(action=TeachingAction.FALLBACK, reason="invalid_diagnostic_signal")
@@ -47,6 +48,8 @@ def choose_action(
         return Decision(action=requested_action, reason="explicit_student_request")
     if signal == DiagnosticSignal.UNKNOWN:
         return Decision(action=TeachingAction.DIAGNOSE, reason="no_evaluated_evidence")
+    if confirmed_misconception:
+        return Decision(action=TeachingAction.WORKED_EXAMPLE, reason="repeated_error_pattern_evidence")
     if requested_action == TeachingAction.ADVANCE and signal == DiagnosticSignal.HIGH:
         return Decision(action=TeachingAction.ADVANCE, reason="advance_requested_with_high_mastery")
     if signal in {DiagnosticSignal.LOW, DiagnosticSignal.MEDIUM}:

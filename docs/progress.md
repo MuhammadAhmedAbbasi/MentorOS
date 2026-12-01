@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Day:** 7
+**Day:** 8
 **Task:** Complete
 **Date:** 2026-12-01
 
@@ -461,6 +461,98 @@ checkpointed; recent conversation text is loaded fresh from `messages` each turn
   audit metadata, so rollback on a populated database requires deliberate review.
 - The results above describe local verification. Check GitHub Actions for the
   published Day 7 branch's remote CI result.
+
+---
+
+## Day 8 — Misconception Tracking and Structured Learning Memory
+
+### Audit and Implementation
+
+- Started from clean Day 7 commit `e15e971` on `feature/day8-learning-memory`.
+  Baseline full suite: **273 passed, zero skips**. Existing summary/event models had
+  no per-attempt misconception provenance or application event writer.
+- Added bounded, authored incorrect-answer signature matching inside the existing
+  isolated SymPy worker. Configuration allows at most three distinct catalog codes
+  and expressions per exercise. The evaluator validates patterns against the same
+  restricted grammar and rejects signatures equal to the correct answer or to one
+  another. It emits suggestions only for evaluated incorrect answers.
+- Chose deterministic authored matching for this milestone; general LLM-assisted
+  detection is deliberately deferred. This gives reproducible evidence and keeps CI
+  independent of Ollama. A wrong answer matching a pattern is a hypothesis about
+  behavior, not proof of the mental cause of the error.
+- Added four exercises and two catalog patterns: fraction numerator/denominator
+  addition and partial distribution. `seed_learning_patterns.py` installs them
+  idempotently without overwriting reference keys. Selection now prefers unseen
+  exercises before nearest difficulty, supporting independent observations.
+- Attempts persist internal matched codes and detector version `authored-match-v1`;
+  the public answer record excludes suggestions. Pattern expressions/answer keys
+  never enter graph state, checkpoints, events, or observation records.
+- Added `misconception_observations` with compound owned attempt/exercise and
+  topic/catalog foreign keys. A unique student/catalog/exercise key allows one
+  support item per distinct question; a unique attempt/catalog key protects replay.
+- The existing graph memory handler records misconception observations/summaries
+  after mastery under the same student/topic lock and transaction. Observation and
+  event failure therefore rolls back attempts, scores, audit, messages, assignment
+  completion, and checkpoints. Replays and concurrent submissions remain idempotent.
+- Confidence policy: one distinct question = 0.400 (internal); two = 0.600;
+  three = 0.800; four or more capped at 0.900. Confirmation requires at least two
+  verified observations and matching summary support, not summary fields alone.
+- The context reader now loads only confirmed patterns, fixing the old path that
+  included single observations. Confirmed evidence can select a worked example;
+  explicit requests, active-exercise hints, prerequisite review, and unknown-state
+  diagnosis keep priority. No generated teaching text is fabricated.
+- Added typed append-only event writes for evaluated attempts, mastery updates,
+  and internal misconception observations. Idempotency keys derive from evidence IDs.
+  Payloads have bounded IDs/result/score/version metadata without raw answer text,
+  reference expressions, prompts, or conversation history copies.
+- Added paginated confirmed-memory and assessment/mastery-event GET endpoints,
+  scoped to the current development identity. Unconfirmed observations never appear
+  on student-facing feeds. Page size is limited to 50; context loads at most three
+  confirmed patterns. Production mode rejects the existing UUID identity stub.
+- Migration `d8c124b73052` adds provenance and catalog consistency, and changes
+  learning-event ownership to a compound session FK with cascading deletion. Legacy
+  summaries are retained but not confirmed without evidence. Invalid legacy
+  topic/ownership rows block migration rather than being silently rewritten.
+- Student deletion removes observations, summaries, events, and attempts. Session
+  deletion removes its events and attempt-linked support. A stale summary is hidden
+  after support deletion until a new observation recomputes the aggregate.
+
+### Verification
+
+| Final check | Observed result |
+|---|---|
+| `CI=true pytest -q` | **307 passed, 0 failed, 0 skipped**, 137.56 seconds |
+| New authored detection/policy tests | 16 passed |
+| New learning-memory PostgreSQL/API tests | 18 passed |
+| Ruff (`src tests scripts migrations`) | Passed |
+| mypy (domain services, graph, API, infrastructure) | Passed; 49 source files |
+| `pip install -e ".[dev]"` | Passed |
+| Migration round trips/schema drift and saver compatibility | Passed |
+| Actual API startup → two evaluated pattern errors → confirmed memory → teaching selection → shutdown | Passed |
+| Fresh Python process retrieves confirmed memory and adapts teaching | Passed |
+| Day 4 synthetic graph and `git diff --check` | Passed |
+
+- Tests retain Day 5–7 transaction, replay, restart, evaluation-timeout, and mastery
+  regressions. New cases cover real two-question detection, no-confidence inflation,
+  concurrent independent support, rollback, context gating, fresh-process teaching
+  adaptation, deletion, catalog scope, events and API privacy.
+
+### Known Limits and Day 9 Handoff
+
+- Only two authored patterns/four examples are supported. Unmatched incorrect
+  answers remain unknown; no universal misconception detector is claimed.
+- Confidence values are explicit heuristics, not calibrated probabilities. Distinct
+  exercise IDs avoid trivial repeats but do not guarantee psychometric independence.
+- Later correct answers do not automatically resolve a misconception or decay its
+  confidence. This needs an explicit evidence-backed resolution policy later.
+- Events are append-only by service convention; no DB immutability trigger is added.
+  Only new processed attempts produce events; legacy attempts are not backfilled.
+- New DDL is verified on disposable databases. Development databases require
+  `alembic upgrade head` plus the existing seed scripts and the new pattern seed.
+- Day 9 can consume confirmed scoped context for LLM-generated teaching. Preserve
+  the answer-key/checkpoint boundary and never present hypotheses as established
+  diagnoses. The results above describe local verification; check GitHub Actions
+  for the published Day 8 branch's remote CI result.
 
 ---
 

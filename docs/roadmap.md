@@ -80,11 +80,15 @@ across sessions. See [progress.md](progress.md) for the observed verification re
 
 ### Day 8 — Misconception Recording and Long-Term Memory
 - `Misconception`, `StudentMisconception` models
-- Misconception detection in `evaluate_answer` (LLM-assisted, low confidence)
+- Misconception detection in `evaluate_answer` (initially authored patterns; general LLM-assisted detection deferred)
 - Upsert in `update_memory`
 - Memory retrieval service (recent misconceptions for context window)
 - `learning_events` append-only logger
 - Student data isolation tests
+
+Implemented on `feature/day8-learning-memory`: distinct-exercise evidence ledger,
+confidence-gated confirmed retrieval, atomic/idempotent events, and context-driven
+worked-example selection. See [progress.md](progress.md) for verification and limits.
 
 ### Day 9 — Personalized Teaching Decisions
 - `generate_response` node wired to real LLM via provider abstraction

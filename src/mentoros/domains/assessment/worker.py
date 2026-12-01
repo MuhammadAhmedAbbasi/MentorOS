@@ -7,6 +7,7 @@ from multiprocessing.connection import Connection
 
 def evaluate_worker(
     pipe: Connection, answer: str, expected: str, variable: str | None, timeout: float,
+    patterns: tuple[tuple[str, str], ...] = (),
 ) -> None:
     try:
         if sys.platform != "win32":
@@ -19,8 +20,17 @@ def evaluate_worker(
 
         from mentoros.domains.assessment.parser import MathInputError, parse_math
 
+        def equivalent(left, right):
+            difference = left - right
+            variables = sorted(difference.free_symbols, key=str)
+            return Poly(difference, *variables).is_zero if variables else difference == 0
+
         try:
             reference = parse_math(expected, answer_variable=variable)
+            parsed_patterns = [(code, parse_math(expression, answer_variable=variable)) for code, expression in patterns]
+            for index, (_code, pattern) in enumerate(parsed_patterns):
+                if equivalent(pattern, reference) or any(equivalent(pattern, earlier) for _, earlier in parsed_patterns[:index]):
+                    raise MathInputError("Authored error patterns must be distinct incorrect expressions")
         except MathInputError:
             pipe.send(("invalid_reference", "invalid_reference"))
             return
@@ -29,10 +39,13 @@ def evaluate_worker(
         except MathInputError:
             pipe.send(("ambiguous", "unsupported_input"))
             return
-        difference = candidate - reference
-        variables = sorted(difference.free_symbols, key=str)
-        equivalent = Poly(difference, *variables).is_zero if variables else difference == 0
-        pipe.send(("correct", "equivalent") if equivalent else ("incorrect", "not_equivalent"))
+        correct = equivalent(candidate, reference)
+        matches = []
+        if not correct:
+            for code, pattern in parsed_patterns:
+                if equivalent(candidate, pattern):
+                    matches.append(code)
+        pipe.send(("correct", "equivalent", ()) if correct else ("incorrect", "not_equivalent", tuple(matches)))
     except (MemoryError, RecursionError):
         pipe.send(("ambiguous", "resource_limit"))
     except (ArithmeticError, ValueError, TypeError):

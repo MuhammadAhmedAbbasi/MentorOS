@@ -18,10 +18,11 @@ from mentoros.domains.assessment.worker import evaluate_worker
 
 def _run_worker(
     answer: str, expected: str, variable: str | None, timeout: float, stopped: threading.Event,
-) -> tuple[str, str]:
+    patterns: tuple[tuple[str, str], ...] = (),
+) -> tuple[str, str] | tuple[str, str, tuple[str, ...]]:
     context = multiprocessing.get_context("spawn")
     receive, send = context.Pipe(duplex=False)
-    process = context.Process(target=evaluate_worker, args=(send, answer, expected, variable, timeout))
+    process = context.Process(target=evaluate_worker, args=(send, answer, expected, variable, timeout, patterns))
     started = False
     try:
         deadline = time.monotonic() + timeout
@@ -73,15 +74,20 @@ class MathEvaluator:
                 return Evaluation(result="ambiguous", reason="timeout")
             task = asyncio.create_task(asyncio.to_thread(
                 _run_worker, answer, expected, rules.answer_variable, remaining, stopped,
+                tuple((item.code, item.expression) for item in rules.error_patterns),
             ))
             try:
-                result, reason = await asyncio.shield(task)
+                outcome = await asyncio.shield(task)
             except asyncio.CancelledError:
                 stopped.set()
                 await asyncio.shield(task)
                 raise
         finally:
             self._slots.release()
+        result, reason = outcome[:2]
         if result == "invalid_reference":
             raise AssessmentError("Exercise answer configuration is unsupported")
-        return Evaluation.model_validate({"result": result, "reason": reason})
+        return Evaluation.model_validate({
+            "result": result, "reason": reason,
+            "misconception_codes": outcome[2] if len(outcome) == 3 else (),
+        })

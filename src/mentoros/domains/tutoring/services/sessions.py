@@ -16,8 +16,11 @@ from mentoros.domains.assessment.schemas import (
     Evaluator,
 )
 from mentoros.domains.assessment.service import AssignmentService
+from mentoros.domains.memory.learning_schemas import LearningEventPage, MisconceptionMemory
+from mentoros.domains.memory.learning_service import LearningMemoryService
 from mentoros.domains.memory.mastery_schemas import ProgressHistory, TopicProgress
 from mentoros.domains.memory.mastery_service import MasteryService
+from mentoros.domains.memory.misconception_service import MisconceptionMemoryReader
 from mentoros.domains.memory.schemas import SessionRecord
 from mentoros.domains.memory.service import SessionService, thread_id
 from mentoros.domains.tutoring.graph.graph import build_tutoring_graph
@@ -60,6 +63,19 @@ class TutoringSessions:
             return await MasteryService(session).history(
                 student_id, subject_code, topic_code, limit=limit, before_sequence=before_sequence,
             )
+
+    async def misconceptions(
+        self, student_id: UUID, subject_code: str, topic_code: str, *,
+        limit: int = 20, after_id: UUID | None = None,
+    ) -> MisconceptionMemory:
+        async with self.engine.begin() as connection, AsyncSession(bind=connection) as session:
+            return await MisconceptionMemoryReader(session).confirmed(
+                student_id, subject_code, topic_code, limit=limit, after_id=after_id,
+            )
+
+    async def learning_events(self, student_id: UUID, *, limit: int = 20, before_id: int | None = None) -> LearningEventPage:
+        async with self.engine.begin() as connection, AsyncSession(bind=connection) as session:
+            return await LearningMemoryService(session).events(student_id, limit=limit, before_id=before_id)
 
     async def resume(self, student_id: UUID, session_id: UUID) -> SessionView:
         async with self.engine.begin() as connection, AsyncSession(bind=connection) as session:
@@ -196,6 +212,9 @@ class TutoringSessions:
                     if state.assessment is None:
                         raise MentorOSError("No evaluated attempt to update mastery")
                     change = await mastery.apply(student_id, session_id, state.assessment.attempt_id)
+                    await LearningMemoryService(session).record(
+                        student_id, session_id, state.assessment.attempt_id, change,
+                    )
                     return change.update_id
 
                 saver = await transactional_saver(connection)

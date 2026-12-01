@@ -164,7 +164,9 @@ A catalog of known misconception types per topic. Shared, not student-specific.
 | description | text | |
 
 ### `student_misconceptions`
-A student exhibiting a misconception. Confidence-gated; not surfaced until evidence_count >= 2.
+Summary of a possible student error pattern. Day 8 visibility requires confidence
+≥0.600, at least two independent exercise observations, and a matching ledger count.
+Legacy summaries without supporting observations are retained but never confirmed.
 
 | column | type | notes |
 |---|---|---|
@@ -178,6 +180,29 @@ A student exhibiting a misconception. Confidence-gated; not surfaced until evide
 | last_seen_at | timestamptz | default now() |
 | UK | (student_id, misconception_id) | one row per pair |
 
+The compound topic/catalog foreign key prevents a summary from claiming another
+topic's misconception. New summary confidence is min(0.9, 0.4+0.2*(count-1)).
+
+### `misconception_observations` (Day 8)
+
+| column | type | notes |
+|---|---|---|
+| id | UUID PK | observation identity |
+| student_id | UUID FK | cascades with student |
+| topic_id, misconception_id | UUID | compound catalog FK; wrong-topic references rejected |
+| attempt_id, exercise_id | UUID | compound FK with student_id to exact owned attempt/exercise |
+| detector_version | text | authored-match-v1 |
+| observed_at | timestamptz | original attempt timestamp |
+| created_at | timestamptz | insertion timestamp |
+| UK | student_id, misconception_id, exercise_id | one support per distinct authored exercise |
+| UK | attempt_id, misconception_id | no repeated evidence from a submission |
+
+Observations do not contain student answers, reference expressions, or error-pattern
+expressions. Attempts hold only the matched catalog codes and detector version in
+new `misconception_codes`/`detector_version` fields. Exercise rule patterns remain
+private server configuration. Student/session deletion cascades to observations
+through the owned attempt. A summary with removed support is hidden until recomputed.
+
 ### `learning_events`
 Append-only event log for observability and replay. Not authoritative for state; derived tables are.
 
@@ -186,8 +211,14 @@ Append-only event log for observability and replay. Not authoritative for state;
 | id | bigserial PK | |
 | student_id | UUID | indexed |
 | session_id | UUID | nullable |
-| event_type | text | e.g. "attempt", "mastery_update", "misconception_observed" |
+| event_type | text | Day 8 writes attempt_evaluated, mastery_updated, misconception_observed |
 | idempotency_key | text unique | nullable; caller-supplied so retried writes don't duplicate events |
+
+Day 8 events use a compound `(student_id,session_id)` ownership FK; session deletion
+cascades its events rather than leaving an orphaned private history. New typed
+payloads contain only IDs, result/score metadata, and version labels. Observation
+events are internal and excluded from the student-facing event feed. The service
+appends events only; this is an application convention, not a DB immutability trigger.
 | payload | jsonb | event-specific data |
 | created_at | timestamptz | default now() |
 

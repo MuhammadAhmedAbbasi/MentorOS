@@ -93,6 +93,7 @@ The container publishes PostgreSQL on host port **5433**, so it does not clash w
 alembic upgrade head                 # create / update all tables
 python scripts/seed_curriculum.py    # load the 10 mathematics topics (safe to re-run)
 python scripts/seed_exercises.py     # install 10 authored math exercises (safe to re-run)
+python scripts/seed_learning_patterns.py # install 4 Day 8 pattern exercises and catalog entries
 ```
 
 After changing ORM models, generate a migration and review it before applying:
@@ -192,6 +193,44 @@ to three decimals. See [the exact policy](docs/architecture/ai-workflow.md#imple
 Legacy submissions are not automatically backfilled; a replay with no historical
 mastery audit returns `mastery: null`. This transparent heuristic is not a calibrated
 probability of competence, and repeated authored questions can still earn credit.
+
+### Day 8 misconception evidence and learning memory
+
+The four additional authored exercises cover two possible error patterns: adding
+fraction numerators/denominators separately and partial distribution in algebra.
+The bounded evaluator compares a wrong response with authored signatures; it does
+not infer a cause from every incorrect answer. The server prefers unseen exercises
+for the current student before selecting by nearest difficulty.
+
+One matching error creates an internal hypothesis at confidence `0.400`. Evidence
+from a second distinct exercise raises it to `0.600` and makes the pattern available
+to teaching decisions; further distinct exercises add `0.200`, capped at `0.900`.
+Network retries and repeated attempts on the same exercise cannot add support.
+Correct, ambiguous, and unmatched answers do not create misconception observations.
+These confidence values are transparent policy scores, not calibrated probabilities.
+
+Read confirmed patterns with
+`GET /api/v1/progress/math/fractions/misconceptions?limit=20`. Use `next_after_id`
+as `after_id` for another page (maximum 50 rows). Unconfirmed hypotheses are excluded.
+Future turns default to a worked example when confirmed patterns exist; explicit
+student requests, hint requests, and prerequisite review retain priority. This
+selects an action; generated explanations remain Day 9 work.
+
+Read structured assessment/mastery events with
+`GET /api/v1/progress/learning-events?limit=20`, paging with `next_before_id` as
+`before_id`. Observation events remain internal so a single-error hypothesis is
+not revealed. Payloads contain identifiers, results, and scores—no answer text,
+reference expressions, prompts, or full conversation history. All memory APIs remain
+development-only and student-scoped. Events, observations, summaries, mastery,
+attempts, and checkpoints commit together; retries cannot duplicate their effects.
+
+Day 8 uses deterministic authored patterns; general LLM-assisted detection is deferred.
+There is no automated resolution or confidence decay after later correct answers.
+Deleting a student removes its memory; deleting a session removes its events and
+attempt-linked support. If deletion leaves a stale summary, it is hidden until
+support is recomputed. Existing legacy hypotheses are not promoted without the new
+observation ledger. Schema upgrades may fail on invalid legacy topic/ownership rows;
+the migration does not silently rewrite or delete such data.
 
 Rolling back revision `36aa5d9d7496` restores globally unique topic codes. Rollback
 fails if different subjects now share a topic code; resolve those conflicts before

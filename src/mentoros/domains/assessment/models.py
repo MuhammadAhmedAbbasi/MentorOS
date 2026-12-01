@@ -49,6 +49,7 @@ class Exercise(Base):
 class ExerciseAttempt(Base):
     __tablename__ = "exercise_attempts"
     __table_args__ = (
+        UniqueConstraint("student_id", "id", "exercise_id", name="uq_attempts_owner_exercise"),
         UniqueConstraint("student_id", "id", name="uq_attempts_student_id"),
         UniqueConstraint("student_id", "submission_id", name="uq_attempts_student_submission"),
         ForeignKeyConstraint(
@@ -75,6 +76,8 @@ class ExerciseAttempt(Base):
     assignment_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     submission_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     evaluation_reason: Mapped[str | None] = mapped_column(Text)
+    misconception_codes: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
+    detector_version: Mapped[str | None] = mapped_column(Text)
     exercise_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("exercises.id", ondelete="RESTRICT"), index=True
     )

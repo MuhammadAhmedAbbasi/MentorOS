@@ -155,6 +155,10 @@ class StudentMisconception(Base):
 
     __tablename__ = "student_misconceptions"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["topic_id", "misconception_id"], ["misconceptions.topic_id", "misconceptions.id"],
+            ondelete="CASCADE", name="fk_student_misconceptions_topic_catalog",
+        ),
         UniqueConstraint("student_id", "misconception_id"),
         CheckConstraint("confidence BETWEEN 0 AND 1", name="confidence_range"),
         CheckConstraint("evidence_count >= 1", name="evidence_positive"),
@@ -176,17 +180,54 @@ class StudentMisconception(Base):
     )
 
 
+class MisconceptionObservation(Base):
+    """Auditable hypothesis support from a distinct authored exercise, never raw answer text."""
+
+    __tablename__ = "misconception_observations"
+    __table_args__ = (
+        UniqueConstraint("student_id", "misconception_id", "exercise_id", name="uq_observations_independent_exercise"),
+        UniqueConstraint("attempt_id", "misconception_id", name="uq_observations_attempt_catalog"),
+        ForeignKeyConstraint(
+            ["student_id", "attempt_id", "exercise_id"],
+            ["exercise_attempts.student_id", "exercise_attempts.id", "exercise_attempts.exercise_id"],
+            ondelete="CASCADE", name="fk_observations_attempt_owner",
+        ),
+        ForeignKeyConstraint(
+            ["topic_id", "misconception_id"], ["misconceptions.topic_id", "misconceptions.id"],
+            ondelete="CASCADE", name="fk_observations_topic_catalog",
+        ),
+        Index("ix_observations_student_topic", "student_id", "topic_id"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"))
+    topic_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    misconception_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    attempt_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    exercise_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    detector_version: Mapped[str] = mapped_column(Text)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = created_at()
+
+
 class LearningEvent(Base):
     """Append-only event log for observability and replay. Not authoritative state."""
 
     __tablename__ = "learning_events"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["student_id", "session_id"], ["tutoring_sessions.student_id", "tutoring_sessions.id"],
+            ondelete="CASCADE", name="fk_learning_events_student_session",
+        ),
+        Index("ix_learning_events_student_id_id", "student_id", "id"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     student_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("students.id", ondelete="CASCADE"), index=True
     )
     session_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("tutoring_sessions.id", ondelete="SET NULL")
+        UUID(as_uuid=True)
     )
     event_type: Mapped[str] = mapped_column(Text)
     # Caller-supplied key so retried writes do not create duplicate events.

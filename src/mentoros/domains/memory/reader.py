@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mentoros.domains.memory.misconception_service import confirmed_query
 from mentoros.domains.memory.models import StudentMisconception, StudentTopicMastery
 
 
@@ -37,10 +38,7 @@ class EvidenceReader:
         }
 
     async def misconceptions(self, student_id: UUID, topic_id: UUID) -> tuple[MisconceptionSnapshot, ...]:
-        rows = await self.session.scalars(select(StudentMisconception).where(
-            StudentMisconception.student_id == student_id,
-            StudentMisconception.topic_id == topic_id,
-        ).order_by(
+        rows = await self.session.scalars(confirmed_query(student_id, topic_id).order_by(
             StudentMisconception.last_seen_at.desc(), StudentMisconception.id,
         ).limit(3))
         return tuple(MisconceptionSnapshot(

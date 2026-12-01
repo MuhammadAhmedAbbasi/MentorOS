@@ -76,6 +76,9 @@ def select_action(state: TutoringState) -> StateUpdate:
         prerequisite_gaps=state.prerequisite_gaps,
         requested_action=state.requested_action, student_message=state.student_message or "",
         has_active_exercise=state.active_exercise_id is not None,
+        confirmed_misconception=any(
+            item.evidence_count >= 2 and item.confidence >= 0.6 for item in state.context.misconceptions
+        ) if state.context else False,
     )}
 
 

@@ -151,7 +151,7 @@ async def test_context_reads_real_scoped_evidence(memory_engine, application, ow
     assert result.decision.action == "review_prerequisite"
     assert loaded_contexts[0].mastery.score == 0.5
     assert loaded_contexts[0].recent_messages[0].content == "x" * 1000
-    assert loaded_contexts[0].misconceptions[0].evidence_count == 1
+    assert loaded_contexts[0].misconceptions == ()  # Single unsupported hypotheses never reach teaching.
     saved = await checkpoint_values(memory_engine, student_id, session_id)
     assert saved["context"] is None
     assert saved["student_message"] is None

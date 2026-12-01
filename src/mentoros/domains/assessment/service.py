@@ -77,8 +77,11 @@ class AssignmentService:
                 raise AssessmentError("Complete the current exercise before assigning another topic")
             return await self.public(active, subject_id), False
         # Choose an authored exercise deterministically; do not generate an answer key with an LLM.
+        seen = select(ExerciseAssignment.id).where(
+            ExerciseAssignment.student_id == student_id, ExerciseAssignment.exercise_id == Exercise.id,
+        ).exists()
         exercise = await self.session.scalar(select(Exercise).where(Exercise.topic_id == topic.id)
-            .order_by(func.abs(Exercise.difficulty - difficulty), Exercise.id).limit(1))
+            .order_by(seen, func.abs(Exercise.difficulty - difficulty), Exercise.id).limit(1))
         if exercise is None:
             raise AssessmentError("No exercise is available for this topic")
         self._rules(exercise)
@@ -133,12 +136,19 @@ class AssignmentService:
         exercise = await self._exercise(assignment)
         await self.topic(assignment, subject_id)
         rules = self._rules(exercise)
+        pattern_codes = {item.code for item in rules.error_patterns}
+        catalog = await CurriculumReader(self.session).misconception_ids(exercise.topic_id, list(pattern_codes))
+        if set(catalog) != pattern_codes:
+            raise AssessmentError("Exercise error patterns are not in the topic catalog")
         evaluation: Evaluation = await evaluator.evaluate(submission.answer, exercise.answer_expression, rules)
+        if not set(evaluation.misconception_codes) <= pattern_codes:
+            raise AssessmentError("Evaluator returned an unsupported error pattern")
         attempt = ExerciseAttempt(
             exercise_id=exercise.id, assignment_id=assignment.id,
             student_id=student_id, session_id=session_id, submission_id=submission.submission_id,
             student_answer=submission.answer, result=evaluation.result,
             evaluation_reason=evaluation.reason, hints_used=0,
+            misconception_codes=list(evaluation.misconception_codes), detector_version="authored-match-v1",
         )
         self.session.add(attempt)
         if evaluation.result != "ambiguous":
