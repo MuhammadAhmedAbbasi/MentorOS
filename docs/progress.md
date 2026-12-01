@@ -251,9 +251,10 @@ fail in CI and may skip locally; none were skipped in the final run.
   thread ownership has cascading foreign keys, so student/session deletion removes
   their checkpoint blobs, writes, and snapshots.
 - Checkpoint serialization disables pickle and restricts typed object deserialization
-  to approved context and decision schemas. Student input, answer keys, and full
-  histories are not checkpointed. Each request begins with fresh turn fields and
-  restores only topic and active exercise identifiers.
+  to approved context and decision schemas. Student messages, recent-message text,
+  answer keys, and full histories are not checkpointed. A follow-up privacy migration
+  clears transient text written by the original Day 5 saver. Each request begins with
+  fresh turn fields and restores only topic and active exercise identifiers.
 - Added a Windows API launcher and pytest selector-loop factory for psycopg async.
   Updated setup/API documentation and CI type-check coverage.
 
@@ -261,9 +262,9 @@ fail in CI and may skip locally; none were skipped in the final run.
 
 | Check | Result |
 |---|---|
-| `CI=true pytest -q` | **125 passed, 0 failed, 0 skipped** |
+| `CI=true pytest -q` | **126 passed, 0 failed, 0 skipped** |
 | Session/database/checkpoint integration | 21 passed; includes concurrent turns, API requests, rollback, ownership, and a new Python process |
-| Alembic/checkpointer schema checks | 4 passed; includes existing-message sequence upgrade and saver version synchronization |
+| Alembic/checkpointer schema checks | 5 passed; includes existing-message sequence upgrade, legacy text redaction, and saver version synchronization |
 | Ruff | Passed |
 | mypy on session, memory, curriculum, identity, API, checkpoint, and Day 4 modules | Passed, 28 source files |
 | Day 4 synthetic graph script | Passed; graph and deterministic decision nodes remain intact |
@@ -283,6 +284,21 @@ the PostgreSQL test role to have `CREATEDB` permission.
   package and Alembic migration together, and check compatibility before changing it.
 - Day 6 should add exercise assignment ownership, restricted math parsing/evaluation,
   and the answer workflow without ever placing answer keys in graph state/checkpoints.
+
+### Day 5 Privacy Follow-up
+
+Review found that the original Day 5 saver wrote `student_message` into checkpoint
+JSON and recent message content into the serialized `context` channel. The original
+progress wording claiming student input was not checkpointed was inaccurate. The
+saver now replaces both transient channels with `None` before checkpoint writes and
+omits them from pending writes. Topic identifiers and structured decisions remain
+checkpointed; recent conversation text is loaded fresh from `messages` each turn.
+  Alembic revision `a8fd20c79c3b` removes legacy transient channel blobs and pending
+  writes and redacts JSON checkpoint fields. Automated disposable-database tests
+  verify current writes contain no conversation text, legacy content is scrubbed, and
+  authoritative `messages` remain available. Session continuity is preserved across
+  requests and fresh processes. This correction supersedes the earlier Day 5
+  checkpoint-retention wording above.
 
 ---
 

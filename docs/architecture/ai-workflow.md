@@ -273,15 +273,29 @@ All session, message, and checkpoint operations use the same transaction. The
 checkpointer library is pinned to 3.2.1, and its schema migrations 0–9 are managed by
 the application's Alembic revision rather than created during request handling.
 
-What is checkpointed: the typed `TutoringState` after each deterministic graph run.
-The session service loads only prior topic and active exercise identifiers for the
-next turn; it initializes fresh input, intent, context, and decisions. The workflow
+What is checkpointed: the typed `TutoringState` after each deterministic graph run,
+with the `student_message` and `context` channels redacted to `None` before database
+serialization. Durable conversation text and the latest six-message context remain
+only in `messages`. The session service reloads current context on each turn and
+restores continuity identifiers and decision metadata from checkpoints. The workflow
 does not yet create exercises.
 
-What is NOT checkpointed: student input, complete ORM records, full histories,
-answer keys, or evaluation details. Checkpoint serialization disables pickle and
-restricts model reconstruction to explicit context and decision types. Student and
-session ownership are checked before checkpoint lookup or write.
+What is NOT checkpointed: the current student message, recent message text, complete
+ORM records, full histories, answer keys, or evaluation details. Checkpoint
+serialization disables pickle and restricts model reconstruction to approved
+continuity/decision types. Student and session ownership are checked before checkpoint
+lookup or write. A follow-up Alembic migration redacts transient text saved by the
+original Day 5 implementation from checkpoint rows, blobs, and pending writes.
+
+| Data | Checkpointed? | Authoritative location |
+|---|---|---|
+| Current student message | No | `messages` |
+| Recent six-message text | No | `messages`; reloaded on each turn |
+| Entire conversation history | No | `messages`; query is bounded to six records |
+| Assessment answer keys | No | Assessment storage, when implemented |
+| Current topic identifier | Yes | Checkpoint |
+| Structured diagnosis and decision | Yes | Checkpoint |
+| Student/session identifiers | Yes; verified against the owned session | Checkpoint |
 
 Recent durable messages are stored separately in `messages` with a database-generated
 sequence, so each session retrieves its last six messages in insertion order.

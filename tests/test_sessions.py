@@ -91,6 +91,20 @@ async def checkpoint_count(engine):
         return await connection.scalar(text("SELECT count(*) FROM mentoros_checkpoints.checkpoints"))
 
 
+async def checkpoint_storage(engine):
+    async with engine.connect() as connection:
+        checkpoint = await connection.scalar(text(
+            "SELECT checkpoint FROM mentoros_checkpoints.checkpoints ORDER BY checkpoint_id DESC LIMIT 1"
+        ))
+        blobs = list((await connection.execute(text(
+            "SELECT channel, blob FROM mentoros_checkpoints.checkpoint_blobs"
+        ))).all())
+        writes = list((await connection.execute(text(
+            "SELECT channel, blob FROM mentoros_checkpoints.checkpoint_writes"
+        ))).all())
+        return checkpoint, blobs, writes
+
+
 async def test_create_and_resume_real_student(application, memory_engine):
     student_id = uuid4()
     first = await application.create(student_id, "math")
@@ -128,7 +142,7 @@ async def test_bounded_ordered_conversation_records(memory_engine, application, 
     )
 
 
-async def test_context_reads_real_scoped_evidence(memory_engine, application, owned_session):
+async def test_context_reads_real_scoped_evidence(memory_engine, application, owned_session, monkeypatch):
     student_id, session_id = owned_session
     other = uuid4()
     await application.create(other, "math")
@@ -160,16 +174,33 @@ async def test_context_reads_real_scoped_evidence(memory_engine, application, ow
         await SessionService(session).append_message(
             student_id, session_id, role="student", content="x" * 2000,
         )
+    loaded_contexts = []
+    original_load = PostgresContextLoader.load
+
+    async def capture_context(loader, request):
+        context = await original_load(loader, request)
+        loaded_contexts.append(context)
+        return context
+
+    monkeypatch.setattr(PostgresContextLoader, "load", capture_context)
     result = await application.turn(student_id, session_id, TutoringTurn(
         content="Please help", topic_code="linear_equations",
     ))
     assert result.diagnostic_signal == "medium"
     assert result.decision.action == "review_prerequisite"
+    assert loaded_contexts[0].mastery.score == 0.5
+    assert loaded_contexts[0].recent_messages[0].content == "x" * 1000
+    assert loaded_contexts[0].misconceptions[0].evidence_count == 1
     saved = await checkpoint_values(memory_engine, student_id, session_id)
-    context = saved["context"]
-    assert context.mastery.score == 0.5
-    assert len(context.recent_messages[0].content) == 1000
-    assert context.misconceptions[0].evidence_count == 1  # Hypothesis, not a confirmed claim.
+    assert saved["context"] is None
+    assert saved["student_message"] is None
+    checkpoint, blobs, writes = await checkpoint_storage(memory_engine)
+    assert checkpoint["channel_values"]["student_message"] is None
+    assert checkpoint["channel_values"]["context"] is None
+    assert not {"student_message", "context"}.intersection(row.channel for row in blobs)
+    assert not {"student_message", "context"}.intersection(row.channel for row in writes)
+    assert "Please help" not in str(checkpoint)
+    assert "x" * 100 not in str(blobs)
 
 
 async def test_turn_continuity_and_fresh_intent_defaults(application, memory_engine, owned_session):
@@ -183,7 +214,12 @@ async def test_turn_continuity_and_fresh_intent_defaults(application, memory_eng
     assert second.route == "conversation" and second.decision.action == "diagnose"
     saved = await checkpoint_values(memory_engine, student_id, session_id)
     assert saved["requested_action"] is None
-    assert saved["context"].recent_messages[0].content == "What is a fraction?"
+    assert saved["context"] is None
+    assert saved["student_message"] is None
+    assert saved["current_topic_code"] == "fractions"
+    assert saved["decision"].action == "diagnose"
+    assert "What is a fraction?" not in str(saved)
+    assert "Please help" not in str(saved)
     view = await application.resume(student_id, session_id)
     assert [message.role for message in view.recent_messages] == ["student", "student"]
     assert view.current_topic_code == "fractions"
@@ -256,7 +292,8 @@ async def test_concurrent_turns_serialize_on_session_lock(application, memory_en
         for i in range(2)
     ))
     saved = await checkpoint_values(memory_engine, student_id, session_id)
-    assert len(saved["context"].recent_messages) == 1
+    assert saved["context"] is None
+    assert saved["student_message"] is None
     assert len((await application.resume(student_id, session_id)).recent_messages) == 2
 
 

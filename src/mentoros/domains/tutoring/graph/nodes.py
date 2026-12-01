@@ -27,6 +27,8 @@ class StateUpdate(TypedDict, total=False):
 
 
 async def load_context(state: TutoringState, loader: ContextLoader) -> StateUpdate:
+    if state.student_message is None or not state.student_message.strip():
+        raise MentorOSError("Current tutoring message is required")
     request = ContextRequest(
         student_id=state.student_id, session_id=state.session_id,
         subject_code=state.subject_code, topic_code=state.current_topic_code,
@@ -67,7 +69,7 @@ def select_action(state: TutoringState) -> StateUpdate:
     return {"decision": choose_action(
         state.diagnostic_signal,
         prerequisite_gaps=state.prerequisite_gaps,
-        requested_action=state.requested_action, student_message=state.student_message,
+        requested_action=state.requested_action, student_message=state.student_message or "",
         has_active_exercise=state.active_exercise_id is not None,
     )}
 

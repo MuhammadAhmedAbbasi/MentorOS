@@ -22,12 +22,14 @@ class TutoringState(BaseModel):
     student_id: UUID
     session_id: UUID
     subject_code: str = Field(min_length=1, max_length=64)
-    student_message: str = Field(min_length=1, max_length=4000)
+    # Turn-scoped input is present only while the graph runs and is redacted by the saver.
+    student_message: str | None = Field(default=None, max_length=4000)
     intent: Intent = Intent.QUESTION
     requested_action: TeachingAction | None = None
     current_topic_code: str | None = None
     active_exercise_id: UUID | None = None
 
+    # Recent context is loaded from PostgreSQL for each turn, never checkpointed.
     context: LearningContext | None = None
     route: Route | None = None
     diagnostic_signal: DiagnosticSignal | None = None

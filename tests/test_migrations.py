@@ -1,6 +1,7 @@
 """Real Alembic rollback tests, exclusively on fresh disposable PostgreSQL databases."""
 
 import asyncio
+import json
 from uuid import uuid4
 
 import asyncpg
@@ -95,6 +96,90 @@ def test_existing_messages_receive_stable_sequences(migration_database):
             await connection.close()
 
     asyncio.run(verify())
+
+
+def test_upgrade_redacts_legacy_checkpoint_content(migration_database):
+    config, database_url = migration_database
+    command.upgrade(config, "752f3d83b5a1")
+
+    async def seed_legacy_checkpoint():
+        connection = await asyncpg.connect(database_url)
+        try:
+            student_id, session_id = uuid4(), uuid4()
+            await connection.execute("INSERT INTO students (id) VALUES ($1)", student_id)
+            await connection.execute(
+                "INSERT INTO subjects (id, code, name) VALUES ($1, 'legacy', 'Legacy')", uuid4(),
+            )
+            subject_id = await connection.fetchval("SELECT id FROM subjects WHERE code='legacy'")
+            await connection.execute(
+                "INSERT INTO tutoring_sessions (id, student_id, subject_id) VALUES ($1,$2,$3)",
+                session_id, student_id, subject_id,
+            )
+            await connection.execute(
+                "INSERT INTO messages (id,student_id,session_id,role,content) "
+                "VALUES ($1,$2,$3,'student','legacy private student text')",
+                uuid4(), student_id, session_id,
+            )
+            owner = f"{student_id}:{session_id}"
+            await connection.execute(
+                "INSERT INTO tutoring_checkpoint_threads (thread_id,student_id,session_id) VALUES ($1,$2,$3)",
+                owner, student_id, session_id,
+            )
+            checkpoint_id = "legacy_checkpoint"
+            checkpoint = {
+                "v": 2, "id": checkpoint_id, "ts": "2026-01-01T00:00:00+00:00",
+                "channel_versions": {"student_message": "1", "context": "1"},
+                "channel_values": {"student_message": "legacy private student text", "context": True},
+                "versions_seen": {}, "pending_sends": [],
+            }
+            await connection.execute(
+                "INSERT INTO mentoros_checkpoints.checkpoints "
+                "(thread_id,checkpoint_ns,checkpoint_id,checkpoint,type,metadata) "
+                "VALUES ($1,'',$2,$3::jsonb,'msgpack','{}'::jsonb)",
+                owner, checkpoint_id, json.dumps(checkpoint),
+            )
+            await connection.execute(
+                "INSERT INTO mentoros_checkpoints.checkpoint_blobs "
+                "(thread_id,checkpoint_ns,channel,version,type,blob) VALUES ($1,'','context','1','msgpack',$2)",
+                owner, b"legacy private recent-message context",
+            )
+            await connection.execute(
+                "INSERT INTO mentoros_checkpoints.checkpoint_writes "
+                "(thread_id,checkpoint_ns,checkpoint_id,task_id,idx,channel,type,blob) "
+                "VALUES ($1,'',$2,'task',0,'student_message','msgpack',$3), "
+                "($1,'',$2,'task',1,'context','msgpack',$4)",
+                owner, checkpoint_id, b"legacy private student text", b"legacy private recent-message context",
+            )
+        finally:
+            await connection.close()
+
+    asyncio.run(seed_legacy_checkpoint())
+    command.upgrade(config, "head")
+
+    async def assert_redacted():
+        connection = await asyncpg.connect(database_url)
+        try:
+            checkpoint = json.loads(await connection.fetchval(
+                "SELECT checkpoint FROM mentoros_checkpoints.checkpoints WHERE checkpoint_id='legacy_checkpoint'"
+            ))
+            assert checkpoint["channel_values"]["student_message"] is None
+            assert checkpoint["channel_values"]["context"] is None
+            assert await connection.fetchval(
+                "SELECT count(*) FROM mentoros_checkpoints.checkpoint_blobs "
+                "WHERE channel IN ('student_message','context')"
+            ) == 0
+            assert await connection.fetchval(
+                "SELECT count(*) FROM mentoros_checkpoints.checkpoint_writes "
+                "WHERE channel IN ('student_message','context')"
+            ) == 0
+            # Redaction affects checkpoint copies only; authoritative chat history remains.
+            assert await connection.fetchval(
+                "SELECT content FROM messages WHERE content LIKE 'legacy private%' LIMIT 1"
+            ) == "legacy private student text"
+        finally:
+            await connection.close()
+
+    asyncio.run(assert_redacted())
 
 
 @pytest.mark.asyncio(loop_factories=["selector"])
