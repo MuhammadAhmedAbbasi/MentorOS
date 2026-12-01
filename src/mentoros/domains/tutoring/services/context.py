@@ -1,4 +1,4 @@
-"""Read-only context boundary. Persistence and authorization arrive with session services."""
+"""Read-only context boundary for authorized, scoped per-turn snapshots."""
 
 from typing import Literal, Protocol
 from uuid import UUID

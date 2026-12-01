@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     student_id_header: str = Field(default="X-Student-Id")
 
     # ── Assessment ───────────────────────────────────────────────
-    sympy_timeout_seconds: int = Field(default=5)
+    sympy_timeout_seconds: int = Field(default=5, gt=0, le=30)
 
     @field_validator("llm_model", "llm_provider")
     @classmethod

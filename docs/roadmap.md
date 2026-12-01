@@ -63,6 +63,10 @@ for verified results, ownership and Windows event-loop notes, and remaining limi
 - Assessment API endpoint (`POST /api/v1/sessions/{id}/answer`)
 - Tests: correct, incorrect, ambiguous, unparseable, slow-expression timeout
 
+Implementation extends the Day 4/5 graph with owned exercise assignments, a restricted
+arithmetic grammar, process-bounded exact evaluation, and idempotent answer submission.
+See [progress.md](progress.md) for observed results and the supported notation.
+
 ### Day 7 — Mastery Tracking
 - `student_topic_mastery` and `mastery_updates` SQLAlchemy models
 - Mastery heuristic service (delta formula, clamp, idempotency guard)

@@ -16,6 +16,8 @@ from mentoros.core.config import get_settings
 
 # Only application-owned snapshot/decision types may be reconstructed. Pickle is disabled.
 _ALLOWED_TYPES = [
+    ("mentoros.domains.assessment.schemas", "AssessmentRecord"),
+] + [
     ("mentoros.domains.tutoring.schemas.decisions", name)
     for name in ("Decision", "DiagnosticSignal", "Intent", "Route", "TeachingAction")
 ] + [

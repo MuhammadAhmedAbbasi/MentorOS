@@ -43,5 +43,6 @@ class Decision(BaseModel):
     action: TeachingAction
     reason: str
     status: Literal[
-        "decision_only", "assessment_unavailable", "missing_active_exercise", "unsupported_intent"
+        "decision_only", "assessment_unavailable", "missing_active_exercise", "unsupported_intent",
+        "evaluated",
     ] = "decision_only"

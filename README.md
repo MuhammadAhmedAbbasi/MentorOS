@@ -92,6 +92,7 @@ The container publishes PostgreSQL on host port **5433**, so it does not clash w
 ```bash
 alembic upgrade head                 # create / update all tables
 python scripts/seed_curriculum.py    # load the 10 mathematics topics (safe to re-run)
+python scripts/seed_exercises.py     # install 10 authored math exercises (safe to re-run)
 ```
 
 After changing ORM models, generate a migration and review it before applying:
@@ -123,9 +124,46 @@ X-Student-Id: 11111111-1111-4111-8111-111111111111
 Resume with `GET /api/v1/sessions/{session_id}` and post a conversation turn to
 `POST /api/v1/sessions/{session_id}/messages`, for example
 `{"content":"Help me with fractions","topic_code":"fractions"}`. Turn results contain
-the persisted student message and a structured teaching decision. Day 5 still does
-not generate an assistant response or evaluate answers. The UUID header is rejected
+the persisted student message and a structured teaching decision. Conversation turns
+do not generate a teaching response. The UUID header is rejected
 outside `APP_ENV=development` and is not production authentication.
+
+### Day 6 exercises and answers
+
+Request an authored exercise with `POST /api/v1/sessions/{session_id}/exercises`:
+
+```json
+{"topic_code":"linear_equations","difficulty":4}
+```
+
+The response contains an `assignment_id`, public question, and exercise identifier.
+The server selects the exercise and keeps its reference answer private. Resume a
+session to retrieve its `active_assignment_id`, or repeat the assignment request
+to retrieve the existing question without creating another message.
+
+Submit to `POST /api/v1/sessions/{session_id}/answer` using the returned assignment ID
+and a new UUID `submission_id` for each new answer:
+
+```json
+{"assignment_id":"<returned UUID>","submission_id":"<new UUID>","answer":"x = 3"}
+```
+
+Results are `correct`, `incorrect`, or `ambiguous`, with an attempt ID and a bounded
+reason code. Retry the same network submission with the same UUID and identical
+payload to receive the same result without another attempt. An ambiguous result
+keeps the assignment active for clarification with a new submission ID. Correct or
+incorrect evaluation completes it; a subsequent exercise request creates a new
+assignment. Answer intent on the conversation endpoint is rejected; use `/answer`.
+
+The evaluator accepts exact integers, decimals, fractions, arithmetic, polynomials
+in `x`, `y`, `z`, and configured numeric assignments such as `x=3`. Functions,
+general equations, symbolic denominators, root sets, percentages as notation,
+scientific notation, and LaTeX are currently unsupported and yield `ambiguous`.
+It checks mathematical equivalence, without enforcing a particular written form or
+applying floating-point tolerances. Each worker has a 1–30 second admission/startup/
+evaluation budget (`SYMPY_TIMEOUT_SECONDS`, default 5), a bounded grammar, and a
+terminable process; Unix additionally imposes CPU/memory limits. Windows uses grammar
+limits and process termination. Day 6 records attempts but does not update mastery.
 
 Rolling back revision `36aa5d9d7496` restores globally unique topic codes. Rollback
 fails if different subjects now share a topic code; resolve those conflicts before
@@ -179,7 +217,7 @@ pytest tests/ -v
 Run linting:
 ```bash
 ruff check src tests scripts migrations
-mypy src/mentoros/domains/tutoring src/mentoros/infrastructure/llm
+mypy src/mentoros/domains/assessment src/mentoros/domains/tutoring src/mentoros/infrastructure/llm
 ```
 
 ## Day 4 Graph Development
@@ -191,9 +229,10 @@ python scripts/inspect_tutoring_graph.py
 This synthetic run returns an intent route, diagnosis, and structured teaching
 decision. For application-side invocation, construct `TutoringState` and call
 `await build_tutoring_graph(loader).ainvoke(state.model_dump())` with a read-only,
-authorized `ContextLoader`. No public tutoring endpoint is exposed yet. Persistence,
-checkpointing, assessment, mastery updates, and generated responses remain later
-milestones. See [the workflow design](docs/architecture/ai-workflow.md).
+authorized `ContextLoader`. This synthetic script has no persistence; the session
+API adds PostgreSQL messages/checkpoints and Day 6 answer evaluation around the same
+graph. Mastery updates and generated teaching responses remain later milestones.
+See [the workflow design](docs/architecture/ai-workflow.md).
 
 ---
 

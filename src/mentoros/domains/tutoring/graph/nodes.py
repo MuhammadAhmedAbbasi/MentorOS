@@ -1,8 +1,10 @@
 """Small deterministic nodes returning partial updates so unrelated state survives."""
 
 from typing import TypedDict
+from uuid import UUID
 
 from mentoros.core.exceptions import MentorOSError
+from mentoros.domains.assessment.schemas import AssessmentRecord
 from mentoros.domains.tutoring.graph.state import TutoringState
 from mentoros.domains.tutoring.schemas.decisions import (
     Decision,
@@ -24,6 +26,8 @@ class StateUpdate(TypedDict, total=False):
     diagnostic_signal: DiagnosticSignal | None
     prerequisite_gaps: tuple[str, ...]
     decision: Decision | None
+    assessment: AssessmentRecord | None
+    active_exercise_id: UUID | None
 
 
 async def load_context(state: TutoringState, loader: ContextLoader) -> StateUpdate:
@@ -46,7 +50,7 @@ async def load_context(state: TutoringState, loader: ContextLoader) -> StateUpda
     # Reset per-turn outputs, including when callers reuse a prior graph result.
     return {
         "context": context, "route": None, "diagnostic_signal": None,
-        "prerequisite_gaps": (), "decision": None,
+        "prerequisite_gaps": (), "decision": None, "assessment": None,
     }
 
 

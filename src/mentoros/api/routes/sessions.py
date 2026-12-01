@@ -3,9 +3,16 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from mentoros.api.dependencies.identity import development_student_id
+from mentoros.domains.assessment.evaluator import MathEvaluator
+from mentoros.domains.assessment.schemas import (
+    AnswerSubmission,
+    AssessmentRecord,
+    AssignedExercise,
+    AssignExercise,
+)
 from mentoros.domains.memory.schemas import CreateSession, SessionRecord
 from mentoros.domains.tutoring.schemas.sessions import SessionView, TurnResult, TutoringTurn
 from mentoros.domains.tutoring.services.sessions import TutoringSessions
@@ -15,8 +22,11 @@ router = APIRouter(prefix="/sessions", tags=["sessions"])
 StudentIdentity = Annotated[UUID, Depends(development_student_id)]
 
 
-def session_application() -> TutoringSessions:
-    return TutoringSessions(get_checkpoint_engine())
+async def session_application(request: Request) -> TutoringSessions:
+    # One bounded evaluator per application loop; never share an asyncio semaphore across restarts.
+    if not hasattr(request.app.state, "math_evaluator"):
+        request.app.state.math_evaluator = MathEvaluator()
+    return TutoringSessions(get_checkpoint_engine(), evaluator=request.app.state.math_evaluator)
 
 
 Application = Annotated[TutoringSessions, Depends(session_application)]
@@ -41,3 +51,17 @@ async def send_message(
     session_id: UUID, body: TutoringTurn, student_id: StudentIdentity, application: Application,
 ) -> TurnResult:
     return await application.turn(student_id, session_id, body)
+
+
+@router.post("/{session_id}/exercises", response_model=AssignedExercise, status_code=201)
+async def assign_exercise(
+    session_id: UUID, body: AssignExercise, student_id: StudentIdentity, application: Application,
+) -> AssignedExercise:
+    return await application.assign(student_id, session_id, body)
+
+
+@router.post("/{session_id}/answer", response_model=AssessmentRecord)
+async def submit_answer(
+    session_id: UUID, body: AnswerSubmission, student_id: StudentIdentity, application: Application,
+) -> AssessmentRecord:
+    return await application.answer(student_id, session_id, body)

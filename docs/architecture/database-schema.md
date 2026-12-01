@@ -29,7 +29,7 @@ A topic is a teachable unit within a subject.
 |---|---|---|
 | id | UUID PK | |
 | subject_id | UUID FK → subjects.id | |
-| code | text unique | e.g. "linear_equations" |
+| code | text | e.g. "linear_equations"; unique with subject_id |
 | name | text | |
 | difficulty | smallint | 1-10, used by mastery heuristic |
 | description | text | |
@@ -61,6 +61,7 @@ The conversation log. Both student and assistant messages.
 |---|---|---|
 | id | UUID PK | |
 | session_id | UUID FK → tutoring_sessions.id | indexed |
+| sequence | bigint identity unique | insertion order; indexed with student_id/session_id |
 | student_id | UUID | denormalized for scoped queries; indexed |
 | role | text | "student" \| "assistant" |
 | content | text | |
@@ -74,9 +75,25 @@ A practice question derived from a template. Owned by curriculum, not by a stude
 | id | UUID PK | |
 | topic_id | UUID FK → topics.id | |
 | question_text | text | rendered question |
-| answer_expression | text | canonical correct answer, SymPy-parseable |
+| answer_expression | text | canonical answer in the restricted assessment grammar; never checkpointed |
 | difficulty | smallint | 1-10 |
-| metadata | jsonb | variable name bindings, tolerances, etc. |
+| params | jsonb | Day 6 supports only answer_variable (x/y/z or null); unknown options rejected |
+
+### `exercise_assignments` (Day 6)
+
+An exercise presented to an owned student/session. Composite session ownership is
+enforced by a database foreign key. A partial unique index on session_id permits
+only one assignment with `completed_at IS NULL` per session.
+
+| column | type | notes |
+|---|---|---|
+| id | UUID PK | public assignment identifier |
+| student_id, session_id | UUID | compound FK to tutoring_sessions(student_id,id), cascade deletion |
+| exercise_id | UUID FK → exercises.id | referenced question; delete restricted |
+| created_at | timestamptz | default now() |
+| completed_at | timestamptz | null while active; ambiguous answers keep it open |
+
+No answer key is duplicated in assignment rows. Reference answers stay in exercises.
 
 ### `exercise_attempts`
 A student's attempt at an exercise. The authoritative event source for mastery updates.
@@ -85,12 +102,21 @@ A student's attempt at an exercise. The authoritative event source for mastery u
 |---|---|---|
 | id | UUID PK | also the idempotency key for mastery updates |
 | exercise_id | UUID FK → exercises.id | |
+| assignment_id | UUID | nullable for pre-Day-6 attempts only |
+| submission_id | UUID | unique with student_id; stable on transport retries |
+| evaluation_reason | text | bounded evaluator reason; no raw reference or generated explanation |
 | student_id | UUID | denormalized, indexed |
 | session_id | UUID FK → tutoring_sessions.id | |
 | student_answer | text | raw answer as submitted |
 | result | text | "correct" \| "incorrect" \| "ambiguous" |
 | hints_used | int | default 0 |
 | created_at | timestamptz | default now() |
+
+Day 6 attempts reference the owned assignment using a composite foreign key on
+`(student_id,session_id,assignment_id,exercise_id)`. A request replay must match the
+original session, assignment, and exact submitted answer. Attempts, answer messages,
+assignment completion, and checkpoints commit in a single transaction. Mastery and
+misconception writes remain later milestones.
 
 ### `student_topic_mastery`
 One row per student per topic. The derived, auditable mastery estimate.

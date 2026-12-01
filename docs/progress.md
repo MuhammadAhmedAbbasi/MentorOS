@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Day:** 5
+**Day:** 6
 **Task:** Complete
 **Date:** 2026-12-01
 
@@ -299,6 +299,85 @@ checkpointed; recent conversation text is loaded fresh from `messages` each turn
   authoritative `messages` remain available. Session continuity is preserved across
   requests and fresh processes. This correction supersedes the earlier Day 5
   checkpoint-retention wording above.
+
+---
+
+## Day 6 — Mathematics Assessment Engine
+
+### Implemented
+
+- Continued from clean Day 5 privacy fix `a3db6c1` on
+  `feature/day6-assessment`. Baseline: 126 passed, zero skips. No Day 4/5 redesign.
+- Added a strict arithmetic tokenizer/parser with exact rational numbers, decimals,
+  fractions, polynomials in x/y/z, implicit multiplication, Unicode operator
+  normalization, bounded integer powers, and configured numeric assignments (`x=3`).
+  No untrusted input reaches Python eval, SymPy sympify, or parse_expr.
+- Grammar bounds: 256 characters, 80 tokens, 12 parenthesis levels, degree 12,
+  exponent magnitude 8, 12 digits per numeric token, and 4096-bit rational components.
+  Functions, general equations, sets, symbolic denominators, scientific notation,
+  percentage notation, and LaTeX return ambiguous rather than guessed results.
+- Added a spawned worker evaluator. A shared application evaluator admits at most
+  two workers, bounds admission/startup/evaluation by `SYMPY_TIMEOUT_SECONDS` (1–30,
+  default 5), and terminates/reaps workers on timeout or cancellation. Unix workers
+  additionally enforce CPU/address-space limits. Windows uses grammar limits and
+  process termination; no OS-level Windows memory ceiling is claimed.
+- Added PostgreSQL exercise assignments with composite student/session ownership
+  and a partial unique index permitting one active assignment per session. Attempts
+  reference the exact owned assignment and exercise via a composite FK. Migration
+  `b6e72490d102` preserves legacy attempts with nullable new metadata.
+- Added public exercise assignment and answer endpoints. The server picks an
+  authored question by topic and nearest difficulty; clients cannot supply keys,
+  results, graph state, or arbitrary exercise IDs. Answer records return only
+  attempt/assignment/submission IDs, result, and a bounded reason code.
+- A new `evaluate_answer` graph node is injected through a handler. Existing
+  conversation nodes stay unchanged, and graph users without an evaluator retain
+  the explicit unavailable branch. Numeric conversation text remains a question;
+  clients must use the answer endpoint with a stable submission UUID.
+- Attempts, student-answer messages, assignment completion, and checkpoints commit
+  atomically under the existing session row lock. Exact payload retries return the
+  same attempt; changed-payload UUID reuse is rejected. Concurrent retries evaluate
+  once. Correct/incorrect results complete assignments; ambiguous results keep them
+  available for revision. Replay does not create another message or checkpoint.
+- Private answer keys remain inside the assessment service/worker. Submitted text
+  and recent context retain Day 5 checkpoint redaction. Only public result metadata
+  reaches graph state. No mastery, learning-event, or misconception writes were added.
+- Added ten authored math exercises, one per existing topic, and an idempotent seed
+  script that never overwrites an installed reference key. Public question messages
+  are persisted when first assigned; no fabricated tutoring feedback is generated.
+- Shared existing disposable database/API fixtures across session and assessment
+  tests without removing regression cases. CI now seeds exercises and type-checks
+  assessment modules too. README, workflow, schema, and environment notes are updated.
+
+### Verification and Limitations
+
+| Final check | Observed result |
+|---|---|
+| `CI=true pytest -q` | **217 passed, 0 failed, 0 skipped**, 69.76 seconds |
+| Restricted parser and isolated evaluation tests | 73 passed; includes 20 real-process correctness cases |
+| Assessment/session integration tests | 17 passed; includes real API dependencies and fresh-process assessment |
+| Existing tests plus new graph-handler path | All pass; rollback/concurrency/privacy regressions retained |
+| Ruff (`src tests scripts migrations`) | Passed |
+| mypy (assessment, tutoring, memory, service, API, and infrastructure modules) | Passed; 38 source files |
+| Editable package installation | Passed |
+| Real API startup, health, assignment, answer, shutdown | Passed on disposable PostgreSQL |
+| Alembic round trips, model drift, saver schema compatibility, legacy text redaction | Passed |
+| Day 4 synthetic graph script | Passed |
+
+- Restricted grammar tests and real spawned-process evaluation cover correct,
+  incorrect, ambiguous, malicious, excessive, and undefined inputs; actual slow
+  worker termination, cancellation cleanup, and worker crashes are exercised.
+- PostgreSQL tests cover real API dependencies, assignment continuity across a fresh
+  process, ownership rejection, conflicting submission IDs, concurrent replay,
+  rollback after evaluation, malformed server rules/reference answers, and absence
+  of raw answers/reference keys in all checkpoint storage tables.
+- Exact equivalence is supported; tolerances, roots, answer sets, general equation
+  solving, and required written-form checking remain outside this milestone.
+- No live Ollama inference is needed for deterministic assessment. Generated teaching
+  feedback remains Day 9 and auditable mastery updates remain Day 7 work.
+- New migrations have been tested only on disposable databases. Run
+  `alembic upgrade head`, then the curriculum and exercise seed scripts to enable the
+  new endpoints against a local development database. The results above describe
+  local verification; check GitHub Actions for the published branch's remote CI result.
 
 ---
 

@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-import os
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -13,7 +12,7 @@ from uuid import uuid4
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, text
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mentoros.api.routes.sessions import session_application
 from mentoros.core.config import get_settings
@@ -23,8 +22,6 @@ from mentoros.core.exceptions import (
     SessionNotFoundError,
     TopicNotFoundError,
 )
-from mentoros.domains.curriculum.data.mathematics import MATHEMATICS
-from mentoros.domains.curriculum.seed import seed_subject
 from mentoros.domains.memory.models import Message
 from mentoros.domains.memory.service import SessionService, thread_id
 from mentoros.domains.tutoring.schemas.sessions import TutoringTurn
@@ -41,42 +38,6 @@ from mentoros.models import (
     Subject,
     Topic,
 )
-
-
-@pytest.fixture
-async def memory_engine(migrated_database):
-    engine = create_async_engine(migrated_database.replace("postgresql:", "postgresql+psycopg:", 1))
-    async with engine.begin() as connection, AsyncSession(bind=connection) as session:
-        await seed_subject(session, MATHEMATICS)
-    try:
-        yield engine
-    finally:
-        await engine.dispose()
-
-
-@pytest.fixture
-def application(memory_engine):
-    return TutoringSessions(memory_engine)
-
-
-@pytest.fixture
-async def owned_session(application):
-    student_id = uuid4()
-    record = await application.create(student_id, "math")
-    return student_id, record.id
-
-
-@pytest.fixture
-async def client(application, monkeypatch):
-    monkeypatch.setattr(get_settings(), "app_env", os.environ.get("APP_ENV", "development"))
-    get_settings.cache_clear()
-    app = create_app()
-    app.dependency_overrides[session_application] = lambda: application
-    try:
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            yield client
-    finally:
-        get_settings.cache_clear()
 
 
 async def checkpoint_values(engine, student_id, session_id):

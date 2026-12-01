@@ -32,6 +32,46 @@ occur. `load_context` clears previous per-turn decisions and diagnosis before ro
 Run `python scripts/inspect_tutoring_graph.py` for a synthetic decision without
 PostgreSQL or Ollama. No public tutoring endpoint is exposed at this milestone.
 
+## Implemented on Day 6
+
+The existing DAG now supports an injected `answer_handler`, routing an explicit
+answer intent to `evaluate_answer`. Standalone Day 4 callers without that dependency
+retain the explicit unavailable outcome. Session callers submit answers through
+`POST /sessions/{id}/answer`; numeric conversation text still never implies answer
+submission. Conversation nodes and Day 5 transaction/checkpoint ownership remain intact.
+
+The session application verifies session ownership, an active exercise assignment,
+and subject/topic membership. The assessment service privately loads the reference
+answer; the graph sees only an attempt ID, assignment/submission IDs, result, and
+reason enum. It never receives the answer key or a normalized reference expression.
+`student_message` and `context` are still redacted by the checkpoint saver.
+
+An authored-exercise assignment endpoint chooses an exercise by topic and nearest
+difficulty. It persists the public question as an assistant message. Assignments
+are authoritative PostgreSQL records, not client claims or arbitrary checkpoint IDs.
+Only one active assignment per session is permitted. Correct/incorrect submissions
+complete it; ambiguous submissions permit a revised answer. A stable submission UUID
+and exact payload replay prevent duplicate attempts, including concurrent retries.
+
+The evaluator tokenizes a finite arithmetic grammar and constructs SymPy values
+using explicit operators. It never passes untrusted expressions to Python `eval`,
+`sympify`, or `parse_expr`. Inputs are bounded to 256 characters and 80 tokens;
+parenthesis depth is at most 12, polynomial degree at most 12, numeric tokens at most
+12 digits, and integer powers between -8 and 8 (negative powers only for numeric
+bases). Numeric arithmetic is limited to 4096-bit rational components. Division by
+symbolic expressions is unsupported, avoiding hidden domain restrictions.
+
+Exact rational/polynomial equivalence runs in a spawned process with a bounded
+admission/startup/evaluation deadline. Timeout/crash yields an ambiguous result;
+cancellation terminates/reaps the worker and rolls back the turn. Unix also applies
+CPU and address-space limits; Windows uses process termination and grammar bounds.
+No worker performs database writes, LLM calls, or generated code execution. Invalid
+reference grammar/rules are configuration errors, not incorrect student attempts.
+
+Day 6 does not generate teaching feedback, update mastery, or infer misconceptions.
+The 10 seeded exercises require the existing curriculum seed and do not overwrite
+existing reference answers when re-run.
+
 ## Full v0.1 target
 
 The graph distinguishes two entry paths:
@@ -202,18 +242,20 @@ Cancellation propagates. The wrapper never executes tools or retries database wr
 ---
 
 ### 6. `evaluate_answer`
-**Type:** Deterministic (SymPy) first; LLM-assisted fallback
+**Type:** Deterministic, bounded-process SymPy evaluation (implemented Day 6)
 
 Entered from the `route_intent` conditional edge when the student submits an answer.
 
-Steps:
-1. Loads `active_exercise_id` → fetches `expected_answer` from DB (not from state to prevent tampering).
-2. Normalizes `student_message` via the assessment service (strips whitespace, handles "x=3" and "3" equivalence, etc.).
-3. Runs SymPy `simplify(student_expr - expected_expr) == 0`.
-4. If SymPy raises (unparseable input) → result is `"ambiguous"`.
-5. If result is `"incorrect"`: runs a small LLM call to identify whether a known misconception pattern matches. Result recorded with low confidence (0.4); evidence_count incremented if already exists.
+The injected handler validates the owned assignment, reads its reference answer
+privately, and parses both expressions through the restricted grammar. It compares
+exact rational values or polynomial coefficients in a bounded worker. Unsupported
+student notation and runtime limits yield `ambiguous`; malformed reference answers
+or rules fail the request and roll back. There is no LLM fallback or misconception
+write on Day 6.
 
-Records an `exercise_attempt` row. Populates: `evaluation_result`, `evaluation_detail`, `attempt_id`.
+The service records one `exercise_attempts` row per new submission UUID. Populates:
+`assessment`, containing only attempt/assignment/submission IDs, result, and bounded
+reason code. Current input and recent context remain transient checkpoint channels.
 
 ---
 

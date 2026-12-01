@@ -3,6 +3,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mentoros.core.exceptions import AssessmentError, SessionNotFoundError
+from mentoros.domains.assessment.service import AssignmentService
 from mentoros.domains.curriculum.service import CurriculumReader
 from mentoros.domains.memory.reader import EvidenceReader, MasterySnapshot
 from mentoros.domains.memory.service import SessionService
@@ -34,9 +35,12 @@ class PostgresContextLoader:
         if owner.subject_id != subject_id:
             raise SessionNotFoundError("Session not found in this subject")
         if request.active_exercise_id is not None:
-            # There is no session exercise assignment model yet. An exercise existing
-            # in the curriculum does not establish that this student was assigned it.
-            raise AssessmentError("Exercise assignment is not implemented yet")
+            topic = await AssignmentService(self.sessions.session).validate_active(
+                request.student_id, request.session_id, subject_id, request.active_exercise_id,
+            )
+            if request.topic_code is not None and request.topic_code != topic.code:
+                raise AssessmentError("Exercise assignment does not match the requested topic")
+            request = request.model_copy(update={"topic_code": topic.code})
         recent = await self.sessions.recent_messages(request.student_id, request.session_id)
         context = LearningContext(
             student_id=request.student_id, session_id=request.session_id,

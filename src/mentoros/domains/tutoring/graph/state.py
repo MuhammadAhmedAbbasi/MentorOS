@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from mentoros.domains.assessment.schemas import AssessmentRecord
 from mentoros.domains.tutoring.schemas.decisions import (
     Decision,
     DiagnosticSignal,
@@ -15,7 +16,7 @@ from mentoros.domains.tutoring.services.context import LearningContext
 
 
 class TutoringState(BaseModel):
-    """No answer keys, assessment claims, ORM records, or full histories belong here."""
+    """Public assessment metadata only; no answer keys, ORM records, or full histories."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -35,6 +36,7 @@ class TutoringState(BaseModel):
     diagnostic_signal: DiagnosticSignal | None = None
     prerequisite_gaps: tuple[str, ...] = ()
     decision: Decision | None = None
+    assessment: AssessmentRecord | None = None
 
     @field_validator("intent", mode="before")
     @classmethod

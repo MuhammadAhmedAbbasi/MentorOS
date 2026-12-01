@@ -25,6 +25,7 @@ class SessionView(MemorySchema):
     recent_messages: tuple[MessageRecord, ...]
     current_topic_code: str | None = None
     active_exercise_id: UUID | None = None
+    active_assignment_id: UUID | None = None
 
 
 class TurnResult(MemorySchema):

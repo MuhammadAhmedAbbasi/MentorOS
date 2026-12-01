@@ -249,3 +249,22 @@ async def test_graph_state_can_be_reused_without_stale_diagnosis(state, loader, 
 
 def test_select_action_missing_signal_is_safe(state):
     assert select_action(state)["decision"].action == TeachingAction.FALLBACK
+
+
+async def test_graph_answer_handler_follows_evaluation_path_and_terminates(state, loader):
+    from mentoros.domains.assessment.schemas import AssessmentRecord
+
+    expected = AssessmentRecord(
+        attempt_id=uuid4(), assignment_id=uuid4(), submission_id=uuid4(),
+        result="correct", reason="equivalent",
+    )
+    handler = AsyncMock(return_value=expected)
+    graph = build_tutoring_graph(loader, answer_handler=handler)
+    initial = state.model_copy(update={"intent": Intent.ANSWER, "active_exercise_id": uuid4()})
+    updates = [patch async for patch in graph.astream(initial.model_dump(), stream_mode="updates")]
+    assert [next(iter(patch)) for patch in updates] == ["load_context", "evaluate_answer"]
+    evaluated = updates[-1]["evaluate_answer"]
+    assert evaluated["assessment"] == expected
+    assert evaluated["decision"].status == "evaluated"
+    assert evaluated["active_exercise_id"] is None
+    handler.assert_awaited_once()

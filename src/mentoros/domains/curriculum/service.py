@@ -41,6 +41,14 @@ class CurriculumReader:
             raise TopicNotFoundError("Topic not found in this subject")
         return TopicReference(record.id, record.code)
 
+    async def topic_by_id(self, subject_id: UUID, topic_id: UUID) -> TopicReference:
+        record = await self.session.scalar(select(Topic).where(
+            Topic.subject_id == subject_id, Topic.id == topic_id,
+        ))
+        if record is None:
+            raise TopicNotFoundError("Topic not found in this subject")
+        return TopicReference(record.id, record.code)
+
     async def prerequisites(self, subject_id: UUID, topic_id: UUID) -> tuple[TopicReference, ...]:
         rows = await self.session.scalars(
             select(Topic).join(TopicPrerequisite, TopicPrerequisite.prerequisite_id == Topic.id)

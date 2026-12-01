@@ -12,4 +12,4 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "asyncio(loop_factories): platform-compatible asyncio loop")
 
 
-pytest_plugins = ["tests.database_fixtures"]
+pytest_plugins = ["tests.database_fixtures", "tests.session_fixtures"]
