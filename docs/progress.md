@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Day:** 4
+**Day:** 5
 **Task:** Complete
 **Date:** 2026-12-01
 
@@ -203,7 +203,7 @@ them afterward; they do not downgrade development or pre-existing test databases
 The test role needs database creation permission. Database connection failures
 fail in CI and may skip locally; none were skipped in the final run.
 
-### Limitations and Day 5 Handoff
+### Day 4 Scope at Completion
 
 - No unresolved local verification blockers. Remote CI for the published commit
   must be checked separately. Actual Ollama inference has not been exercised; provider
@@ -214,11 +214,75 @@ fail in CI and may skip locally; none were skipped in the final run.
 - Reverting to globally unique topic codes can fail once subjects share a code;
   conflicting data must be resolved before rollback. No automated data deletion
   or renaming was introduced.
-- Day 5 should implement session create/resume, authorized recent-context loading,
-  message persistence, and PostgreSQL checkpointing scoped by student and session.
-  Preserve the absence of answer keys from checkpoints and the ownership constraints.
+- Day 5 added sessions, PostgreSQL-backed recent context, message persistence, and
+  PostgreSQL checkpointing scoped by student and session while preserving the
+  absence of answer keys from checkpoints and existing ownership constraints.
 - Assessment, mastery updates, misconception persistence, and generated responses
   remain assigned to their later roadmap milestones.
+
+---
+
+## Day 5 — Sessions and Short-Term Memory ✓
+
+### Implemented
+
+- `SessionService` creates and resumes sessions by student ownership and subject;
+  development students are provisioned idempotently. Unknown and foreign session
+  IDs return the same not-found response. Closed sessions reject new messages.
+- `PostgresContextLoader` implements Day 4's unchanged `ContextLoader` contract.
+  It verifies session and subject ownership, reads the latest six ordered messages,
+  topic mastery and attempts, direct prerequisite evidence, and up to three scoped
+  misconception hypotheses. Missing or zero-attempt mastery remains unknown.
+  An active exercise is rejected until assignment ownership exists in Day 6.
+- Added a session API: create, resume, and send a tutoring turn. The student UUID
+  header is accepted only when `APP_ENV=development`; no unauthenticated production
+  identity was introduced. Client-supplied graph state, roles, or checkpoint thread
+  IDs are rejected. Turns still return decision metadata; they do not fabricate an
+  assistant response or assessment.
+- Student messages use a database-generated monotonic sequence; the last six are
+  retrieved in insertion order. Calls lock the owned session row, serializing turns
+  and preventing checkpoint races.
+- Integrated LangGraph `AsyncPostgresSaver` on the same physical PostgreSQL
+  connection and transaction as message writes. The canonical thread ID is generated
+  server-side from the owned student/session pair. Failed turns roll back new message
+  and checkpoint writes together. Savepoint-mode saver operations work with SQLAlchemy.
+- The PostgreSQL saver library is pinned to 3.2.1. Its schema revisions 0–9 are
+  frozen in Alembic under `mentoros_checkpoints`; requests do not run DDL. Checkpoint
+  thread ownership has cascading foreign keys, so student/session deletion removes
+  their checkpoint blobs, writes, and snapshots.
+- Checkpoint serialization disables pickle and restricts typed object deserialization
+  to approved context and decision schemas. Student input, answer keys, and full
+  histories are not checkpointed. Each request begins with fresh turn fields and
+  restores only topic and active exercise identifiers.
+- Added a Windows API launcher and pytest selector-loop factory for psycopg async.
+  Updated setup/API documentation and CI type-check coverage.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `CI=true pytest -q` | **125 passed, 0 failed, 0 skipped** |
+| Session/database/checkpoint integration | 21 passed; includes concurrent turns, API requests, rollback, ownership, and a new Python process |
+| Alembic/checkpointer schema checks | 4 passed; includes existing-message sequence upgrade and saver version synchronization |
+| Ruff | Passed |
+| mypy on session, memory, curriculum, identity, API, checkpoint, and Day 4 modules | Passed, 28 source files |
+| Day 4 synthetic graph script | Passed; graph and deterministic decision nodes remain intact |
+
+Tests use uniquely named disposable databases and never downgrade the development
+database or mutate the pre-existing test database. The migration fixture requires
+the PostgreSQL test role to have `CREATEDB` permission.
+
+### Remaining Scope
+
+- The UUID request header is only a development identity stub; use real authentication
+  before exposing session APIs outside a trusted local environment.
+- The workflow persists student messages and decisions, but response generation and
+  assistant-message production are still Day 9 work. Assessment and mastery writes
+  also remain deferred; the session layer never claims they occurred.
+- The checkpoint migration freezes the supported library schema. Upgrade the pinned
+  package and Alembic migration together, and check compatibility before changing it.
+- Day 6 should add exercise assignment ownership, restricted math parsing/evaluation,
+  and the answer workflow without ever placing answer keys in graph state/checkpoints.
 
 ---
 

@@ -17,6 +17,8 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Identity,
+    Index,
     Integer,
     Numeric,
     Text,
@@ -52,6 +54,7 @@ class TutoringSession(Base):
 class Message(Base):
     __tablename__ = "messages"
     __table_args__ = (
+        Index("ix_messages_student_session_sequence", "student_id", "session_id", "sequence"),
         CheckConstraint("role IN ('student', 'assistant')", name="role_values"),
         # Compound FK: session_id must belong to this message's student.
         # Prevents a message referencing a session owned by a different student.
@@ -64,6 +67,7 @@ class Message(Base):
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
+    sequence: Mapped[int] = mapped_column(BigInteger, Identity(), unique=True)
     session_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), index=True
     )
@@ -73,6 +77,24 @@ class Message(Base):
     role: Mapped[str] = mapped_column(Text)
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = created_at()
+
+
+class CheckpointThread(Base):
+    """Ownership anchor for library checkpoint tables; deletes cascade into checkpoints."""
+
+    __tablename__ = "tutoring_checkpoint_threads"
+    __table_args__ = (
+        UniqueConstraint("student_id", "session_id"),
+        ForeignKeyConstraint(
+            ["student_id", "session_id"],
+            ["tutoring_sessions.student_id", "tutoring_sessions.id"],
+            ondelete="CASCADE", name="fk_checkpoint_threads_student_session",
+        ),
+    )
+
+    thread_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    student_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    session_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
 
 
 class StudentTopicMastery(Base):

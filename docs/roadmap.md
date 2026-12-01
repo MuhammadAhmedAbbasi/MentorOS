@@ -52,6 +52,9 @@
 - Session-aware graph invocation
 - Tests: session creation, message persistence, context window retrieval
 
+Status: implemented on `feature/day5-sessions-memory`; see [progress.md](progress.md)
+for verified results, ownership and Windows event-loop notes, and remaining limitations.
+
 ### Day 6 — Mathematics Assessment Engine
 - `domains/assessment/` — Exercise, ExerciseAttempt models
 - `domains/assessment/services/evaluator.py` — SymPy normalization + verification

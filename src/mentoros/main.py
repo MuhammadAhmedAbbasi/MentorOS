@@ -23,6 +23,7 @@ from mentoros.core.logging import (
     reset_request_context,
     set_request_id,
 )
+from mentoros.infrastructure.database.checkpoints import dispose_checkpoint_engine
 from mentoros.infrastructure.database.engine import dispose_engine
 
 logger = get_logger(__name__)
@@ -34,6 +35,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     logger.info("MentorOS starting up", extra={"version": __version__, "env": settings.app_env})
     yield
     await dispose_engine()
+    await dispose_checkpoint_engine()
     logger.info("MentorOS shutting down")
 
 

@@ -46,7 +46,7 @@ jobs:
         run: ruff check src tests scripts migrations
 
       - name: Type check tutoring and LLM modules
-        run: mypy src/mentoros/domains/tutoring src/mentoros/infrastructure/llm
+        run: mypy src/mentoros/domains/tutoring src/mentoros/domains/memory src/mentoros/domains/curriculum/service.py src/mentoros/domains/students/service.py src/mentoros/infrastructure/llm src/mentoros/infrastructure/database/checkpoints.py src/mentoros/api/dependencies/identity.py src/mentoros/api/routes/sessions.py
 
       - name: Create test database
         run: PGPASSWORD=mentoros psql -h localhost -U mentoros -d mentoros -c "CREATE DATABASE mentoros_test"

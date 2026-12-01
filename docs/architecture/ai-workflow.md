@@ -4,8 +4,8 @@
 
 A single LangGraph workflow executes a bounded DAG per tutoring turn. The compiled
 graph can be reused; per-turn state is supplied on invocation. PostgreSQL remains
-authoritative for learning history. Session checkpointing keyed on
-`(student_id, session_id)` is planned for Day 5 and is not implemented yet.
+authoritative for learning history. Session checkpointing uses the canonical UUID
+pair `(student_id, session_id)` and was added in Day 5.
 
 ## Implemented on Day 4
 
@@ -264,13 +264,30 @@ load_context
 
 ---
 
-## Checkpointing Strategy (planned for Day 5)
+## Checkpointing Strategy (Day 5)
 
-LangGraph's built-in Postgres checkpointer keyed on `thread_id = f"{student_id}:{session_id}"`.
+LangGraph's `AsyncPostgresSaver` is keyed on the server-generated
+`thread_id = f"{student_id}:{session_id}"`. A PostgreSQL ownership row anchors the
+thread to the session; checkpoint tables reference that row with cascading deletion.
+All session, message, and checkpoint operations use the same transaction. The
+checkpointer library is pinned to 3.2.1, and its schema migrations 0–9 are managed by
+the application's Alembic revision rather than created during request handling.
 
-What is checkpointed: the full `TutoringState` at the end of each turn (after `compose_final_response`). This means `active_exercise_id` and `active_exercise_text` survive across turns within a session, so the student can submit an answer on a later message.
+What is checkpointed: the typed `TutoringState` after each deterministic graph run.
+The session service loads only prior topic and active exercise identifiers for the
+next turn; it initializes fresh input, intent, context, and decisions. The workflow
+does not yet create exercises.
 
-What is NOT checkpointed: `expected_answer` (fetched from DB each evaluation, never persisted in checkpoint). The checkpoint contains no sensitive answer material.
+What is NOT checkpointed: student input, complete ORM records, full histories,
+answer keys, or evaluation details. Checkpoint serialization disables pickle and
+restricts model reconstruction to explicit context and decision types. Student and
+session ownership are checked before checkpoint lookup or write.
+
+Recent durable messages are stored separately in `messages` with a database-generated
+sequence, so each session retrieves its last six messages in insertion order.
+Psycopg uses a selector event loop on Windows; run the API with
+`python scripts/run_api.py` and use the platform-specific pytest loop factory in
+integration tests.
 
 ---
 

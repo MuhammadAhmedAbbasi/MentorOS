@@ -47,6 +47,16 @@ class AssessmentError(MentorOSError):
     code = "assessment_error"
 
 
+class SessionClosedError(MentorOSError):
+    status_code = 409
+    code = "session_closed"
+
+
+class DevelopmentIdentityError(MentorOSError):
+    status_code = 403
+    code = "development_identity_disabled"
+
+
 def _error_payload(error: MentorOSError, request_id: str | None) -> dict:
     return {
         "error": {

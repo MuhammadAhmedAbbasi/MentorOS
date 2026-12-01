@@ -99,6 +99,34 @@ After changing ORM models, generate a migration and review it before applying:
 alembic revision --autogenerate -m "describe the change"
 ```
 
+After upgrading, create the sample mathematics curriculum before opening a session.
+Session context is scoped to the authenticated development identity and subject.
+
+### Session API (development stub identity only)
+
+On Windows use the selector-loop launcher for the PostgreSQL checkpoint driver:
+
+```powershell
+python scripts/run_api.py
+```
+
+Provide a development UUID through `X-Student-Id`:
+
+```http
+POST /api/v1/sessions
+Content-Type: application/json
+X-Student-Id: 11111111-1111-4111-8111-111111111111
+
+{"subject_code":"math"}
+```
+
+Resume with `GET /api/v1/sessions/{session_id}` and post a conversation turn to
+`POST /api/v1/sessions/{session_id}/messages`, for example
+`{"content":"Help me with fractions","topic_code":"fractions"}`. Turn results contain
+the persisted student message and a structured teaching decision. Day 5 still does
+not generate an assistant response or evaluate answers. The UUID header is rejected
+outside `APP_ENV=development` and is not production authentication.
+
 Rolling back revision `36aa5d9d7496` restores globally unique topic codes. Rollback
 fails if different subjects now share a topic code; resolve those conflicts before
 attempting it. PostgreSQL rolls back that migration atomically on failure. Perform

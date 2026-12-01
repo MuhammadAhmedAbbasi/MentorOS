@@ -6,7 +6,6 @@ each other's data and the test database stays clean.
 
 from __future__ import annotations
 
-import os
 import uuid
 from decimal import Decimal
 
@@ -24,7 +23,6 @@ from mentoros.domains.curriculum.seed import (
     validate,
 )
 from mentoros.models import (
-    Base,
     Exercise,
     ExerciseAttempt,
     MasteryUpdate,
@@ -37,26 +35,10 @@ from mentoros.models import (
     TutoringSession,
 )
 
-TEST_DATABASE_URL = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql+asyncpg://mentoros:mentoros@localhost:5433/mentoros_test"
-)
-
-# When CI=true the database must be reachable; skip is not acceptable.
-_CI = os.environ.get("CI", "").lower() in ("1", "true")
-
 
 @pytest.fixture
-async def session():
-    engine = create_async_engine(TEST_DATABASE_URL)
-    try:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-    except OSError as exc:  # connection refused / reset
-        await engine.dispose()
-        if _CI:
-            pytest.fail(f"test database unavailable in CI: {exc}")
-        pytest.skip(f"test database unavailable: {exc}")
-
+async def session(migrated_database):
+    engine = create_async_engine(migrated_database.replace("postgresql:", "postgresql+asyncpg:", 1))
     async with engine.connect() as conn:
         trans = await conn.begin()
         # Savepoints let a test hit an IntegrityError and keep going.

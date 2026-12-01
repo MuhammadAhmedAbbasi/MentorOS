@@ -7,6 +7,7 @@ because it depends on every domain; infrastructure must not import domains.
 from mentoros.domains.assessment.models import Exercise, ExerciseAttempt
 from mentoros.domains.curriculum.models import Misconception, Subject, Topic, TopicPrerequisite
 from mentoros.domains.memory.models import (
+    CheckpointThread,
     LearningEvent,
     MasteryUpdate,
     Message,
@@ -19,6 +20,7 @@ from mentoros.infrastructure.database.engine import Base
 
 __all__ = [
     "Base",
+    "CheckpointThread",
     "Exercise",
     "ExerciseAttempt",
     "LearningEvent",

@@ -1,5 +1,6 @@
-"""Executable Day 4 DAG. No persistence, checkpointer, generation, or evaluation."""
+"""The Day 4 DAG, optionally checkpointed by the session application service."""
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
@@ -10,7 +11,9 @@ from mentoros.domains.tutoring.schemas.decisions import Route
 from mentoros.domains.tutoring.services.context import ContextLoader
 
 
-def build_tutoring_graph(loader: ContextLoader) -> CompiledStateGraph:
+def build_tutoring_graph(
+    loader: ContextLoader, *, checkpointer: BaseCheckpointSaver | None = None,
+) -> CompiledStateGraph:
     """Inject a read-only loader. Caller owns authorization; use synthetic data for dry runs."""
     async def load(state: TutoringState) -> nodes.StateUpdate:
         return await nodes.load_context(state, loader)
@@ -30,4 +33,4 @@ def build_tutoring_graph(loader: ContextLoader) -> CompiledStateGraph:
     graph.add_edge("diagnose_state", "select_action")
     for terminal in ("select_action", "assessment_unavailable", "unsupported_intent"):
         graph.add_edge(terminal, END)
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
