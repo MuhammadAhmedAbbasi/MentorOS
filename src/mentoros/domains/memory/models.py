@@ -17,6 +17,8 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Identity,
+    Index,
     Integer,
     Numeric,
     Text,
@@ -52,6 +54,7 @@ class TutoringSession(Base):
 class Message(Base):
     __tablename__ = "messages"
     __table_args__ = (
+        Index("ix_messages_student_session_sequence", "student_id", "session_id", "sequence"),
         CheckConstraint("role IN ('student', 'assistant')", name="role_values"),
         # Compound FK: session_id must belong to this message's student.
         # Prevents a message referencing a session owned by a different student.
@@ -64,6 +67,7 @@ class Message(Base):
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
+    sequence: Mapped[int] = mapped_column(BigInteger, Identity(), unique=True)
     session_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), index=True
     )
@@ -75,12 +79,31 @@ class Message(Base):
     created_at: Mapped[datetime] = created_at()
 
 
+class CheckpointThread(Base):
+    """Ownership anchor for library checkpoint tables; deletes cascade into checkpoints."""
+
+    __tablename__ = "tutoring_checkpoint_threads"
+    __table_args__ = (
+        UniqueConstraint("student_id", "session_id"),
+        ForeignKeyConstraint(
+            ["student_id", "session_id"],
+            ["tutoring_sessions.student_id", "tutoring_sessions.id"],
+            ondelete="CASCADE", name="fk_checkpoint_threads_student_session",
+        ),
+    )
+
+    thread_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    student_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    session_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+
+
 class StudentTopicMastery(Base):
     """Current mastery estimate. Derived from `mastery_updates`."""
 
     __tablename__ = "student_topic_mastery"
     __table_args__ = (
         CheckConstraint("mastery_score BETWEEN 0 AND 1", name="score_range"),
+        CheckConstraint("attempts_count >= 0", name="attempts_non_negative"),
     )
 
     student_id: Mapped[uuid.UUID] = mapped_column(
@@ -101,8 +124,20 @@ class MasteryUpdate(Base):
     """Append-only audit log. One row per attempt, enforced by unique attempt_id."""
 
     __tablename__ = "mastery_updates"
+    __table_args__ = (
+        CheckConstraint("previous_score BETWEEN 0 AND 1", name="previous_score_range"),
+        CheckConstraint("new_score BETWEEN 0 AND 1", name="new_score_range"),
+        ForeignKeyConstraint(
+            ["student_id", "attempt_id"], ["exercise_attempts.student_id", "exercise_attempts.id"],
+            ondelete="CASCADE", name="fk_mastery_updates_student_attempt",
+        ),
+        Index("ix_mastery_updates_student_topic_sequence", "student_id", "topic_id", "sequence"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
+    sequence: Mapped[int] = mapped_column(BigInteger, Identity(), unique=True)
+    policy_version: Mapped[str] = mapped_column(Text, default="legacy", server_default="legacy")
+    evidence: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
     student_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("students.id", ondelete="CASCADE"), index=True
     )

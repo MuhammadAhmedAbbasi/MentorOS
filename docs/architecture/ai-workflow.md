@@ -2,7 +2,131 @@
 
 ## Overview
 
-A single stateful LangGraph workflow. One graph instance per tutoring turn; session continuity is maintained via LangGraph checkpointing keyed on `(student_id, session_id)`.
+A single LangGraph workflow executes a bounded DAG per tutoring turn. The compiled
+graph can be reused; per-turn state is supplied on invocation. PostgreSQL remains
+authoritative for learning history. Session checkpointing uses the canonical UUID
+pair `(student_id, session_id)` and was added in Day 5.
+
+## Implemented on Day 4
+
+```text
+START → load_context → route_intent (conditional edge)
+                         ├─ question / clarification → diagnose_state → select_action → END
+                         ├─ answer → assessment_unavailable → END
+                         └─ unknown → unsupported_intent → END
+```
+
+`build_tutoring_graph(loader)` takes a read-only `ContextLoader`. Its request includes
+student/session IDs, subject, requested topic, and active exercise ID. The loader
+must authorize ownership and scope retrieval; the node additionally rejects returned
+student/session/subject/topic mismatches. IDs alone do not authorize access. Day 4
+ships controlled test loaders and an explicitly synthetic development loader; a
+database-backed loader and session authorization are later work.
+
+The result contains a `Decision` with `action`, `reason`, and `status`. Conversation
+turns return `decision_only`; answer turns return `assessment_unavailable` or
+`missing_active_exercise`; unknown intents return `unsupported_intent`. No response
+generation, exercise evaluation, memory writes, mastery changes, or checkpointing
+occur. `load_context` clears previous per-turn decisions and diagnosis before routing.
+
+Run `python scripts/inspect_tutoring_graph.py` for a synthetic decision without
+PostgreSQL or Ollama. No public tutoring endpoint is exposed at this milestone.
+
+## Implemented on Day 6
+
+The existing DAG now supports an injected `answer_handler`, routing an explicit
+answer intent to `evaluate_answer`. Standalone Day 4 callers without that dependency
+retain the explicit unavailable outcome. Session callers submit answers through
+`POST /sessions/{id}/answer`; numeric conversation text still never implies answer
+submission. Conversation nodes and Day 5 transaction/checkpoint ownership remain intact.
+
+The session application verifies session ownership, an active exercise assignment,
+and subject/topic membership. The assessment service privately loads the reference
+answer; the graph sees only an attempt ID, assignment/submission IDs, result, and
+reason enum. It never receives the answer key or a normalized reference expression.
+`student_message` and `context` are still redacted by the checkpoint saver.
+
+An authored-exercise assignment endpoint chooses an exercise by topic and nearest
+difficulty. It persists the public question as an assistant message. Assignments
+are authoritative PostgreSQL records, not client claims or arbitrary checkpoint IDs.
+Only one active assignment per session is permitted. Correct/incorrect submissions
+complete it; ambiguous submissions permit a revised answer. A stable submission UUID
+and exact payload replay prevent duplicate attempts, including concurrent retries.
+
+The evaluator tokenizes a finite arithmetic grammar and constructs SymPy values
+using explicit operators. It never passes untrusted expressions to Python `eval`,
+`sympify`, or `parse_expr`. Inputs are bounded to 256 characters and 80 tokens;
+parenthesis depth is at most 12, polynomial degree at most 12, numeric tokens at most
+12 digits, and integer powers between -8 and 8 (negative powers only for numeric
+bases). Numeric arithmetic is limited to 4096-bit rational components. Division by
+symbolic expressions is unsupported, avoiding hidden domain restrictions.
+
+Exact rational/polynomial equivalence runs in a spawned process with a bounded
+admission/startup/evaluation deadline. Timeout/crash yields an ambiguous result;
+cancellation terminates/reaps the worker and rolls back the turn. Unix also applies
+CPU and address-space limits; Windows uses process termination and grammar bounds.
+No worker performs database writes, LLM calls, or generated code execution. Invalid
+reference grammar/rules are configuration errors, not incorrect student attempts.
+
+Day 6 does not generate teaching feedback, update mastery, or infer misconceptions.
+The 10 seeded exercises require the existing curriculum seed and do not overwrite
+existing reference answers when re-run.
+
+## Implemented on Day 7
+
+The session answer graph now runs `load_context → evaluate_answer → update_memory → END`.
+An injected memory handler reads the owned persisted attempt through `AttemptReader`,
+which returns only topic, result, difficulty, hints, and timestamp. It never loads raw
+answers or reference keys. The graph's new `mastery_update_id` is only an audit
+reference; PostgreSQL learning records remain authoritative. Conversation paths
+perform no scoring, and missing evaluator/memory dependencies preserve the smaller
+standalone graph used by earlier tests.
+
+`heuristic-v1` is a deterministic initial policy, not a calibrated probability:
+
+```text
+raw_delta = base_delta * difficulty_weight * hint_weight * recency_weight
+new_score = ROUND_HALF_UP(clamp(previous_score + raw_delta, 0, 1), 0.001)
+applied_delta = new_score - previous_score
+```
+
+| Input | Weight/rule |
+|---|---|
+| Correct / incorrect / ambiguous | base_delta = +0.08 / −0.04 / 0 |
+| Difficulty 1–3 / 4–7 / 8–10 | 0.75 / 1.0 / 1.25 |
+| Hints used | 1 / (1 + hints_used); only server-recorded hints count |
+| Correct attempt more than 7 days after the previous decisive attempt | recency_weight = 1.1 |
+| All other recency cases, including no prior evidence | recency_weight = 1.0 |
+
+Arithmetic uses a local 28-digit Decimal context and one final score rounding.
+Only correct/incorrect outcomes increment `attempts_count` and update `last_attempt_at`.
+Ambiguous attempts receive a zero-change audit entry but cannot turn an unknown
+student into a low-mastery student or reset the recency clock. A placeholder score
+row may be initialized to 0 with zero attempts for locking; public progress returns
+`mastery_score: null` until decisive evidence exists. Out-of-order attempt timestamps
+do not move `last_attempt_at` backward. No gap amplifies an incorrect-answer penalty.
+
+`MasteryService` initializes the student/topic row with an upsert, locks that row,
+and checks the unique attempt audit again after acquiring the lock. This prevents
+lost updates across multiple sessions and duplicate application of the same attempt.
+The existing transaction covers the attempt, score, audit, answer message, assignment
+completion, and checkpoints. A later message/checkpoint failure rolls everything back.
+Transport retries return the original audit change instead of recalculating against
+newer mastery. A new FK enforces that audit student ownership matches its attempt.
+
+Every new audit row contains previous/new scores, its policy version, exact weights,
+source timestamps, difficulty, hints, and before/after evidence counts. The service
+only appends audit rows. A generated sequence provides stable history pagination for
+new writes. Older rows remain `legacy` with absent detailed evidence; migrations do
+not invent data or apply mastery retrospectively to Day 6 submissions. Raw answers,
+answer keys, and conversation text never enter mastery audit snapshots.
+
+The development-only progress API reads current state and at most 50 audit entries
+per page, scoped to the current student, subject, and topic. Subsequent tutoring
+turns load the updated score through the existing context interface. Generated
+feedback, misconception persistence, and calibrated tracing remain later milestones.
+
+## Full v0.1 target
 
 The graph distinguishes two entry paths:
 - **Conversation turn**: student sends a message.
@@ -15,56 +139,45 @@ Both paths share the same state and traverse overlapping nodes; they diverge at 
 ## Typed Graph State
 
 ```python
-class TutoringState(TypedDict):
+class TutoringState(BaseModel):
     # Identity
-    student_id: str
-    session_id: str
-    subject_code: str           # "math" in v0.1
+    student_id: UUID
+    session_id: UUID
+    subject_code: str
 
     # Input
     student_message: str
-    intent: str                 # "question" | "answer" | "clarification"
-
-    # Loaded context (populated by load_context node)
-    student_profile: dict       # name, created_at
-    topic_mastery: dict         # {topic_code: float}  — only relevant topics
-    recent_misconceptions: list # [{code, topic, confidence, evidence_count}]
-    recent_messages: list       # last N messages [{role, content}]
-
-    # Curriculum context
-    current_topic_code: str | None
-    current_topic_id: str | None
-    prerequisite_gap: str | None  # topic_code of an unmet prerequisite, if any
-
-    # Active exercise (populated when asking a practice question)
-    active_exercise_id: str | None
-    active_exercise_text: str | None
-    expected_answer: str | None   # kept server-side only; never sent to student
+    intent: Intent = Intent.QUESTION
+    requested_action: TeachingAction | None = None
+    current_topic_code: str | None = None
+    active_exercise_id: UUID | None = None
 
     # Diagnosis and planning
-    diagnostic_signal: str      # "unknown" | "low" | "medium" | "high"
-    selected_action: str        # see Teaching Actions below
-
-    # Evaluation result (populated on answer submission path)
-    evaluation_result: str | None   # "correct" | "incorrect" | "ambiguous"
-    evaluation_detail: str | None   # brief rationale for incorrect/ambiguous
-    attempt_id: str | None
-
-    # Output
-    assistant_response: str
-    mastery_updated: bool
+    context: LearningContext | None = None
+    route: Route | None = None
+    diagnostic_signal: DiagnosticSignal | None = None
+    prerequisite_gaps: tuple[str, ...] = ()
+    decision: Decision | None = None
 ```
 
 **Design rules:**
-- State holds IDs and scalars, not full ORM objects.
-- Nodes load data themselves from the database via service interfaces.
-- No field stores data that would exceed ~1KB (no raw exercise banks, no full prompt text).
+- The implemented state uses Pydantic validation, bounded enums, immutable context
+  snapshots, and partial node updates. See `graph/state.py` for the source of truth.
+- `LearningContext` holds topic-scoped mastery evidence, direct prerequisites, up to
+  three misconception hypotheses, and up to six messages (1,000 characters each).
+  Student input is bounded to 4,000 characters. It contains no complete database records.
+- Missing mastery or zero evaluated attempts means unknown, including initialized
+  database mastery rows with a default score of zero.
+- Answer keys never enter state, prompts, responses, or checkpoints. Future evaluators
+  fetch them privately from assessment storage for each evaluation.
 
 ---
 
 ## Teaching Actions
 
-The `selected_action` field takes one of these values. The `generate_response` node uses it to select the right prompt template.
+`decision.action` takes one of these values. A future `generate_response` node will
+use it to select the right prompt template. Selecting an action alone does not
+perform that action or assert that an assessment or memory update occurred.
 
 | action | meaning |
 |---|---|
@@ -79,7 +192,7 @@ The `selected_action` field takes one of these values. The `generate_response` n
 
 ---
 
-## Nodes
+## Nodes (full v0.1 target; Day 4 subset described above)
 
 ### 1. `load_context`
 **Type:** Deterministic (DB calls, no LLM)
@@ -102,11 +215,11 @@ Failure mode: if student or session not found, raises `StudentNotFoundError` —
 ### 2. `route_intent`
 **Type:** Conditional edge (no separate node)
 
-Reads `student_message` and `active_exercise_id`. Branches:
-- If `active_exercise_id` is set and the message looks like a numeric/algebraic answer → `evaluate_answer`.
-- Otherwise → `diagnose_state`.
-
-This is a simple heuristic (regex + context check), not an LLM call. Keeps the happy path fast.
+Reads explicit `intent`. Question and clarification intents follow the conversation
+path. Answer intent follows the answer path; Day 4 terminates with an unavailable
+assessment outcome. Unknown or unrecognized intents take the safe unsupported path.
+Numeric/algebraic text does not imply answer submission, even with an active exercise.
+When evaluation is implemented, it must also validate active exercise membership.
 
 ---
 
@@ -114,45 +227,49 @@ This is a simple heuristic (regex + context check), not an LLM call. Keeps the h
 **Type:** Deterministic first; LLM-assisted only when necessary
 
 Determines the diagnostic signal:
-- If `topic_mastery[current_topic]` is unknown → `"unknown"`.
+- If topic mastery is absent or has no evaluated attempts → `"unknown"`.
 - If mastery < 0.3 → `"low"`.
 - If mastery < 0.65 → `"medium"`.
 - Otherwise → `"high"`.
 
-Checks prerequisites: if a required prerequisite has mastery < 0.4, sets `prerequisite_gap`.
+Checks prerequisites: a required prerequisite with evaluated attempts and mastery
+< 0.4 enters `prerequisite_gaps`. Missing evidence does not establish a gap.
 
 No LLM call in this node. The mastery signal drives action selection deterministically first.
 
-Populates: `diagnostic_signal`, `prerequisite_gap`.
+Populates: `diagnostic_signal`, `prerequisite_gaps`.
 
 ---
 
 ### 4. `select_action`
-**Type:** Deterministic rules; LLM consulted only for ambiguous cases
+**Type:** Deterministic rules (no LLM on Day 4)
 
 Rule table (evaluated top-to-bottom, first match wins):
 
-| condition | selected_action |
+| condition | decision.action |
 |---|---|
-| `prerequisite_gap` is set | `review_prerequisite` |
-| `diagnostic_signal == "unknown"` and no recent messages on topic | `diagnose` |
-| `diagnostic_signal == "low"` | `explain` or `worked_example` (alternating) |
-| `diagnostic_signal == "medium"` and student asked a question | `explain` |
-| `diagnostic_signal == "medium"` and no question asked | `practice` |
-| `diagnostic_signal == "high"` | `practice` or `advance` |
-| student message contains "hint" | `hint` |
-| else | LLM decides from {explain, diagnose, practice} |
+| Invalid or absent diagnostic signal | `fallback` |
+| Hint requested with an active exercise | `hint` |
+| Hint requested without an active exercise | `diagnose` (reason: exercise required) |
+| Evidence-backed prerequisite gaps exist | `review_prerequisite` |
+| Explicit request for explanation, worked example, practice, or diagnosis | requested action |
+| Unknown mastery | `diagnose` |
+| Advance explicitly requested and mastery is high | `advance` |
+| Low or medium mastery | `explain` |
+| High mastery | `practice` |
 
-The LLM branch uses a small structured prompt with the student message, mastery, and misconceptions. Output is validated against the allowed action enum; if invalid, falls back to `explain`.
+Explicit `requested_action` takes precedence over the whole-word `hint` convenience
+heuristic. Advancement is a planning decision, not a mastery write or an assertion
+that a new topic was selected. More nuanced teaching strategies remain Day 9 work.
 
-Populates: `selected_action`.
+Populates: `decision`.
 
 ---
 
 ### 5. `generate_response`
 **Type:** LLM call
 
-The main teaching response. Uses the subject's prompt template for `selected_action`.
+The main teaching response. Uses the subject's prompt template for `decision.action`.
 
 Context passed to the LLM:
 - Student name (if set).
@@ -160,54 +277,55 @@ Context passed to the LLM:
 - Mastery signal (not the raw score — a qualitative label: "new to this", "developing", "solid").
 - Up to 3 recent misconceptions (descriptions only, not raw DB records).
 - Last 6 messages (conversation context).
-- Instructional objective derived from `selected_action`.
+- Instructional objective derived from `decision.action`.
 
-If `selected_action == "practice"`: the node also selects an exercise from `exercises` for the current topic (by difficulty matched to mastery), saves `active_exercise_id` and `active_exercise_text` to state, and includes the question in the response. `expected_answer` is saved to state but never included in the response text.
+If the selected action is `practice`, the future node selects an exercise from
+`exercises` for the current topic and includes the question in the response. Only
+the exercise identifier and public question text may enter state. The answer key
+stays in assessment storage and is fetched privately by the evaluator.
 
 Output: `assistant_response` (plain text, the student reads this).
 
-Retry: up to 2 retries on timeout or malformed output; `fallback` action used on second failure.
+All future model calls must use `invoke_chat_model` with the same settings used by
+the provider factory: at most `1 + LLM_MAX_RETRIES` attempts, each bounded by
+`LLM_TIMEOUT_SECONDS`, with bounded backoff. Only transient transport errors and
+HTTP 429/500/502/503/504 retry. Invalid output and permanent errors fail immediately
+as `LLMInvocationError`; generation nodes will define their fallback in Day 9.
+Cancellation propagates. The wrapper never executes tools or retries database writes.
 
 ---
 
 ### 6. `evaluate_answer`
-**Type:** Deterministic (SymPy) first; LLM-assisted fallback
+**Type:** Deterministic, bounded-process SymPy evaluation (implemented Day 6)
 
 Entered from the `route_intent` conditional edge when the student submits an answer.
 
-Steps:
-1. Loads `active_exercise_id` → fetches `expected_answer` from DB (not from state to prevent tampering).
-2. Normalizes `student_message` via the assessment service (strips whitespace, handles "x=3" and "3" equivalence, etc.).
-3. Runs SymPy `simplify(student_expr - expected_expr) == 0`.
-4. If SymPy raises (unparseable input) → result is `"ambiguous"`.
-5. If result is `"incorrect"`: runs a small LLM call to identify whether a known misconception pattern matches. Result recorded with low confidence (0.4); evidence_count incremented if already exists.
+The injected handler validates the owned assignment, reads its reference answer
+privately, and parses both expressions through the restricted grammar. It compares
+exact rational values or polynomial coefficients in a bounded worker. Unsupported
+student notation and runtime limits yield `ambiguous`; malformed reference answers
+or rules fail the request and roll back. There is no LLM fallback or misconception
+write on Day 6.
 
-Records an `exercise_attempt` row. Populates: `evaluation_result`, `evaluation_detail`, `attempt_id`.
+The service records one `exercise_attempts` row per new submission UUID. Populates:
+`assessment`, containing only attempt/assignment/submission IDs, result, and bounded
+reason code. Current input and recent context remain transient checkpoint channels.
 
 ---
 
 ### 7. `update_memory`
-**Type:** Deterministic (DB writes only)
+**Type:** Deterministic (implemented Day 7 for evaluated attempts)
 
-Runs after both paths (conversation turn and answer submission).
+Runs only after the answer-evaluation node. Its injected handler applies the exact
+policy above, creates one auditable record per attempt, and returns its identifier.
+Conversation messages cannot change mastery. The session layer persists conversation
+records in the same transaction. Misconception and learning-event writes remain
+future work; no placeholder success for those operations is returned.
 
-Writes:
-- The assistant message to `messages`.
-- If `attempt_id` is set: updates `student_topic_mastery` via the mastery heuristic (see below), inserts a `mastery_updates` audit row, sets `mastery_updated = True`. The unique constraint on `mastery_updates.attempt_id` makes this idempotent.
-- If a misconception was identified: upserts `student_misconceptions`.
-- Appends a `learning_events` row.
-
-The mastery heuristic:
-```
-delta = base_delta(result) * difficulty_weight * recency_weight
-new_score = clamp(old_score + delta, 0.0, 1.0)
-```
-Where:
-- `base_delta`: +0.08 correct, -0.04 incorrect, 0 ambiguous.
-- `difficulty_weight`: scales delta down for easy questions (difficulty 1-3), up slightly for hard ones (difficulty 8-10).
-- `recency_weight`: slight boost when last attempt was > 7 days ago (spaced repetition signal).
-
-One correct answer on a difficulty-5 question from a 0.0 baseline yields mastery ≈ 0.08. Reaching 0.65 ("solid") requires consistent correct performance.
+One correct difficulty-5 answer with no hints from a zero baseline yields 0.080;
+one answer cannot establish high mastery. The small authored bank still allows
+repeated questions to earn credit. Independent-item coverage and calibration must
+improve before treating the score as a reliable competence measure.
 
 ---
 
@@ -233,13 +351,44 @@ load_context
 
 ---
 
-## Checkpointing Strategy
+## Checkpointing Strategy (Day 5)
 
-LangGraph's built-in Postgres checkpointer keyed on `thread_id = f"{student_id}:{session_id}"`.
+LangGraph's `AsyncPostgresSaver` is keyed on the server-generated
+`thread_id = f"{student_id}:{session_id}"`. A PostgreSQL ownership row anchors the
+thread to the session; checkpoint tables reference that row with cascading deletion.
+All session, message, and checkpoint operations use the same transaction. The
+checkpointer library is pinned to 3.2.1, and its schema migrations 0–9 are managed by
+the application's Alembic revision rather than created during request handling.
 
-What is checkpointed: the full `TutoringState` at the end of each turn (after `compose_final_response`). This means `active_exercise_id` and `active_exercise_text` survive across turns within a session, so the student can submit an answer on a later message.
+What is checkpointed: the typed `TutoringState` after each deterministic graph run,
+with the `student_message` and `context` channels redacted to `None` before database
+serialization. Durable conversation text and the latest six-message context remain
+only in `messages`. The session service reloads current context on each turn and
+restores continuity identifiers and decision metadata from checkpoints. The workflow
+does not yet create exercises.
 
-What is NOT checkpointed: `expected_answer` (fetched from DB each evaluation, never persisted in checkpoint). The checkpoint contains no sensitive answer material.
+What is NOT checkpointed: the current student message, recent message text, complete
+ORM records, full histories, answer keys, or evaluation details. Checkpoint
+serialization disables pickle and restricts model reconstruction to approved
+continuity/decision types. Student and session ownership are checked before checkpoint
+lookup or write. A follow-up Alembic migration redacts transient text saved by the
+original Day 5 implementation from checkpoint rows, blobs, and pending writes.
+
+| Data | Checkpointed? | Authoritative location |
+|---|---|---|
+| Current student message | No | `messages` |
+| Recent six-message text | No | `messages`; reloaded on each turn |
+| Entire conversation history | No | `messages`; query is bounded to six records |
+| Assessment answer keys | No | Assessment storage, when implemented |
+| Current topic identifier | Yes | Checkpoint |
+| Structured diagnosis and decision | Yes | Checkpoint |
+| Student/session identifiers | Yes; verified against the owned session | Checkpoint |
+
+Recent durable messages are stored separately in `messages` with a database-generated
+sequence, so each session retrieves its last six messages in insertion order.
+Psycopg uses a selector event loop on Windows; run the API with
+`python scripts/run_api.py` and use the platform-specific pytest loop factory in
+integration tests.
 
 ---
 
@@ -251,6 +400,11 @@ The graph has no cycles. It is a DAG per turn. Stateful continuity is managed by
 
 ## Testability
 
-Every node function takes `TutoringState` and a `services` container (injected). Tests pass a pre-populated state dict and a mock services container. No real DB or LLM calls needed in unit tests.
+Day 4 nodes accept `TutoringState` and return partial updates. Only `load_context`
+needs an injected service (`ContextLoader`); diagnosis and action selection are
+pure deterministic functions. Graph tests inspect streamed node updates to verify
+conditional paths and termination without database or model calls.
 
-The LLM abstraction means swapping `ChatOllama` for a deterministic mock is a one-line change in the services container.
+`get_chat_model(settings)` returns a LangChain `BaseChatModel`; tests inject a fake
+chat model into `invoke_chat_model`. Construction and deterministic tests never
+contact Ollama. Anthropic remains unsupported until its provider is implemented.

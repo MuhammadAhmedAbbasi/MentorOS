@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import AnyHttpUrl, Field, TypeAdapter, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -36,10 +36,10 @@ class Settings(BaseSettings):
     database_max_overflow: int = Field(default=20)
 
     # ── LLM Provider ──────────────────────────────────────────────
-    llm_provider: str = Field(default="ollama", description="ollama | anthropic")
-    llm_model: str = Field(default="qwen3.5:9b")
-    llm_timeout_seconds: int = Field(default=60)
-    llm_max_retries: int = Field(default=2)
+    llm_provider: str = Field(default="ollama", description="ollama; other providers deferred")
+    llm_model: str = Field(default="qwen3.5:9b", min_length=1)
+    llm_timeout_seconds: int = Field(default=60, gt=0, le=300)
+    llm_max_retries: int = Field(default=2, ge=0, le=5)
 
     # Ollama
     ollama_base_url: str = Field(default="http://localhost:11434")
@@ -55,7 +55,23 @@ class Settings(BaseSettings):
     student_id_header: str = Field(default="X-Student-Id")
 
     # ── Assessment ───────────────────────────────────────────────
-    sympy_timeout_seconds: int = Field(default=5)
+    sympy_timeout_seconds: int = Field(default=5, gt=0, le=30)
+
+    @field_validator("llm_model", "llm_provider")
+    @classmethod
+    def nonblank_llm_setting(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("LLM model and provider must not be blank")
+        return value
+
+    @field_validator("ollama_base_url")
+    @classmethod
+    def valid_ollama_url(cls, value: str) -> str:
+        parts = TypeAdapter(AnyHttpUrl).validate_python(value)
+        if parts.username or parts.password or parts.query or parts.fragment:
+            raise ValueError("OLLAMA_BASE_URL must not contain credentials, query, or fragment")
+        return str(parts).rstrip("/")
 
     @property
     def is_production(self) -> bool:

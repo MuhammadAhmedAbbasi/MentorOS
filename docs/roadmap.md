@@ -52,6 +52,9 @@
 - Session-aware graph invocation
 - Tests: session creation, message persistence, context window retrieval
 
+Status: implemented on `feature/day5-sessions-memory`; see [progress.md](progress.md)
+for verified results, ownership and Windows event-loop notes, and remaining limitations.
+
 ### Day 6 — Mathematics Assessment Engine
 - `domains/assessment/` — Exercise, ExerciseAttempt models
 - `domains/assessment/services/evaluator.py` — SymPy normalization + verification
@@ -60,12 +63,20 @@
 - Assessment API endpoint (`POST /api/v1/sessions/{id}/answer`)
 - Tests: correct, incorrect, ambiguous, unparseable, slow-expression timeout
 
+Implementation extends the Day 4/5 graph with owned exercise assignments, a restricted
+arithmetic grammar, process-bounded exact evaluation, and idempotent answer submission.
+See [progress.md](progress.md) for observed results and the supported notation.
+
 ### Day 7 — Mastery Tracking
 - `student_topic_mastery` and `mastery_updates` SQLAlchemy models
 - Mastery heuristic service (delta formula, clamp, idempotency guard)
 - `update_memory` graph node — mastery write path
 - Mastery retrieval service (used by `load_context`)
 - Tests: score updates, one-attempt-one-update invariant, duplicate submission safety
+
+Implemented on `feature/day7-mastery`: deterministic versioned scoring, an answer-path
+`update_memory` node, student-scoped progress/history APIs, and audited atomic updates
+across sessions. See [progress.md](progress.md) for the observed verification results.
 
 ### Day 8 — Misconception Recording and Long-Term Memory
 - `Misconception`, `StudentMisconception` models
