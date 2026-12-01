@@ -19,6 +19,7 @@ from mentoros_ai.contracts.decisions import (
     TeachingAction,
 )
 from mentoros_ai.contracts.learning_events import EventProposal
+from mentoros_ai.contracts.tutoring import TeachingContent
 from mentoros_ai.core.exceptions import MentorOSError
 from mentoros_ai.teaching.strategy import choose_action, classify_mastery
 
@@ -32,6 +33,7 @@ class StateUpdate(TypedDict, total=False):
     assessment: AssessmentRecord | None
     event_proposals: tuple[EventProposal, ...]
     active_exercise_id: UUID | None
+    teaching_response: TeachingContent | None
 
 
 async def load_context(state: TutoringState, loader: ContextLoader) -> StateUpdate:
@@ -48,6 +50,7 @@ async def load_context(state: TutoringState, loader: ContextLoader) -> StateUpda
     return {
         "context": context, "route": None, "diagnostic_signal": None,
         "prerequisite_gaps": (), "decision": None, "assessment": None, "event_proposals": (),
+        "teaching_response": None,
     }
 
 

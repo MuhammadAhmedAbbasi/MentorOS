@@ -1,4 +1,4 @@
-# Constraints from the verified fresh Python 3.12 environment.
+﻿# Constraints from the verified Python 3.12 environment.
 # Used with: pip install -c requirements-tested.txt -e ".[dev]"
 annotated-doc==0.0.7
 annotated-types==0.8.0

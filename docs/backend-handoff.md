@@ -65,7 +65,7 @@ A Python process has no durable session or conversation history.
 | Mastery calculation | [mastery-request](examples/mastery-request.json) | [mastery-response](examples/mastery-response.json) |
 | First pattern observation | [misconceptions-1-request](examples/misconceptions-1-request.json) | [misconceptions-1-response](examples/misconceptions-1-response.json) |
 | Second distinct observation | [misconceptions-2-request](examples/misconceptions-2-request.json) | [misconceptions-2-response](examples/misconceptions-2-response.json) |
-| Generated teaching | Reserved for Day 9 | Currently 501, no fabricated text |
+| Generated teaching | `/internal/v1/tutoring/generate` | Deterministic decision plus generated/fallback teaching content; still uncommitted |
 
 For example, Python receives incorrect fraction answer `2/5` for a trusted synthetic
 exercise whose answer is `5/6`. It returns `incorrect` plus an internal signature code.
@@ -74,6 +74,16 @@ Java stores that attempt and first observation. One verified observation remains
 0.600 confirmation after Java commits its second observation. The next authorized
 context allows Python to select a worked example. Explicit requests and prerequisite
 needs retain their original priorities.
+
+For text generation, use `/decide` when only an action is needed and `/generate` when
+student-facing teaching text is needed. The selected deterministic action is fixed before
+the LLM call. Generation can return a labeled fallback; Java must not present that as
+model-written. The active context includes exercise identity but currently omits its
+authored question, so exercise-specific hints safely request the question rather than
+guessing a solution. Generated practice is ungraded and must not create an assignment.
+Java should display only the typed `teaching_response.text` and action it has authorized,
+not internal event proposals or misconception observations. Generated math has no formal
+proof check in this milestone.
 
 The wrong answer is evidence of a response pattern; it is not proof of a child's
 mental cause, a clinical diagnosis or a calibrated probability. Correct answers do

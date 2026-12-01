@@ -2,8 +2,12 @@
 
 import asyncio
 import json
+import os
+from decimal import Decimal
 
 import httpx
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from pydantic import SecretStr
 
 from mentoros_ai.adapters.mock_backend import InMemoryContextLoader
 from mentoros_ai.adapters.synthetic import (
@@ -23,19 +27,27 @@ from mentoros_ai.contracts.misconceptions import (
 )
 from mentoros_ai.core.config import Settings
 from mentoros_ai.main import create_app
+from mentoros_ai.teaching.generation import TeachingGenerator
 
 
 async def demonstrate() -> dict:
     context = synthetic_context()
     loader = InMemoryContextLoader([context])
-    app = create_app(Settings(_env_file=None, service_token=DEMO_TOKEN), loader=loader)
+    settings = Settings(service_token=SecretStr(os.getenv("SERVICE_TOKEN") or DEMO_TOKEN))
+    app = create_app(
+        settings, loader=loader,
+        generator=TeachingGenerator(FakeListChatModel(responses=[
+            ("A fraction names equal-sized parts. To add unlike fractions, use equivalent "
+            "fractions with the same denominator, then combine the numerators."),
+        ]), settings=settings, model_name="synthetic-fake"),
+    )
     actions = []
     confidence = []
     score = "0.250"
     attempts = 4
     async with app.router.lifespan_context(app), httpx.AsyncClient(
         transport=httpx.ASGITransport(app), base_url="http://synthetic.invalid",
-        headers={"Authorization": f"Bearer {DEMO_TOKEN}"},
+        headers={"Authorization": f"Bearer {settings.service_token.get_secret_value()}"},
     ) as client:
         assert (await client.get("/health")).status_code == 200
 
@@ -46,6 +58,11 @@ async def demonstrate() -> dict:
             return response.json()["decision"]["action"]
 
         actions.append(await decide())
+        generated = await client.post(
+            "/internal/v1/tutoring/generate", json=synthetic_turn().model_dump(mode="json"),
+        )
+        generated.raise_for_status()
+        teaching = generated.json()["teaching_response"]
         for index in (0, 1):
             exercise = synthetic_assessment(index)
             response = await client.post("/internal/v1/assessment/evaluate",
@@ -57,7 +74,7 @@ async def demonstrate() -> dict:
                 subject_code=context.subject_code, topic_id=exercise.topic_id,
                 topic_code=exercise.topic_code, snapshot_version=context.snapshot_version,
                 request_id=synthetic_id(f"mastery-{index}"), attempt_id=exercise.attempt_id,
-                previous_score=score, attempts_count=attempts,
+                previous_score=Decimal(score), attempts_count=attempts,
                 result=evaluated.public_result.result, difficulty=3 + index,
                 hints_used=0, attempted_at=DEMO_TIME,
             )
@@ -95,6 +112,7 @@ async def demonstrate() -> dict:
     return {
         "mode": "development-only, synthetic, non-durable", "actions": actions,
         "confidence": confidence, "proposed_score": score, "persistence": "not_committed",
+        "sample_teaching": teaching,
     }
 
 

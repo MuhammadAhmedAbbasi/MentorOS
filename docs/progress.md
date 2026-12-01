@@ -1,90 +1,84 @@
-# Progress: standalone AI extraction after Day 8
+# Progress: Day 9 personalized teaching
 
-## Preservation and baseline
+## Branch and baseline
 
-- Source branch `feature/day8-learning-memory` was clean at
-  `8d08703c3a6122cd916ec06bdeffa16ac7794e44`.
-- Executed baseline with Python 3.12.8, PostgreSQL available, `CI=true`:
-  **307 passed, 0 failed, 0 skipped in 133.06s**. Ruff passed; mypy passed on 49 files.
-- Created annotated recovery tag `archive/day8-integrated-8d08703`, then branch
-  `refactor/standalone-ai-service`. Original branch/tag still resolve to the original SHA.
-- Original integrated models, seeds, migrations, privacy-filtered saver, documents and
-  transaction/restart/deletion tests remain in that reference. No application database
-  was migrated by the refactor. See [classification and recovery](integrated-day8-reference.md).
+- Starting branch was `refactor/standalone-ai-service` at reviewed commit
+  `18fe66cc30d7b5a65afb386e6a6f2cc2537f9b91`, clean before work.
+- Created `feature/day9-personalized-teaching`; Day 8 feature history remains unchanged.
+- Current baseline before Day 9 edits: **293 passed, zero failures/skips in 39.71s**;
+  Ruff and mypy passed across 46 source files.
+- Day 8 source remains recoverable at `archive/day8-integrated-8d08703`.
 
-## Implemented extraction
+## Implementation
 
-- Installable `mentoros-ai` package under `src/mentoros_ai`; old ORM package excluded.
-- Retained original graph/typed state, diagnosis, strategy priorities, explicit answer
-  routing, bounded Ollama provider, restricted parser/spawned evaluator, exact mastery
-  arithmetic and all Day 8 authored patterns/confidence policy.
-- Original ten Day 6 exercises and four Day 8 pattern examples retained as pure data.
-  Canonical subject code remains `math`, matching the actual original curriculum.
-- Added versioned bounded contracts, pure calculation/observation/event proposals,
-  stateless TutoringAgentService and authenticated internal FastAPI routes.
-- Replaced database context access with injected InMemoryContextLoader and typed
-  HTTPBackendContextLoader. Both pass the same ownership/snapshot/exercise contracts.
-  HTTP failures cannot select synthetic context. Total timeout and cancellation tested.
-- Misconception contexts use verified scoped observations; confidence/count are derived
-  from distinct exercise IDs. Synthetic demo accumulation changes teaching after two
-  distinct errors. Explicit requests and prerequisite priorities remain intact.
-- Removed database/session/progress/assignment CRUD, checkpoint persistence and
-  PostgreSQL dependencies from runtime. No calculation claims storage success.
-- Added independent install instructions, constraints, image recipe, database-free CI,
-  OpenAPI/JSON examples and complete Java ownership/transaction handoff.
+- Extended the existing LangGraph with `generate_teaching_response`, after deterministic
+  `select_action`. `/decide` remains decision-only. `/generate` runs the same graph.
+  Explicit answer routing remains assessment-only; no answer-feedback LLM path was added.
+- Added versioned `TeachingContent` with kind, bounded text, topic, generated/fallback/
+  unavailable status, configured model, prompt version and explicit fallback reason.
+- Added system/action prompts. Only scoped mastery, weak prerequisites, bounded recent
+  chat, current student question and evidence-gated pattern labels are projected. Learner
+  text is quoted as untrusted input. IDs, service credentials, events, exercise keys and
+  reference expressions are excluded.
+- Reused `get_chat_model` and `invoke_chat_model`; no new provider. Timeouts/retries are
+  bounded and cancellation propagates. Empty, non-text, malformed, replacement-character
+  or >4,000-character output gets a labeled fallback. Provider errors do not expose their
+  exception text or prompt. Deterministic endpoints never create a model call.
+- Hints for active exercises safely request the trusted exercise question because the
+  current context contract only supplies an exercise ID. Practice is labeled ungraded and
+  never becomes an authoritative assignment. Unsupported/missing context has a typed
+  unavailable response.
+- Added safe authored topic facts for fractions/distribution to guide the LLM. Generated
+  math prose is still not formally proven by SymPy; only existing trusted assessment
+  results are verified mathematical evidence.
+- `/internal/v1/tutoring/generate` is implemented, authenticated and documented in the
+  regenerated OpenAPI. Added sample request/response. `/decide` response remains compatible.
+- Demo now exercises fake-model generation and the real assessment/mastery/misconception
+  proposal flow. No persistence is claimed.
 
-## Verification executed
+## Verification status
 
-Use `.venv/Scripts/python.exe` on this Windows workspace; the portable commands below
-assume the environment is activated. A fresh Python 3.12 venv was created and installed
-without ORM/PostgreSQL drivers. Generated legacy editable metadata was relocated into
-an ignored local environment reference so it could not contaminate package discovery.
-The wheel was then built and installed into that environment, replacing the editable
-install. Runtime imports were verified to come from `site-packages`.
+Final verification was run in the installed standalone Python 3.12 environment.
 
-| Executed command/check | Actual result |
+| Executed check | Result |
 |---|---|
-| `python -m pip install -e ".[dev]"` in fresh venv | Passed |
-| `python -m pip wheel --no-deps --wheel-dir dist .` | Passed; standalone wheel built |
-| `python -m pip install --force-reinstall --no-deps dist/mentoros_ai-0.2.0-py3-none-any.whl` | Passed |
+| `python -m pytest -q` against the installed wheel | **316 passed, 0 failed, 0 skipped in 39.75s** |
+| Generation tests | **23 passed**, including all actions, prompt context, injection strings, private key omission, failure/timeout/cancellation, student isolation, API auth, and answer path |
+| Ruff (`src tests scripts`) | Passed |
+| mypy (`src/mentoros_ai scripts`) | Passed; 54 files |
 | `python -m pip check` | Passed; no broken requirements |
-| Import availability checks | No legacy mentoros, sqlalchemy, alembic, asyncpg or psycopg required/installed in wheel environment |
-| `python -m pytest -q` from installed wheel | **293 passed, 0 failed, 0 skipped in 34.41s** |
-| `python -m ruff check src tests scripts` | Passed |
-| `python -m mypy src/mentoros_ai` | Passed; 46 source files |
-| `python scripts/demo_ai.py` | Passed; real evaluation -> .400 tentative -> .600 confirmed -> worked_example; proposed score .180 |
-| `python scripts/smoke_server.py` | Passed; real Uvicorn subprocess and loopback HTTP, health, tutoring, spawned SymPy, mastery, confirmation and generation 501 |
-| `python scripts/export_contracts.py` | Passed; generated OpenAPI and synthetic request/response files |
-| OpenAPI 3.1 specification validation (`openapi-spec-validator`) | Passed in the 28-case API suite |
-| Original algorithm structural comparison | Parser, worker, evaluator, strategy, mastery, confidence and LLM function/class bodies preserved |
-| `git diff --check` | Passed |
-| `docker build -t mentoros-ai:refactor .` | Could not complete: Docker Hub auth endpoint connection timed out while fetching python:3.12-slim metadata |
+| No ORM dependency import check | Passed; SQLAlchemy, Alembic, asyncpg, psycopg absent |
+| OpenAPI 3.1 validation | Passed; regenerated artifact matches exporter |
+| Demo with injected fake LLM | Passed; generated typed explanation and two-exercise .400 -> .600 adaptation |
+| Live Ollama model discovery | `qwen3.5:9b`, `qwen3.5:4b`, `qwen2.5:3b`, and others listed by local Ollama |
+| Live `qwen3.5:9b` inference | **Not available**: Ollama returned 500, ?unable to load model? for its local blob |
+| Live `qwen2.5:3b` inference via service and authenticated `/generate` route | Passed; returned a typed generated explanation using synthetic fractions context |
+| Normal tests / CI | Fake chat models only; no live Ollama dependency |
 
-The active suite consists of **210 retained original AI cases and 83 new boundary
-cases**. The other **97** original integrated cases remain at the recovery tag; they
-are not silently counted as standalone passes. New cases cover service authentication,
-OpenAPI/security, inline/loaded context, request isolation, malformed/private inputs,
-HTTP failures/deadlines, absent credentials, no fallback, production mock rejection,
-real signature matching for both patterns, distinct evidence, capped confidence,
-replay provenance, explicit priorities, fresh-process imports and transient continuity.
+The successful live call produced `generation_status: generated`, model `qwen2.5:3b`,
+and prompt version `day9-teaching-v1`. The call was also exercised through the
+authenticated `/internal/v1/tutoring/generate` route. This verifies one local inference,
+not general mathematical accuracy, latency under load or production reliability. The configured
+`qwen3.5:9b` model is installed but currently cannot load in the user's Ollama runtime.
 
-## Limits and readiness
+## Known limits and Day 10
 
-- Docker build/runtime validation remains incomplete due to registry connectivity.
-- No new remote CI result is claimed: this refactor is local and has not been pushed.
-  CI is configured for Ubuntu/Python 3.12; verify its actual result after publication
-  before merging. Successful local Windows tests do not establish a Linux CI result.
-- Future Java endpoint behavior is verified with MockTransport, not a real Java service.
-- Mock memory is explicitly synthetic and non-durable. Real continuity requires a
-  resupplied authorized snapshot. No cross-service atomicity/idempotent commit is claimed.
-- Only two authored error patterns; confidence is heuristic, not diagnosis/probability.
-  Correct answers do not resolve/decay hypotheses. Distinct questions are not necessarily
-  psychometrically independent. Parser notation is intentionally limited.
-- Windows process grammar/timeouts are verified here; Unix CPU/address-space limits
-  are preserved but Linux/container execution is pending remote/container verification.
-- Day 9 generation is explicitly 501. Ollama infrastructure is retained/tested with
-  fakes; no live generated teaching or production reliability claim is made.
+- No trusted exercise question is available in context, so active-exercise hints return
+  safe fallback content. Backend must add an authorized question-text contract before
+  exercise-specific hinting is enabled.
+- LLM-generated mathematical prose is not formally checked. Trusted authored exercises
+  and correctness remain with the existing restricted parser/evaluator. Day 11 should
+  add golden correctness/relevance, leakage and injection evaluations.
+- Practice prompts are ungraded and are not assigned/stored. Generated content and chat
+  are not persisted. A backend must store messages/decisions only after its own commit.
+- Only two authored misconception patterns exist. Confirmation remains heuristic and
+  response-pattern evidence, not a diagnosis.
+- Post-Day-9 wheel build and force reinstall passed; the complete test suite ran against
+  the installed `site-packages` wheel.
+- Docker build was not rerun; Docker Hub base-image authentication was unavailable during
+  the preceding extraction verification.
+- No remote CI result is claimed for this unpublished Day 9 branch. Verify GitHub Actions
+  after publication.
 
-The standalone foundation is ready to begin Day 9 with synthetic authorized context.
-Day 9 has not been implemented. Read [Java handoff](backend-handoff.md),
-[API contracts](api-contracts.md) and [revised roadmap](roadmap.md) first.
+Day 9 keeps the Day 8 standalone boundaries and is ready for Day 10 adaptive integration.
+Day 10 has not been started.

@@ -9,8 +9,13 @@ import time
 from pathlib import Path
 
 import httpx
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
-from mentoros_ai.adapters.synthetic import DEMO_TOKEN
+from mentoros_ai.adapters.mock_backend import InMemoryContextLoader
+from mentoros_ai.adapters.synthetic import DEMO_TOKEN, synthetic_context, synthetic_turn
+from mentoros_ai.core.config import Settings
+from mentoros_ai.main import create_app
 
 
 def smoke() -> None:
@@ -21,6 +26,7 @@ def smoke() -> None:
     environment = {
         **os.environ, "SERVICE_TOKEN": DEMO_TOKEN, "APP_ENV": "test", "BACKEND_MODE": "mock",
         "DATABASE_URL": "unused", "OLLAMA_BASE_URL": "http://127.0.0.1:1",
+        "LLM_TIMEOUT_SECONDS": "1", "LLM_MAX_RETRIES": "0",
         "LANGSMITH_TRACING": "false", "LANGCHAIN_TRACING_V2": "false",
     }
     process = subprocess.Popen([
@@ -58,8 +64,20 @@ def smoke() -> None:
             assert results["assessment"]["public_result"]["result"] == "incorrect"
             assert results["mastery"]["calculation"]["new_score"] == "0.220"
             assert results["misconceptions-2"]["hypotheses"][0]["confirmed"]
-            assert client.post("/internal/v1/tutoring/generate").status_code == 501
-        print("Live HTTP smoke passed: health, tutoring, real SymPy, mastery, confirmation, Day 9 unavailable")
+        # The default mock fixture store is intentionally empty. Run a second in-process
+        # HTTP app with an explicit synthetic fixture to exercise generation failure.
+        settings = Settings(service_token=SecretStr(DEMO_TOKEN), backend_mode="mock",
+                            ollama_base_url="http://127.0.0.1:1", llm_timeout_seconds=1,
+                            llm_max_retries=0)
+        app = create_app(settings, loader=InMemoryContextLoader([synthetic_context()]))
+        with TestClient(app, base_url="http://synthetic.invalid") as synthetic_client:
+            generation = synthetic_client.post(
+                "/internal/v1/tutoring/generate", json=synthetic_turn().model_dump(mode="json"),
+                headers={"Authorization": f"Bearer {environment['SERVICE_TOKEN']}"},
+            )
+            generation.raise_for_status()
+            assert generation.json()["teaching_response"]["generation_status"] == "fallback"
+        print("Live HTTP smoke passed: health, decision, generation fallback, SymPy, mastery and confirmation")
     finally:
         process.terminate()
         try:

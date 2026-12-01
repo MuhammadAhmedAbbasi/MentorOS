@@ -14,6 +14,7 @@ from mentoros_ai.contracts.decisions import (
     TeachingAction,
 )
 from mentoros_ai.contracts.learning_events import EventProposal
+from mentoros_ai.contracts.tutoring import TeachingContent
 
 
 class TutoringState(BaseModel):
@@ -40,6 +41,7 @@ class TutoringState(BaseModel):
     assessment: AssessmentRecord | None = None
     event_proposals: tuple[EventProposal, ...] = ()
     snapshot_version: str | None = None
+    teaching_response: TeachingContent | None = None
 
     @field_validator("intent", mode="before")
     @classmethod

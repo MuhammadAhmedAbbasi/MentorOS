@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     backend_timeout_seconds: float = Field(default=3, gt=0, le=15)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     llm_provider: str = "ollama"
-    llm_model: str = Field(default="qwen3.5:9b", min_length=1)
+    llm_model: str = Field(default="qwen2.5:3b", min_length=1)
     llm_timeout_seconds: int = Field(default=60, gt=0, le=300)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
     ollama_base_url: str = "http://localhost:11434"

@@ -10,7 +10,7 @@ class ErrorDetail(Contract):
     code: Literal[
         "service_unauthorized", "context_mismatch", "context_unavailable", "backend_unavailable",
         "invalid_request", "invalid_evidence", "request_too_large", "internal_error",
-        "assessment_configuration_invalid", "llm_invocation_failed", "generation_not_implemented",
+        "assessment_configuration_invalid", "llm_invocation_failed",
     ]
     request_id: UUID | None
 

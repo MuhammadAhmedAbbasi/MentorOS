@@ -24,12 +24,17 @@ from mentoros_ai.contracts.context import ContextLoader
 from mentoros_ai.contracts.errors import ErrorResponse, HealthResponse
 from mentoros_ai.contracts.mastery import MasteryRequest, MasteryResponse
 from mentoros_ai.contracts.misconceptions import MisconceptionRequest, MisconceptionResponse
-from mentoros_ai.contracts.tutoring import TutoringRequest, TutoringResponse
+from mentoros_ai.contracts.tutoring import (
+    TutoringGenerationResponse,
+    TutoringRequest,
+    TutoringResponse,
+)
 from mentoros_ai.core.config import Settings, get_settings
 from mentoros_ai.core.exceptions import MentorOSError
 from mentoros_ai.core.logging import configure_logging, request_id_var
 from mentoros_ai.mastery.service import propose_mastery
 from mentoros_ai.misconceptions.evidence import analyze_misconceptions
+from mentoros_ai.teaching.generation import TeachingGenerator
 
 MAX_BODY_BYTES = 262144
 bearer = HTTPBearer(auto_error=False)
@@ -37,7 +42,7 @@ bearer = HTTPBearer(auto_error=False)
 
 def create_app(
     settings: Settings | None = None, *, loader: ContextLoader | None = None,
-    evaluator: Evaluator | None = None,
+    evaluator: Evaluator | None = None, generator: TeachingGenerator | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     if settings.app_env == "production" and isinstance(loader, InMemoryContextLoader):
@@ -52,7 +57,7 @@ def create_app(
                 timeout_seconds=settings.backend_timeout_seconds,
             )
         )
-    service = TutoringAgentService(loader, evaluator)
+    service = TutoringAgentService(loader, evaluator, generator=generator, settings=settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -170,10 +175,10 @@ def create_app(
     async def misconceptions(payload: MisconceptionRequest):
         return analyze_misconceptions(payload)
 
-    @app.post("/internal/v1/tutoring/generate", dependencies=dependencies,
-              responses={501: {"description": "Planned for Day 9", "model": ErrorResponse}, **errors})
-    async def generate(request: Request):
-        return error("generation_not_implemented", 501, request)
+    @app.post("/internal/v1/tutoring/generate", response_model=TutoringGenerationResponse,
+              dependencies=dependencies, responses=errors)
+    async def generate(payload: TutoringRequest):
+        return await service.generate(payload)
 
     return app
 

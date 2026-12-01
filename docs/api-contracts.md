@@ -41,7 +41,20 @@ coercion. Decimal scores travel as JSON strings; use Java BigDecimal, not binary
 | `POST /internal/v1/assessment/evaluate` | Authorized IDs, trusted reference expression, bounded answer and authored rules | Student-safe `public_result`, internal pattern suggestions, evaluator/detector version, attempt-event proposal |
 | `POST /internal/v1/mastery/calculate` | Trusted attempt, previous Decimal score/count, difficulty/hints, result, aware timestamps, snapshot version | Proposed score/delta/weights, count/recency after, exact policy version, audit-event proposal |
 | `POST /internal/v1/misconceptions/analyze` | Verified ledger metadata and optional current trusted evaluated attempt | Candidate observations, per-pattern confidence/confirmation, optional worked-example recommendation, internal event proposals |
-| `POST /internal/v1/tutoring/generate` | Reserved | `501 generation_not_implemented`; no teaching text |
+| `POST /internal/v1/tutoring/generate` | Same authorized tutoring request/context as `/decide` | Deterministic decision plus typed teaching content/status/model/prompt version |
+
+`/decide` remains deterministic and decision-only. `/generate` runs the same graph with
+a generation handler after `select_action`; it never lets the LLM choose the action. A
+success returns `teaching_response` with `kind`, bounded `text`, `topic_code`,
+`generation_status`, configured model and `prompt_version`. Status is `generated`,
+`fallback` or `unavailable`; a non-success status includes a bounded `fallback_code`.
+Generation fallback codes include provider failure, invalid output, missing context,
+unsupported action and active exercise question unavailable.
+
+`/generate` uses `LLM_PROVIDER`, `LLM_MODEL`, `OLLAMA_BASE_URL`, timeout and bounded
+retry settings. It constructs an Ollama client without contacting the server at startup.
+When the call fails, it returns short explicitly labeled fallback content. Cancellation
+propagates. The entire generated response is limited to 4,000 characters.
 
 Every calculation/decision response says `persistence: "not_committed"`. The answer
 key is never returned. Only `public_result` is suitable for projecting into a student
@@ -97,6 +110,15 @@ verified observations permit confirmation. A current trusted result can propose 
 second observation; confirmation becomes authoritative only after Java commits it.
 Correct later answers do not resolve or decay existing hypotheses.
 
+Generation supports explanation, hint, worked example, prerequisite review, practice and
+diagnostic question. A generated practice prompt is labeled ungraded and is never an
+authoritative assessment. Current context carries an active exercise ID but no trusted
+question text, so an exercise-specific hint returns a safe fallback without calling the
+model. Assessment submissions stay on their explicit evaluation path and do not receive
+LLM answer feedback. The prompt omits reference expressions and marked misconception
+patterns remain tentative. Generated calculations are not formally verified; do not use
+LLM text as assessment evidence.
+
 ## Errors, deadlines and versioning
 
 Errors have only `{"error":{"code":"invalid_request","request_id":"<transport UUID>"}}`.
@@ -110,8 +132,7 @@ They never include rejected input or exception text. Codes/statuses:
 | 413 | `request_too_large` |
 | 422 | `invalid_request`, `invalid_evidence`, `assessment_configuration_invalid` |
 | 500 | `internal_error` |
-| 503 | `backend_unavailable`, `llm_invocation_failed` |
-| 501 | `generation_not_implemented` |
+| 503 | `backend_unavailable`, `llm_invocation_failed` (generation normally returns a typed safe fallback) |
 
 Evaluation returns bounded reason codes: equivalent, not_equivalent, unsupported_input,
 timeout, resource_limit or worker_failure. Timeouts/crashes are ambiguous evidence,

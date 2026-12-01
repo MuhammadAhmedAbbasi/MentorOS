@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from mentoros_ai.contracts.assessment import AssessmentRequest, AssessmentResponse
 from mentoros_ai.contracts.base import Scope, Version
@@ -71,3 +71,40 @@ class TutoringResponse(Scope):
     topic_code: str | None
     assessment: AssessmentResponse | None = None
     event_proposals: tuple[EventProposal, ...] = ()
+
+
+class TeachingContent(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    kind: Literal[
+        "explanation", "hint", "worked_example", "prerequisite_review",
+        "practice", "diagnostic_question",
+    ]
+    text: str = Field(min_length=8, max_length=4000)
+    topic_code: str | None = Field(default=None, min_length=1, max_length=64)
+    generation_status: Literal["generated", "fallback", "unavailable"]
+    model: str = Field(min_length=1, max_length=128)
+    prompt_version: Literal["day9-teaching-v1"] = "day9-teaching-v1"
+    fallback_code: Literal[
+        "none", "provider_unavailable", "invalid_output", "unsupported_action",
+        "missing_context", "active_exercise_context_missing",
+    ] = "none"
+
+    @field_validator("text")
+    @classmethod
+    def nonblank_teaching_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Teaching text must not be blank")
+        return value
+
+    @model_validator(mode="after")
+    def status_consistency(self) -> "TeachingContent":
+        if self.generation_status == "generated" and self.fallback_code != "none":
+            raise ValueError("Generated content cannot carry a fallback code")
+        if self.generation_status != "generated" and self.fallback_code == "none":
+            raise ValueError("Fallback content requires an explicit fallback code")
+        return self
+
+
+class TutoringGenerationResponse(TutoringResponse):
+    teaching_response: TeachingContent

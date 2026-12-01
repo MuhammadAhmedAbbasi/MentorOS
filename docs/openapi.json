@@ -439,21 +439,23 @@
       "post": {
         "summary": "Generate",
         "operationId": "generate_internal_v1_tutoring_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutoringRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "501": {
-            "description": "Planned for Day 9",
-            "content": {
-              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/TutoringGenerationResponse"
                 }
               }
             }
@@ -951,8 +953,7 @@
               "request_too_large",
               "internal_error",
               "assessment_configuration_invalid",
-              "llm_invocation_failed",
-              "generation_not_implemented"
+              "llm_invocation_failed"
             ],
             "title": "Code"
           },
@@ -1893,6 +1894,201 @@
           "fallback"
         ],
         "title": "TeachingAction"
+      },
+      "TeachingContent": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "explanation",
+              "hint",
+              "worked_example",
+              "prerequisite_review",
+              "practice",
+              "diagnostic_question"
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 8,
+            "title": "Text"
+          },
+          "topic_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Code"
+          },
+          "generation_status": {
+            "type": "string",
+            "enum": [
+              "generated",
+              "fallback",
+              "unavailable"
+            ],
+            "title": "Generation Status"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Model"
+          },
+          "prompt_version": {
+            "type": "string",
+            "const": "day9-teaching-v1",
+            "title": "Prompt Version",
+            "default": "day9-teaching-v1"
+          },
+          "fallback_code": {
+            "type": "string",
+            "enum": [
+              "none",
+              "provider_unavailable",
+              "invalid_output",
+              "unsupported_action",
+              "missing_context",
+              "active_exercise_context_missing"
+            ],
+            "title": "Fallback Code",
+            "default": "none"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "text",
+          "generation_status",
+          "model"
+        ],
+        "title": "TeachingContent"
+      },
+      "TutoringGenerationResponse": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "persistence": {
+            "type": "string",
+            "const": "not_committed",
+            "title": "Persistence",
+            "default": "not_committed"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "diagnostic_signal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiagnosticSignal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "topic_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Code"
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event_proposals": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AttemptProposal"
+                },
+                {
+                  "$ref": "#/components/schemas/MasteryProposal"
+                },
+                {
+                  "$ref": "#/components/schemas/ObservationProposal"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Event Proposals",
+            "default": []
+          },
+          "teaching_response": {
+            "$ref": "#/components/schemas/TeachingContent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "request_id",
+          "snapshot_version",
+          "route",
+          "diagnostic_signal",
+          "decision",
+          "topic_code",
+          "teaching_response"
+        ],
+        "title": "TutoringGenerationResponse"
       },
       "TutoringRequest": {
         "properties": {

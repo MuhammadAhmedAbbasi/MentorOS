@@ -2,8 +2,12 @@
 
 import asyncio
 import json
+from decimal import Decimal
 from pathlib import Path
 
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+
+from mentoros_ai.adapters.mock_backend import InMemoryContextLoader
 from mentoros_ai.adapters.synthetic import (
     DEMO_TIME,
     synthetic_assessment,
@@ -11,6 +15,7 @@ from mentoros_ai.adapters.synthetic import (
     synthetic_id,
     synthetic_turn,
 )
+from mentoros_ai.agent.service import TutoringAgentService
 from mentoros_ai.assessment.evaluator import MathEvaluator
 from mentoros_ai.assessment.service import evaluate_assessment
 from mentoros_ai.contracts.mastery import MasteryRequest
@@ -18,6 +23,7 @@ from mentoros_ai.contracts.misconceptions import EvaluatedAttempt, Misconception
 from mentoros_ai.main import app
 from mentoros_ai.mastery.service import propose_mastery
 from mentoros_ai.misconceptions.evidence import analyze_misconceptions
+from mentoros_ai.teaching.generation import TeachingGenerator
 
 
 async def export() -> None:
@@ -36,15 +42,26 @@ async def export() -> None:
         "active_exercise_id",
     }))
     write("examples/tutoring-request.json", synthetic_turn(inline=True).model_dump(mode="json"))
-    from mentoros_ai.adapters.mock_backend import InMemoryContextLoader
-    from mentoros_ai.agent.service import TutoringAgentService
 
     tutoring = await TutoringAgentService(InMemoryContextLoader([context]), MathEvaluator()).decide(
         synthetic_turn(),
     )
     write("examples/tutoring-response.json", tutoring.model_dump(mode="json"))
+    generation_request = synthetic_turn(inline=True)
+    generator = TeachingGenerator(
+        FakeListChatModel(responses=[
+            ("A fraction names equal-sized parts of a whole. The denominator tells how many "
+            "equal parts make the whole, and the numerator tells how many parts we mean."),
+        ]),
+        model_name="qwen2.5:3b",
+    )
+    generated = await TutoringAgentService(
+        InMemoryContextLoader([context]), MathEvaluator(), generator=generator,
+    ).generate(generation_request)
+    write("examples/tutoring-generation-request.json", generation_request.model_dump(mode="json"))
+    write("examples/tutoring-generation-response.json", generated.model_dump(mode="json"))
     evaluator = MathEvaluator()
-    existing = ()
+    existing: tuple = ()
     for index in (0, 1):
         assessment = synthetic_assessment(index)
         result = await evaluate_assessment(assessment, evaluator)
@@ -69,7 +86,7 @@ async def export() -> None:
         student_id=context.student_id, session_id=context.session_id, subject_code=context.subject_code,
         topic_id=synthetic_id("fractions"), topic_code="fractions", snapshot_version="synthetic-v1",
         request_id=synthetic_id("calculate"), attempt_id=synthetic_id("attempt-0"),
-        previous_score="0.250", attempts_count=4, result="incorrect", difficulty=3,
+        previous_score=Decimal("0.250"), attempts_count=4, result="incorrect", difficulty=3,
         hints_used=0, attempted_at=DEMO_TIME,
     )
     write("examples/mastery-request.json", mastery.model_dump(mode="json"))

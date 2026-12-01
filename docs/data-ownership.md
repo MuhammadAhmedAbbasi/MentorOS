@@ -9,7 +9,7 @@
 | Mastery | Exact `heuristic-v1` proposed calculation and details | Current value, optimistic versioning, atomic audit, idempotency |
 | Misconception intelligence | Signature matching, distinct evidence gate, confidence and strategy | Catalog/ledger ownership, unique evidence, summary and deletion |
 | Learning events | Typed key-free proposals | IDs, sequence, storage, transactional creation and feeds |
-| Tutoring | Typed graph, diagnosis, teaching action; Day 9 generation later | Persist messages and authorized execution metadata |
+| Tutoring | Typed graph, diagnosis/action, bounded prompt and generated teaching proposal | Persist messages and authorized execution metadata |
 | Database/checkpoints | None in this runtime | PostgreSQL and migrations; backend continuity snapshots |
 | Mock state | Explicit synthetic per-instance non-durable fixtures | Never authoritative |
 

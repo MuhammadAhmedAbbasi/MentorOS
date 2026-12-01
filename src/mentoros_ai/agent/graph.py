@@ -12,6 +12,7 @@ from mentoros_ai.assessment.schemas import AssessmentRecord
 from mentoros_ai.contracts.context import ContextLoader
 from mentoros_ai.contracts.decisions import Decision, Route, TeachingAction
 from mentoros_ai.contracts.learning_events import EventProposal
+from mentoros_ai.contracts.tutoring import TeachingContent
 from mentoros_ai.core.exceptions import MentorOSError
 
 
@@ -19,6 +20,7 @@ def build_tutoring_graph(
     loader: ContextLoader, *,
     answer_handler: Callable[[TutoringState], Awaitable[AssessmentRecord]] | None = None,
     memory_handler: Callable[[TutoringState], Awaitable[tuple[EventProposal, ...]]] | None = None,
+    generation_handler: Callable[[TutoringState], Awaitable[TeachingContent]] | None = None,
 ) -> CompiledStateGraph:
     """Inject a read-only loader. Caller owns authorization; use synthetic data for dry runs."""
     async def load(state: TutoringState) -> nodes.StateUpdate:
@@ -41,6 +43,11 @@ def build_tutoring_graph(
             raise MentorOSError("Learning proposals require evaluation and a proposal handler")
         return {"event_proposals": await memory_handler(state)}
 
+    async def generate_teaching_response(state: TutoringState) -> nodes.StateUpdate:
+        if state.decision is None or generation_handler is None:
+            raise MentorOSError("Teaching generation requires a selected action")
+        return {"teaching_response": await generation_handler(state)}
+
     graph = StateGraph(TutoringState)
     graph.add_node("load_context", load)
     graph.add_node("diagnose_state", nodes.diagnose_state)
@@ -49,6 +56,8 @@ def build_tutoring_graph(
     graph.add_node("evaluate_answer", evaluate_answer)
     graph.add_node("update_memory", update_memory)
     graph.add_node("unsupported_intent", nodes.unsupported_intent)
+    if generation_handler is not None:
+        graph.add_node("generate_teaching_response", generate_teaching_response)
     graph.add_edge(START, "load_context")
     graph.add_conditional_edges("load_context", route_intent, {
         Route.CONVERSATION: "diagnose_state",
@@ -56,7 +65,12 @@ def build_tutoring_graph(
         Route.UNSUPPORTED: "unsupported_intent",
     })
     graph.add_edge("diagnose_state", "select_action")
+    graph.add_edge(
+        "select_action", "generate_teaching_response" if generation_handler is not None else END,
+    )
+    if generation_handler is not None:
+        graph.add_edge("generate_teaching_response", END)
     graph.add_edge("evaluate_answer", "update_memory" if memory_handler is not None else END)
-    for terminal in ("select_action", "assessment_unavailable", "unsupported_intent", "update_memory"):
+    for terminal in ("assessment_unavailable", "unsupported_intent", "update_memory"):
         graph.add_edge(terminal, END)
     return graph.compile()

@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from pydantic import ValidationError
 
 from mentoros_ai.adapters.mock_backend import InMemoryContextLoader
@@ -23,6 +24,7 @@ from mentoros_ai.contracts.mastery import MasteryRequest, MasteryResponse
 from mentoros_ai.contracts.tutoring import TutoringRequest, TutoringResponse
 from mentoros_ai.core.config import Settings
 from mentoros_ai.main import create_app
+from mentoros_ai.teaching.generation import TeachingGenerator
 
 AUTH = {"Authorization": f"Bearer {DEMO_TOKEN}"}
 
@@ -30,7 +32,11 @@ AUTH = {"Authorization": f"Bearer {DEMO_TOKEN}"}
 @pytest.fixture
 def client():
     app = create_app(Settings(_env_file=None, service_token=DEMO_TOKEN),
-                     loader=InMemoryContextLoader([synthetic_context()]))
+                     loader=InMemoryContextLoader([synthetic_context()]),
+                     generator=TeachingGenerator(
+                         FakeListChatModel(responses=["A clear synthetic tutoring response."]),
+                         settings=Settings(_env_file=None), model_name="synthetic-fake",
+                     ))
     with TestClient(app, raise_server_exceptions=False) as client:
         yield client
 
@@ -86,6 +92,10 @@ def test_tutoring_loaded_and_inline_context_and_restart(client):
 ])
 def test_inline_context_must_match_request_scope(client, patch):
     payload = synthetic_turn(inline=True).model_dump(mode="json")
+    active_exercise = str(uuid4())
+    payload["active_exercise_id"] = active_exercise
+    payload["context"]["active_exercise_id"] = active_exercise
+    payload["requested_action"] = "hint"
     payload.update(patch)
     response = client.post("/internal/v1/tutoring/decide", json=payload, headers=AUTH)
     assert response.status_code == 403
@@ -171,7 +181,7 @@ def test_body_limit_unknown_fields_and_primitive_types(client):
     assert client.post("/internal/v1/tutoring/decide", json=payload, headers=AUTH).status_code == 422
 
 
-def test_openapi_security_schema_and_generation_unavailable(client):
+def test_openapi_security_schema_and_generation_endpoint(client):
     from openapi_spec_validator import validate
 
     response = client.get("/openapi.json", headers=AUTH)
@@ -182,8 +192,12 @@ def test_openapi_security_schema_and_generation_unavailable(client):
     for path, methods in schema["paths"].items():
         if path.startswith("/internal/"):
             assert methods["post"]["security"] == [{"HTTPBearer": []}]
-    response = client.post("/internal/v1/tutoring/generate", headers=AUTH)
-    assert response.status_code == 501 and response.json()["error"]["code"] == "generation_not_implemented"
+    payload = synthetic_turn(inline=True).model_dump(mode="json")
+    response = client.post("/internal/v1/tutoring/generate", json=payload, headers=AUTH)
+    assert response.status_code == 200
+    assert response.json()["teaching_response"]["generation_status"] in {
+        "generated", "fallback", "unavailable",
+    }
     trace = str(uuid4())
     response = client.get("/health", headers={"X-Request-ID": trace})
     assert response.headers["X-Request-ID"] == trace and response.headers["Cache-Control"] == "no-store"

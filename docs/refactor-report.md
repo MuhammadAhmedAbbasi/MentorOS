@@ -1,3 +1,18 @@
+> Historical Day 8 refactor report, retained for its original completion record. Day 9
+> has since implemented authenticated `/internal/v1/tutoring/generate`; see
+> [Day 9 report](day9-report.md), [current progress](progress.md), and
+> [current roadmap](roadmap.md).
+>
+> This historical report describes the pre-Day-9 state. Its old endpoint and roadmap
+> statements below have been superseded by the Day 9 implementation.
+
+> Historical Day 8 refactor report, retained for its original completion record. Day 9
+> has since implemented authenticated `/internal/v1/tutoring/generate`; see
+> [Day 9 report](day9-report.md) and [current progress](progress.md).
+
+> This historical report describes the pre-Day-9 state. The old endpoint and roadmap
+> statements below have been superseded by the Day 9 implementation.
+
 # Standalone AI refactor report
 
 1. **Git:** branch `refactor/standalone-ai-service`. The change/report are committed

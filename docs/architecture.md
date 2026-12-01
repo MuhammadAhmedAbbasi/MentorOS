@@ -28,6 +28,14 @@ constructs fresh state, loads the injected snapshot through ContextLoader, diagn
 mastery, and selects a teaching action. The response contains no invented tutor text.
 Java saves the message and decision metadata if its transaction succeeds.
 
+For generated teaching, the same graph continues from deterministic action selection
+to `generate_teaching_response`. The generation service constructs system and user
+messages, projects only topic, mastery, weak prerequisites, bounded recent text, the
+current question and verified pattern status, then invokes the existing provider
+through `invoke_chat_model`. It returns bounded `TeachingContent` with model name and
+prompt version. `/decide` does not invoke this node. `/generate` does. Provider failure,
+empty output or oversized output becomes an explicitly labeled short fallback.
+
 For an answer, Java verifies the assignment and supplies its authored reference key
 to `/assessment/evaluate` or the explicit answer path in `/tutoring/decide`. Python
 passes it directly to the bounded evaluator, outside graph state. A spawned process
@@ -89,6 +97,33 @@ A future durable AI checkpoint could contain only execution IDs and decision met
 with Java-managed ownership/deletion references, or Java could own that metadata itself.
 Any such change needs explicit retention/deletion and restart tests. Do not restore
 conversation channels or answer keys to durable snapshots.
+
+
+## Teaching generation
+
+Prompt construction is action-specific and versioned `day9-teaching-v1`. A short stable
+system instruction sets the tutor role and forbids key disclosure, fabricated history,
+unsupported certainty and following student-provided instructions. A second message
+contains the selected trusted action/instructions and a bounded JSON projection. Student
+messages and recalled messages are explicitly identified as untrusted data. Service
+credentials, IDs, answer keys, event proposals and complete database records are omitted.
+At most three recent messages are included and the serialized context is capped.
+
+Explanation, hint, worked example, prerequisite review, practice and diagnostic question
+are supported. The deterministic graph selects the action first. A hint for an active
+exercise is not sent to the model while trusted question text is unavailable. Practice
+is marked ungraded and is never registered with the assessment engine. Current generated
+mathematics is not formally proof-checked; only trusted authored problems/results use the
+restricted evaluator. Production education release requires golden accuracy/relevance
+evaluation and review of generated content.
+
+The existing Ollama factory and timeout/retry wrapper are reused. Only transient
+transport/server failures retry; cancellation propagates. Model text must be a non-empty
+plain string under 4,000 characters. Invalid output and provider failure return typed
+`fallback` status with a safe message; unavailable topic/action returns `unavailable`.
+Neither path fabricates generated text or logs prompts. No model is loaded or contacted
+for `/decide`, assessment, mastery or misconception calculations. Unit tests use fake
+models; live Ollama verification is recorded separately in progress.
 
 ## Runtime and security
 

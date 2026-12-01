@@ -1,11 +1,12 @@
 # MentorOS AI
 
-Standalone Python AI microservice extracted from the verified, completed Day 8 application.
-Java will own student records and PostgreSQL; Python owns learning intelligence. Day 9
-teaching generation is **not implemented** in this milestone.
+Standalone Python AI microservice built on the verified Day 8 extraction, now with Day 9
+context-grounded tutoring generation. Java will own student records and PostgreSQL;
+Python owns deterministic learning decisions and generated teaching language.
 
-Python 3.12+ is required. PostgreSQL, Java and Ollama are unnecessary for deterministic
-assessment, mastery, misconception analysis and tutoring decisions.
+Python 3.12+ is required. PostgreSQL and Java are unnecessary. Ollama is needed only
+for live `/generate` calls; deterministic decisions, assessment, mastery and misconception
+analysis work without it.
 
 ## Run locally
 
@@ -34,10 +35,34 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 Invoke-RestMethod http://127.0.0.1:8000/internal/v1/tutoring/decide -Method Post -Headers $headers -ContentType application/json -InFile docs/examples/tutoring-request.json
 ```
 
-See [OpenAPI](docs/openapi.json) and [request/response examples](docs/examples).
+See [OpenAPI](docs/openapi.json), the [generated response example](docs/examples/tutoring-generation-response.json),
+and the [prompt design](docs/architecture.md#teaching-generation).
 `/openapi.json` and `/docs` require the service Bearer token too; interactive browser
 Swagger loading requires an authenticated gateway that injects it. Import the exported
 OpenAPI into your API client for local exploration.
+
+## Generate a teaching response
+
+Install and start Ollama separately, and ensure the configured model is available:
+
+```powershell
+ollama pull qwen2.5:3b
+ollama serve
+```
+
+The Day 9 sample request includes explicitly synthetic learning context. With the
+server running in another terminal and `SERVICE_TOKEN` set:
+
+```powershell
+$headers = @{ Authorization = "Bearer $env:SERVICE_TOKEN" }
+Invoke-RestMethod http://127.0.0.1:8000/internal/v1/tutoring/generate -Method Post -Headers $headers -ContentType application/json -InFile docs/examples/tutoring-generation-request.json
+```
+
+The service selects an action deterministically, then the graph's generation node
+builds a minimal prompt from the authorized context and calls the configured Ollama
+model. Generated practice is explicitly ungraded. A hint for an active exercise falls
+back until trusted exercise question text is present; the current context contract only
+provides an exercise ID. The model never receives a reference answer.
 
 ## Demonstrate and verify
 
@@ -54,7 +79,9 @@ The demo evaluates two real authored fraction errors using isolated SymPy proces
 One distinct exercise gives confidence `0.400` and the tutor still selects `explain`.
 Two give `0.600` and select `worked_example`. The demo explicitly consumes proposals
 into an injected, synthetic, non-durable adapter. Restarting loses that demo memory.
-HTTP calculation endpoints do not mutate it. Core tests never contact Ollama.
+HTTP calculation endpoints do not mutate it. Core tests inject fake chat models and never contact Ollama. `/decide` is deterministic;
+`/generate` invokes Ollama only after the graph selects its action. If Ollama is down,
+the API returns clearly labeled safe fallback content rather than invented model output.
 
 ## Internal capabilities
 
@@ -65,7 +92,7 @@ HTTP calculation endpoints do not mutate it. Core tests never contact Ollama.
 | `POST /internal/v1/assessment/evaluate` | Restricted, isolated mathematical evaluation; private pattern suggestions |
 | `POST /internal/v1/mastery/calculate` | Unchanged `heuristic-v1` proposed score and audit details |
 | `POST /internal/v1/misconceptions/analyze` | Distinct-exercise evidence -> heuristic confidence -> confirmation proposal |
-| `POST /internal/v1/tutoring/generate` | `501 generation_not_implemented`; reserved for Day 9 |
+| `POST /internal/v1/tutoring/generate` | Deterministic action followed by bounded, typed Ollama teaching content |
 
 Internal APIs accept authenticated backend services only. All successful AI operations
 say `persistence: "not_committed"`. Java must authorize student/session/assignment
@@ -114,7 +141,7 @@ misconceptions. Math grammar intentionally excludes functions, general equations
 symbolic denominators. Windows uses grammar/process deadlines; Unix additionally
 applies worker CPU/address-space limits. No AI checkpointer is configured.
 
-Before Day 9, study the injected ContextLoader protocol, stateless LangGraph execution,
-service authentication, verified evidence, and optimistic snapshot/version checks.
-Day 9 can then generate text for an already-selected teaching action, while keeping
-answer keys and correctness decisions outside the LLM.
+Before Day 10, study the injected ContextLoader, stateless LangGraph execution,
+prompt trust boundaries, generated-language evaluation and snapshot/version checks.
+The LLM generates text only after the deterministic policy selects an action; answer
+keys and correctness decisions remain outside the LLM.
