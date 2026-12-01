@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import Field
 
+from mentoros.domains.assessment.schemas import AssessmentRecord
+from mentoros.domains.memory.mastery_schemas import MasteryChange
 from mentoros.domains.memory.schemas import MemorySchema, MessageInput, MessageRecord, SessionRecord
 from mentoros.domains.tutoring.schemas.decisions import (
     Decision,
@@ -18,6 +20,11 @@ class TutoringTurn(MessageInput):
     intent: Intent = Intent.QUESTION
     requested_action: TeachingAction | None = None
     topic_code: str | None = Field(default=None, min_length=1, max_length=128)
+
+
+class AnswerResult(AssessmentRecord):
+    # None only for historical Day 6 submissions without a Day 7 audit entry.
+    mastery: MasteryChange | None = None
 
 
 class SessionView(MemorySchema):

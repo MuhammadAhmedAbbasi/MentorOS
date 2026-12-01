@@ -268,3 +268,23 @@ async def test_graph_answer_handler_follows_evaluation_path_and_terminates(state
     assert evaluated["decision"].status == "evaluated"
     assert evaluated["active_exercise_id"] is None
     handler.assert_awaited_once()
+
+
+async def test_graph_updates_memory_only_after_evaluation(state, loader):
+    from mentoros.domains.assessment.schemas import AssessmentRecord
+
+    assessment = AssessmentRecord(
+        attempt_id=uuid4(), assignment_id=uuid4(), submission_id=uuid4(),
+        result="correct", reason="equivalent",
+    )
+    update_id = uuid4()
+    evaluate = AsyncMock(return_value=assessment)
+    update = AsyncMock(return_value=update_id)
+    graph = build_tutoring_graph(loader, answer_handler=evaluate, memory_handler=update)
+    initial = state.model_copy(update={"intent": Intent.ANSWER, "active_exercise_id": uuid4()})
+    patches = [patch async for patch in graph.astream(initial.model_dump(), stream_mode="updates")]
+    assert [next(iter(patch)) for patch in patches] == ["load_context", "evaluate_answer", "update_memory"]
+    assert update.call_args.args[0].assessment == assessment
+    assert patches[-1]["update_memory"] == {"mastery_update_id": update_id}
+    evaluate.assert_awaited_once()
+    update.assert_awaited_once()

@@ -9,12 +9,16 @@ from mentoros.api.dependencies.identity import development_student_id
 from mentoros.domains.assessment.evaluator import MathEvaluator
 from mentoros.domains.assessment.schemas import (
     AnswerSubmission,
-    AssessmentRecord,
     AssignedExercise,
     AssignExercise,
 )
 from mentoros.domains.memory.schemas import CreateSession, SessionRecord
-from mentoros.domains.tutoring.schemas.sessions import SessionView, TurnResult, TutoringTurn
+from mentoros.domains.tutoring.schemas.sessions import (
+    AnswerResult,
+    SessionView,
+    TurnResult,
+    TutoringTurn,
+)
 from mentoros.domains.tutoring.services.sessions import TutoringSessions
 from mentoros.infrastructure.database.checkpoints import get_checkpoint_engine
 
@@ -60,8 +64,8 @@ async def assign_exercise(
     return await application.assign(student_id, session_id, body)
 
 
-@router.post("/{session_id}/answer", response_model=AssessmentRecord)
+@router.post("/{session_id}/answer", response_model=AnswerResult)
 async def submit_answer(
     session_id: UUID, body: AnswerSubmission, student_id: StudentIdentity, application: Application,
-) -> AssessmentRecord:
+) -> AnswerResult:
     return await application.answer(student_id, session_id, body)

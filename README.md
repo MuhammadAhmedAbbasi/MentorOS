@@ -148,8 +148,8 @@ and a new UUID `submission_id` for each new answer:
 {"assignment_id":"<returned UUID>","submission_id":"<new UUID>","answer":"x = 3"}
 ```
 
-Results are `correct`, `incorrect`, or `ambiguous`, with an attempt ID and a bounded
-reason code. Retry the same network submission with the same UUID and identical
+Results are `correct`, `incorrect`, or `ambiguous`, with an attempt ID, bounded
+reason code, and Day 7 `mastery` metadata. Retry the same submission with the same UUID and identical
 payload to receive the same result without another attempt. An ambiguous result
 keeps the assignment active for clarification with a new submission ID. Correct or
 incorrect evaluation completes it; a subsequent exercise request creates a new
@@ -163,7 +163,35 @@ It checks mathematical equivalence, without enforcing a particular written form 
 applying floating-point tolerances. Each worker has a 1–30 second admission/startup/
 evaluation budget (`SYMPY_TIMEOUT_SECONDS`, default 5), a bounded grammar, and a
 terminable process; Unix additionally imposes CPU/memory limits. Windows uses grammar
-limits and process termination. Day 6 records attempts but does not update mastery.
+limits and process termination. Day 7 connects evaluated attempts to mastery and
+auditable evidence, as described below.
+
+### Day 7 mastery and progress
+
+For a new student, one correct difficulty-4 answer with no hints changes the heuristic
+score from `0.000` to `0.080`. An incorrect answer reduces the score; ambiguous
+answers leave both the score and the count of decisive attempts unchanged. The
+answer response includes the original per-attempt change, even on a later retry.
+Scores use exact Decimal arithmetic and are serialized as decimal strings.
+
+Read the current student's topic progress with
+`GET /api/v1/progress/math/linear_equations`. `mastery_score` is `null` when no
+correct/incorrect evidence exists, including after ambiguous attempts. Progress
+persists across sessions and process restarts. Conversation messages such as
+"I understand" cannot change mastery.
+
+Read the audit with `GET /api/v1/progress/math/linear_equations/history?limit=20`.
+Entries are ordered newest first and include prior/new scores, the policy version,
+and structured scoring evidence. Page older results using the returned
+`next_before_sequence` as `before_sequence`. The maximum page size is 50. Both
+endpoints require the same development UUID header as sessions.
+
+The scoring policy uses `+0.08` for correct and `−0.04` for incorrect, weighted by
+difficulty, hints, and spaced correct performance, then clamps to `[0,1]` and rounds
+to three decimals. See [the exact policy](docs/architecture/ai-workflow.md#implemented-on-day-7).
+Legacy submissions are not automatically backfilled; a replay with no historical
+mastery audit returns `mastery: null`. This transparent heuristic is not a calibrated
+probability of competence, and repeated authored questions can still earn credit.
 
 Rolling back revision `36aa5d9d7496` restores globally unique topic codes. Rollback
 fails if different subjects now share a topic code; resolve those conflicts before

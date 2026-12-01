@@ -126,8 +126,8 @@ One row per student per topic. The derived, auditable mastery estimate.
 | student_id | UUID | composite PK with topic_id |
 | topic_id | UUID | |
 | mastery_score | numeric(4,3) | 0.000-1.000 |
-| attempts_count | int | default 0 |
-| last_attempt_at | timestamptz | nullable |
+| attempts_count | int | nonnegative; correct/incorrect evidence only |
+| last_attempt_at | timestamptz | nullable; latest decisive attempt, never moved backward |
 | updated_at | timestamptz | default now() |
 
 ### `mastery_updates`
@@ -139,9 +139,19 @@ Audit log for every mastery write. Never updated, only inserted.
 | student_id | UUID | indexed |
 | topic_id | UUID | |
 | attempt_id | UUID FK → exercise_attempts.id | unique; enforces one mastery update per attempt |
-| previous_score | numeric(4,3) | |
-| new_score | numeric(4,3) | |
+| sequence | bigint identity unique | stable order for new writes; indexed with student_id/topic_id |
+| policy_version | text | heuristic-v1 for Day 7; legacy for previous audit rows |
+| evidence | jsonb | typed scoring inputs/weights/counts/timestamps; no raw answer text |
+| previous_score | numeric(4,3) | constrained to [0,1] |
+| new_score | numeric(4,3) | constrained to [0,1] |
 | created_at | timestamptz | default now() |
+
+A composite FK on `(student_id,attempt_id)` references exercise_attempts(student_id,id).
+The scoring service serializes writes on the student/topic mastery row, rechecks
+idempotency under that lock, and inserts the audit and current score in the same
+transaction as assessment/checkpoint writes. Ambiguous results have zero-change
+audit entries and do not add decisive evidence. Legacy evidence remains empty;
+no migration fabricates historical policy inputs or scores old unprocessed attempts.
 
 ### `misconceptions`
 A catalog of known misconception types per topic. Shared, not student-specific.

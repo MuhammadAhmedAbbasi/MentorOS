@@ -103,6 +103,7 @@ class StudentTopicMastery(Base):
     __tablename__ = "student_topic_mastery"
     __table_args__ = (
         CheckConstraint("mastery_score BETWEEN 0 AND 1", name="score_range"),
+        CheckConstraint("attempts_count >= 0", name="attempts_non_negative"),
     )
 
     student_id: Mapped[uuid.UUID] = mapped_column(
@@ -123,8 +124,20 @@ class MasteryUpdate(Base):
     """Append-only audit log. One row per attempt, enforced by unique attempt_id."""
 
     __tablename__ = "mastery_updates"
+    __table_args__ = (
+        CheckConstraint("previous_score BETWEEN 0 AND 1", name="previous_score_range"),
+        CheckConstraint("new_score BETWEEN 0 AND 1", name="new_score_range"),
+        ForeignKeyConstraint(
+            ["student_id", "attempt_id"], ["exercise_attempts.student_id", "exercise_attempts.id"],
+            ondelete="CASCADE", name="fk_mastery_updates_student_attempt",
+        ),
+        Index("ix_mastery_updates_student_topic_sequence", "student_id", "topic_id", "sequence"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
+    sequence: Mapped[int] = mapped_column(BigInteger, Identity(), unique=True)
+    policy_version: Mapped[str] = mapped_column(Text, default="legacy", server_default="legacy")
+    evidence: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
     student_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("students.id", ondelete="CASCADE"), index=True
     )

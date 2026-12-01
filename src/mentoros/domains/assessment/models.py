@@ -49,6 +49,7 @@ class Exercise(Base):
 class ExerciseAttempt(Base):
     __tablename__ = "exercise_attempts"
     __table_args__ = (
+        UniqueConstraint("student_id", "id", name="uq_attempts_student_id"),
         UniqueConstraint("student_id", "submission_id", name="uq_attempts_student_submission"),
         ForeignKeyConstraint(
             ["student_id", "session_id", "assignment_id", "exercise_id"],

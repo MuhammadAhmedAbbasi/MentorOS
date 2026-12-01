@@ -27,6 +27,7 @@ class StateUpdate(TypedDict, total=False):
     prerequisite_gaps: tuple[str, ...]
     decision: Decision | None
     assessment: AssessmentRecord | None
+    mastery_update_id: UUID | None
     active_exercise_id: UUID | None
 
 
@@ -50,7 +51,7 @@ async def load_context(state: TutoringState, loader: ContextLoader) -> StateUpda
     # Reset per-turn outputs, including when callers reuse a prior graph result.
     return {
         "context": context, "route": None, "diagnostic_signal": None,
-        "prerequisite_gaps": (), "decision": None, "assessment": None,
+        "prerequisite_gaps": (), "decision": None, "assessment": None, "mastery_update_id": None,
     }
 
 

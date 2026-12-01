@@ -1,5 +1,6 @@
 """Public assessment contracts never include an answer key or normalized reference."""
 
+from datetime import datetime
 from typing import Literal, Protocol
 from uuid import UUID
 
@@ -50,3 +51,12 @@ class AssessmentRecord(Evaluation):
     attempt_id: UUID
     assignment_id: UUID
     submission_id: UUID
+
+
+class AttemptEvidence(AssessmentSchema):
+    attempt_id: UUID
+    topic_id: UUID
+    difficulty: int = Field(ge=1, le=10)
+    hints_used: int = Field(ge=0)
+    result: Literal["correct", "incorrect", "ambiguous"]
+    attempted_at: datetime

@@ -4,6 +4,7 @@ import asyncio
 import json
 import subprocess
 import sys
+from decimal import Decimal
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
@@ -20,37 +21,13 @@ from mentoros.domains.assessment.schemas import (
     AnswerSubmission,
     AssignExercise,
     Evaluation,
-    Evaluator,
 )
-from mentoros.domains.assessment.seed import seed_mathematics_exercises
 from mentoros.domains.memory.models import MasteryUpdate, Message, StudentTopicMastery
 from mentoros.domains.memory.service import SessionService
 from mentoros.domains.tutoring.schemas.sessions import TutoringTurn
 from mentoros.main import create_app
 from tests.assessment_workers import slow_worker
 from tests.test_sessions import checkpoint_values
-
-
-@pytest.fixture
-async def exercise_bank(memory_engine):
-    async with memory_engine.begin() as connection, AsyncSession(bind=connection) as session:
-        await seed_mathematics_exercises(session)
-        await seed_mathematics_exercises(session)
-        assert await session.scalar(select(func.count()).select_from(Exercise)) == 10
-
-
-@pytest.fixture
-async def assigned(application, owned_session, exercise_bank):
-    student_id, session_id = owned_session
-    return await application.assign(student_id, session_id, AssignExercise(topic_code="linear_equations"))
-
-
-@pytest.fixture
-def fake_evaluator(application):
-    fake = AsyncMock(spec=Evaluator)
-    fake.evaluate.return_value = Evaluation(result="correct", reason="equivalent")
-    application.evaluator = fake
-    return fake
 
 
 def submission(assigned, answer="3", submission_id=None):
@@ -75,7 +52,7 @@ async def test_server_assignment_is_idempotent_and_resumable(application, owned_
     assert question.decision.action == "hint"
 
 
-async def test_real_answer_workflow_and_no_mastery_writes(application, owned_session, assigned, memory_engine):
+async def test_real_answer_workflow_updates_mastery_once(application, owned_session, assigned, memory_engine):
     student_id, session_id = owned_session
     result = await application.answer(student_id, session_id, submission(assigned, "x = 3"))
     assert result.result == "correct" and result.reason == "equivalent"
@@ -83,13 +60,15 @@ async def test_real_answer_workflow_and_no_mastery_writes(application, owned_ses
         attempt = await session.get(ExerciseAttempt, result.attempt_id)
         assert attempt.student_answer == "x = 3" and attempt.exercise_id == assigned.exercise_id
         assert attempt.hints_used == 0
-        assert await session.scalar(select(func.count()).select_from(StudentTopicMastery)) == 0
-        assert await session.scalar(select(func.count()).select_from(MasteryUpdate)) == 0
+        assert await session.scalar(select(func.count()).select_from(StudentTopicMastery)) == 1
+        assert await session.scalar(select(func.count()).select_from(MasteryUpdate)) == 1
+        assert result.mastery.new_score == Decimal("0.080")
     resumed = await application.resume(student_id, session_id)
     assert resumed.active_exercise_id is None
     assert [row.role for row in resumed.recent_messages] == ["assistant", "student"]
     saved = await checkpoint_values(memory_engine, student_id, session_id)
-    assert saved["assessment"] == result
+    assert saved["assessment"].model_dump() == result.model_dump(exclude={"mastery"})
+    assert saved["mastery_update_id"] == result.mastery.update_id
     assert saved["student_message"] is None and saved["context"] is None
     assert saved["decision"].status == "evaluated"
 
@@ -208,7 +187,7 @@ async def test_answer_endpoint_requires_server_assignment_and_returns_safe_recor
     response = await client.post(f"/api/v1/sessions/{session_id}/answer", headers=headers, json=request)
     assert response.status_code == 200, response.text
     assert response.json()["result"] == "correct"
-    assert set(response.json()) == {"attempt_id", "assignment_id", "submission_id", "result", "reason"}
+    assert set(response.json()) == {"attempt_id", "assignment_id", "submission_id", "result", "reason", "mastery"}
     assert (await client.post(f"/api/v1/sessions/{session_id}/answer", headers=headers, json=request)).json() == response.json()
     forged = await client.post(f"/api/v1/sessions/{session_id}/answer", headers=headers, json={
         **request, "expected_answer": "forged", "result": "correct",
@@ -280,6 +259,9 @@ async def main():
             assignment_id=assignment, submission_id=UUID(sys.argv[5]), answer='x = 3',
         ))
         assert result.result == 'correct'
+        progress = await application.progress(student, 'math', 'linear_equations')
+        assert progress.attempts_count == 1 and str(progress.mastery_score) == '0.080'
+        assert len((await application.progress_history(student, 'math', 'linear_equations')).entries) == 1
         print(json.dumps(result.model_dump(mode='json')))
     finally:
         await engine.dispose()
@@ -319,3 +301,6 @@ async def test_api_real_dependencies_startup_assignment_answer_and_shutdown(exer
         })
         assert result.status_code == 200, result.text
         assert result.json()["result"] == "correct"
+        assert result.json()["mastery"]["new_score"] == "0.080"
+        progress = await api.get("/api/v1/progress/math/linear_equations", headers=headers)
+        assert progress.status_code == 200 and progress.json()["attempts_count"] == 1

@@ -74,6 +74,10 @@ See [progress.md](progress.md) for observed results and the supported notation.
 - Mastery retrieval service (used by `load_context`)
 - Tests: score updates, one-attempt-one-update invariant, duplicate submission safety
 
+Implemented on `feature/day7-mastery`: deterministic versioned scoring, an answer-path
+`update_memory` node, student-scoped progress/history APIs, and audited atomic updates
+across sessions. See [progress.md](progress.md) for the observed verification results.
+
 ### Day 8 — Misconception Recording and Long-Term Memory
 - `Misconception`, `StudentMisconception` models
 - Misconception detection in `evaluate_answer` (LLM-assisted, low confidence)

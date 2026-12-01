@@ -16,12 +16,19 @@ from mentoros.domains.assessment.schemas import (
     Evaluator,
 )
 from mentoros.domains.assessment.service import AssignmentService
+from mentoros.domains.memory.mastery_schemas import ProgressHistory, TopicProgress
+from mentoros.domains.memory.mastery_service import MasteryService
 from mentoros.domains.memory.schemas import SessionRecord
 from mentoros.domains.memory.service import SessionService, thread_id
 from mentoros.domains.tutoring.graph.graph import build_tutoring_graph
 from mentoros.domains.tutoring.graph.state import TutoringState
 from mentoros.domains.tutoring.schemas.decisions import Intent
-from mentoros.domains.tutoring.schemas.sessions import SessionView, TurnResult, TutoringTurn
+from mentoros.domains.tutoring.schemas.sessions import (
+    AnswerResult,
+    SessionView,
+    TurnResult,
+    TutoringTurn,
+)
 from mentoros.domains.tutoring.services.postgres_context import PostgresContextLoader
 from mentoros.infrastructure.database.checkpoints import transactional_saver
 
@@ -40,6 +47,19 @@ class TutoringSessions:
     async def create(self, student_id: UUID, subject_code: str) -> SessionRecord:
         async with self.engine.begin() as connection, AsyncSession(bind=connection) as session:
             return await SessionService(session).create(student_id, subject_code)
+
+    async def progress(self, student_id: UUID, subject_code: str, topic_code: str) -> TopicProgress:
+        async with self.engine.begin() as connection, AsyncSession(bind=connection) as session:
+            return await MasteryService(session).progress(student_id, subject_code, topic_code)
+
+    async def progress_history(
+        self, student_id: UUID, subject_code: str, topic_code: str, *,
+        limit: int = 20, before_sequence: int | None = None,
+    ) -> ProgressHistory:
+        async with self.engine.begin() as connection, AsyncSession(bind=connection) as session:
+            return await MasteryService(session).history(
+                student_id, subject_code, topic_code, limit=limit, before_sequence=before_sequence,
+            )
 
     async def resume(self, student_id: UUID, session_id: UUID) -> SessionView:
         async with self.engine.begin() as connection, AsyncSession(bind=connection) as session:
@@ -145,7 +165,7 @@ class TutoringSessions:
 
     async def answer(
         self, student_id: UUID, session_id: UUID, submission: AnswerSubmission,
-    ) -> AssessmentRecord:
+    ) -> AnswerResult:
         token = session_id_var.set(str(session_id))
         try:
             async with self.engine.begin() as connection, AsyncSession(bind=connection) as session:
@@ -156,8 +176,9 @@ class TutoringSessions:
                 assessment = AssignmentService(session)
                 assignment = await assessment.owned(student_id, session_id, submission.assignment_id)
                 replay = await assessment.replay(student_id, session_id, submission)
+                mastery = MasteryService(session)
                 if replay is not None:
-                    return replay
+                    return AnswerResult(**replay.model_dump(), mastery=await mastery.for_attempt(student_id, replay.attempt_id))
                 topic = await assessment.topic(assignment, owner.subject_id)
                 record = await memory.resume(student_id, session_id)
                 state = TutoringState(
@@ -171,9 +192,16 @@ class TutoringSessions:
                         student_id, session_id, owner.subject_id, submission, self.evaluator,
                     )
 
+                async def update(state: TutoringState) -> UUID:
+                    if state.assessment is None:
+                        raise MentorOSError("No evaluated attempt to update mastery")
+                    change = await mastery.apply(student_id, session_id, state.assessment.attempt_id)
+                    return change.update_id
+
                 saver = await transactional_saver(connection)
                 graph = build_tutoring_graph(
                     PostgresContextLoader(session), checkpointer=saver, answer_handler=evaluate,
+                    memory_handler=update,
                 )
                 result = TutoringState.model_validate(await graph.ainvoke(
                     state.model_dump(), config=self._config(student_id, session_id), durability="sync",
@@ -181,6 +209,9 @@ class TutoringSessions:
                 await memory.append_message(student_id, session_id, role="student", content=submission.answer)
                 if result.assessment is None:
                     raise MentorOSError("Answer graph returned no assessment")
-                return result.assessment
+                return AnswerResult(
+                    **result.assessment.model_dump(),
+                    mastery=await mastery.for_attempt(student_id, result.assessment.attempt_id),
+                )
         finally:
             session_id_var.reset(token)

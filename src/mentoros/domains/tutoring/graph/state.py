@@ -37,6 +37,7 @@ class TutoringState(BaseModel):
     prerequisite_gaps: tuple[str, ...] = ()
     decision: Decision | None = None
     assessment: AssessmentRecord | None = None
+    mastery_update_id: UUID | None = None
 
     @field_validator("intent", mode="before")
     @classmethod

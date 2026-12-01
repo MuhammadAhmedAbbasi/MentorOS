@@ -182,6 +182,56 @@ def test_upgrade_redacts_legacy_checkpoint_content(migration_database):
     asyncio.run(assert_redacted())
 
 
+def test_mastery_migration_preserves_legacy_audit_without_inventing_evidence(migration_database):
+    config, database_url = migration_database
+    command.upgrade(config, "b6e72490d102")
+
+    async def seed_legacy():
+        connection = await asyncpg.connect(database_url)
+        try:
+            student, subject, topic, session, exercise, attempt, update = [uuid4() for _ in range(7)]
+            await connection.execute("INSERT INTO students (id) VALUES ($1)", student)
+            await connection.execute("INSERT INTO subjects (id,code,name) VALUES ($1,'legacy','Legacy')", subject)
+            await connection.execute(
+                "INSERT INTO topics (id,subject_id,code,name,difficulty,description) VALUES ($1,$2,'legacy','Legacy',5,'')",
+                topic, subject,
+            )
+            await connection.execute(
+                "INSERT INTO tutoring_sessions (id,student_id,subject_id) VALUES ($1,$2,$3)", session, student, subject,
+            )
+            await connection.execute(
+                "INSERT INTO exercises (id,topic_id,question_text,answer_expression,difficulty,params) "
+                "VALUES ($1,$2,'Legacy question','3',5,'{}')", exercise, topic,
+            )
+            await connection.execute(
+                "INSERT INTO exercise_attempts (id,student_id,session_id,exercise_id,student_answer,result,hints_used) "
+                "VALUES ($1,$2,$3,$4,'3','correct',0)", attempt, student, session, exercise,
+            )
+            await connection.execute(
+                "INSERT INTO mastery_updates (id,student_id,topic_id,attempt_id,previous_score,new_score) "
+                "VALUES ($1,$2,$3,$4,0,0.08)", update, student, topic, attempt,
+            )
+            return update
+        finally:
+            await connection.close()
+
+    identity = asyncio.run(seed_legacy())
+    command.upgrade(config, "head")
+    command.check(config)
+
+    async def verify():
+        connection = await asyncpg.connect(database_url)
+        try:
+            audit = await connection.fetchrow("SELECT * FROM mastery_updates WHERE id=$1", identity)
+            assert audit["policy_version"] == "legacy" and json.loads(audit["evidence"]) == {}
+            assert str(audit["previous_score"]) == "0.000" and str(audit["new_score"]) == "0.080"
+            assert audit["sequence"] > 0
+        finally:
+            await connection.close()
+
+    asyncio.run(verify())
+
+
 @pytest.mark.asyncio(loop_factories=["selector"])
 async def test_installed_checkpointer_matches_migrated_schema(migrated_database):
     database_url = migrated_database.replace("postgresql:", "postgresql+psycopg:", 1)

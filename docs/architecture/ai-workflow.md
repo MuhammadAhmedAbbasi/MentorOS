@@ -72,6 +72,60 @@ Day 6 does not generate teaching feedback, update mastery, or infer misconceptio
 The 10 seeded exercises require the existing curriculum seed and do not overwrite
 existing reference answers when re-run.
 
+## Implemented on Day 7
+
+The session answer graph now runs `load_context → evaluate_answer → update_memory → END`.
+An injected memory handler reads the owned persisted attempt through `AttemptReader`,
+which returns only topic, result, difficulty, hints, and timestamp. It never loads raw
+answers or reference keys. The graph's new `mastery_update_id` is only an audit
+reference; PostgreSQL learning records remain authoritative. Conversation paths
+perform no scoring, and missing evaluator/memory dependencies preserve the smaller
+standalone graph used by earlier tests.
+
+`heuristic-v1` is a deterministic initial policy, not a calibrated probability:
+
+```text
+raw_delta = base_delta * difficulty_weight * hint_weight * recency_weight
+new_score = ROUND_HALF_UP(clamp(previous_score + raw_delta, 0, 1), 0.001)
+applied_delta = new_score - previous_score
+```
+
+| Input | Weight/rule |
+|---|---|
+| Correct / incorrect / ambiguous | base_delta = +0.08 / −0.04 / 0 |
+| Difficulty 1–3 / 4–7 / 8–10 | 0.75 / 1.0 / 1.25 |
+| Hints used | 1 / (1 + hints_used); only server-recorded hints count |
+| Correct attempt more than 7 days after the previous decisive attempt | recency_weight = 1.1 |
+| All other recency cases, including no prior evidence | recency_weight = 1.0 |
+
+Arithmetic uses a local 28-digit Decimal context and one final score rounding.
+Only correct/incorrect outcomes increment `attempts_count` and update `last_attempt_at`.
+Ambiguous attempts receive a zero-change audit entry but cannot turn an unknown
+student into a low-mastery student or reset the recency clock. A placeholder score
+row may be initialized to 0 with zero attempts for locking; public progress returns
+`mastery_score: null` until decisive evidence exists. Out-of-order attempt timestamps
+do not move `last_attempt_at` backward. No gap amplifies an incorrect-answer penalty.
+
+`MasteryService` initializes the student/topic row with an upsert, locks that row,
+and checks the unique attempt audit again after acquiring the lock. This prevents
+lost updates across multiple sessions and duplicate application of the same attempt.
+The existing transaction covers the attempt, score, audit, answer message, assignment
+completion, and checkpoints. A later message/checkpoint failure rolls everything back.
+Transport retries return the original audit change instead of recalculating against
+newer mastery. A new FK enforces that audit student ownership matches its attempt.
+
+Every new audit row contains previous/new scores, its policy version, exact weights,
+source timestamps, difficulty, hints, and before/after evidence counts. The service
+only appends audit rows. A generated sequence provides stable history pagination for
+new writes. Older rows remain `legacy` with absent detailed evidence; migrations do
+not invent data or apply mastery retrospectively to Day 6 submissions. Raw answers,
+answer keys, and conversation text never enter mastery audit snapshots.
+
+The development-only progress API reads current state and at most 50 audit entries
+per page, scoped to the current student, subject, and topic. Subsequent tutoring
+turns load the updated score through the existing context interface. Generated
+feedback, misconception persistence, and calibrated tracing remain later milestones.
+
 ## Full v0.1 target
 
 The graph distinguishes two entry paths:
@@ -260,27 +314,18 @@ reason code. Current input and recent context remain transient checkpoint channe
 ---
 
 ### 7. `update_memory`
-**Type:** Deterministic (DB writes only)
+**Type:** Deterministic (implemented Day 7 for evaluated attempts)
 
-Runs after both paths (conversation turn and answer submission).
+Runs only after the answer-evaluation node. Its injected handler applies the exact
+policy above, creates one auditable record per attempt, and returns its identifier.
+Conversation messages cannot change mastery. The session layer persists conversation
+records in the same transaction. Misconception and learning-event writes remain
+future work; no placeholder success for those operations is returned.
 
-Writes:
-- The assistant message to `messages`.
-- If `attempt_id` is set: updates `student_topic_mastery` via the mastery heuristic (see below), inserts a `mastery_updates` audit row, sets `mastery_updated = True`. The unique constraint on `mastery_updates.attempt_id` makes this idempotent.
-- If a misconception was identified: upserts `student_misconceptions`.
-- Appends a `learning_events` row.
-
-The mastery heuristic:
-```
-delta = base_delta(result) * difficulty_weight * recency_weight
-new_score = clamp(old_score + delta, 0.0, 1.0)
-```
-Where:
-- `base_delta`: +0.08 correct, -0.04 incorrect, 0 ambiguous.
-- `difficulty_weight`: scales delta down for easy questions (difficulty 1-3), up slightly for hard ones (difficulty 8-10).
-- `recency_weight`: slight boost when last attempt was > 7 days ago (spaced repetition signal).
-
-One correct answer on a difficulty-5 question from a 0.0 baseline yields mastery ≈ 0.08. Reaching 0.65 ("solid") requires consistent correct performance.
+One correct difficulty-5 answer with no hints from a zero baseline yields 0.080;
+one answer cannot establish high mastery. The small authored bank still allows
+repeated questions to earn credit. Independent-item coverage and calibration must
+improve before treating the score as a reliable competence measure.
 
 ---
 

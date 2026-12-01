@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Day:** 6
+**Day:** 7
 **Task:** Complete
 **Date:** 2026-12-01
 
@@ -378,6 +378,89 @@ checkpointed; recent conversation text is loaded fresh from `messages` each turn
   `alembic upgrade head`, then the curriculum and exercise seed scripts to enable the
   new endpoints against a local development database. The results above describe
   local verification; check GitHub Actions for the published branch's remote CI result.
+
+---
+
+## Day 7 — Mastery Scoring and Learning Progress
+
+### Repository Audit and Scope
+
+- Started from clean Day 6 commit `614392d` on `feature/day7-mastery`.
+- Baseline: `CI=true pytest -q` reported **217 passed, 0 skipped**.
+- The existing score/audit tables were present but disconnected from assessment.
+  Day 7 extends the graph and services without replacing the Day 4–6 architecture.
+
+### Implemented
+
+- `mastery_policy.py` implements immutable policy `heuristic-v1` using Decimal,
+  explicit input timestamps, three-decimal ROUND_HALF_UP, and [0,1] clamping.
+  Correct/incorrect base deltas are +0.08/−0.04. Difficulty weights are 0.75 for
+  levels 1–3, 1.0 for 4–7, and 1.25 for 8–10. Hints multiply by 1/(1+hints_used).
+  Correct evidence after a gap strictly greater than seven days gets a 1.1 recency
+  bonus; incorrect evidence never receives a larger penalty because of elapsed time.
+- `AttemptReader` loads only owned persisted correctness evidence, topic, difficulty,
+  hint count, and timestamp. Student messages and answer keys are never inputs to
+  scoring and are absent from policy snapshots.
+- `MasteryService` initializes a student/topic row, locks it, and checks the unique
+  attempt audit again before calculating. Different sessions for the same topic
+  therefore cannot overwrite one another's progress. Audit student ownership is
+  enforced by a new compound database FK as well as scoped service reads.
+- A new optional graph `update_memory` handler runs after `evaluate_answer` and
+  records `mastery_update_id`. Checkpoints store only this audit reference; current
+  long-term scores are freshly read from PostgreSQL. Conversation turns cannot
+  change mastery, even if the student claims to understand the topic.
+- Every processed attempt creates one append-only service audit entry with policy
+  version, exact weights, source timestamps, before/after evidence counts, and
+  previous/new scores. Ambiguous attempts get a zero-change audit but do not add
+  decisive attempts or change recency. Initialized zero with zero attempts remains
+  unknown; public progress returns null rather than implying low understanding.
+- Score changes, audit entries, assessment records, assignment completion, messages,
+  and checkpoints share the existing transaction. Failure after scoring rolls all
+  new records back. Duplicate/concurrent submissions return the original attempt
+  and original mastery change, even when later answers have increased the score.
+- Answer responses now include `mastery`; historical Day 6 replays with no audit
+  return null and are not retrospectively scored. Legacy audit rows keep their
+  original score values and are labeled `legacy` with absent detailed evidence.
+- Added development-only student/subject/topic progress and history GET endpoints.
+  History is ordered by an audit sequence and limited to 50 entries per page with
+  a cursor. Student deletion cascades into scores, audits, and attempts.
+- Migration `c7a91d582e40` adds audit version/snapshot/sequence fields, range/count
+  checks, and audit attempt ownership. Existing migration round-trip and schema
+  compatibility checks remain in the suite. README, schema/workflow docs, and CI
+  type-check coverage describe the implemented behavior.
+
+### Final Verification
+
+| Check | Observed result |
+|---|---|
+| `CI=true pytest -q` | **273 passed, 0 failed, 0 skipped**, 92.46 seconds |
+| Pure scoring tests | 38 passed; difficulty/hint/recency boundaries, rounding, clamps, invalid evidence |
+| Mastery integration tests | 16 passed; concurrency, exact retry, rollback, isolation, pagination, deletion, and legacy replay |
+| Graph/migration checks | Passed; answer → memory node ordering, schema round trips/drift, legacy audit preservation |
+| Real API lifecycle and fresh-process progress | Passed; created/evaluated answer yields persisted 0.080 score and one audit |
+| Ruff (`src tests scripts migrations`) | Passed |
+| mypy (domain services, graph, API, infrastructure) | Passed; 43 source files |
+| `pip install -e ".[dev]"` | Passed |
+| Day 4 synthetic graph invocation | Passed |
+| `git diff --check` | Passed |
+
+### Remaining Limitations and Day 8 Handoff
+
+- The score is an initial transparent heuristic, not a calibrated probability of
+  competence. Repeated authored questions can still earn credit; broader independent
+  question coverage and later tracing/evaluation work are needed.
+- Hints are scored only from persisted server evidence. No generated hint delivery
+  exists yet, so normal Day 6/7 attempts currently record zero hints.
+- No bulk historical scoring, event-log writes, misconception updates, or generated
+  teaching feedback were added. Day 8 should add confidence-gated misconception
+  persistence and structured learning events without weakening atomicity/privacy.
+- The API still accepts UUID headers only in development and is not production
+  authentication. No student input or reference key was added to checkpoints/audits.
+- Migration verification uses disposable PostgreSQL databases; the local development
+  database was not automatically migrated. A future migration downgrade removes new
+  audit metadata, so rollback on a populated database requires deliberate review.
+- The results above describe local verification. Check GitHub Actions for the
+  published Day 7 branch's remote CI result.
 
 ---
 
