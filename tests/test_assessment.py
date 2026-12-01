@@ -60,7 +60,8 @@ def test_assignment_is_limited_to_declared_variable():
 async def test_real_process_evaluation(answer, expected, result):
     evaluation = await MathEvaluator().evaluate(answer, expected, AnswerRules())
     assert evaluation.result == result
-    assert set(evaluation.model_dump()) == {"result", "reason"}
+    assert set(evaluation.model_dump()) == {"result", "reason", "misconception_codes"}
+    assert evaluation.misconception_codes == ()
 
 
 async def test_bad_reference_is_configuration_error_not_student_failure():

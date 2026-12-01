@@ -126,6 +126,56 @@ per page, scoped to the current student, subject, and topic. Subsequent tutoring
 turns load the updated score through the existing context interface. Generated
 feedback, misconception persistence, and calibrated tracing remain later milestones.
 
+## Implemented on Day 8
+
+The existing answer path remains `load_context → evaluate_answer → update_memory → END`.
+`evaluate_answer` can now match up to three topic-catalog error patterns, configured
+only in server-owned exercise rules. Matching occurs in the same resource-bounded
+parser/worker as correctness evaluation. The reference and pattern expressions never
+enter graph state, checkpoints, API responses, events, or misconception observations.
+Correct and ambiguous results cannot carry detector suggestions. Invalid signatures,
+patterns equivalent to the correct answer, or indistinguishable wrong signatures
+are exercise configuration errors. No LLM call or generated authoritative diagnosis
+is used for the initial implementation.
+
+The assessment record persists only internal catalog codes and detector version
+`authored-match-v1`; the public `AssessmentRecord` intentionally excludes those
+codes. The `update_memory` handler applies mastery, then records learning memory
+within the existing student/topic lock and transaction. `misconception_observations`
+references an owned attempt and exact exercise. Its unique constraint allows one
+support item per student/catalog/exercise, so retries and repeated questions cannot
+inflate support. Two distinct exercise matches are required for confirmation.
+
+| Distinct supported exercises | Policy confidence | Student/teaching visibility |
+|---|---|---|
+| 1 | 0.400 | Internal hypothesis only |
+| 2 | 0.600 | Confirmed pattern |
+| 3 | 0.800 | Confirmed pattern |
+| 4+ | 0.900 maximum | Confirmed pattern; never certainty |
+
+Confirmed retrieval requires both confidence ≥0.600 and at least two matching
+observations from distinct exercises; summary counts must agree with the ledger.
+Legacy summaries without provenance are not promoted. Context loads at most three
+confirmed patterns. Teaching defaults to a worked example after explicit requests,
+hint handling, prerequisite review, and unknown-state diagnosis; no low-confidence
+hypothesis changes a teaching action. The catalog describes matched response patterns,
+not a proven psychological explanation for a student's error.
+
+`learning_events` now receives typed `attempt_evaluated`, `mastery_updated`, and
+internal `misconception_observed` entries. Keys derived from owned attempt/observation
+IDs make writes idempotent. Payloads contain bounded identifiers, result/score metadata,
+and policy/detector versions. No raw answer, answer key, wrong-answer signature,
+prompt, or conversation copy is included. The public event feed excludes observation
+events; the misconception API returns only confirmed entries. Both APIs are bounded
+and use the existing development identity dependency.
+
+Events and support rows cascade with their student/session/attempt. Deleting support
+may leave an old summary; it is suppressed until a subsequent new observation
+recomputes the aggregate. No evidence is fabricated during migration, no legacy
+attempt is automatically reprocessed, and no automatic resolution/decay policy is
+claimed. Current limitations are two authored patterns, four supporting questions,
+and heuristic confidence. General detection and richer teaching remain later work.
+
 ## Full v0.1 target
 
 The graph distinguishes two entry paths:
@@ -164,7 +214,7 @@ class TutoringState(BaseModel):
 - The implemented state uses Pydantic validation, bounded enums, immutable context
   snapshots, and partial node updates. See `graph/state.py` for the source of truth.
 - `LearningContext` holds topic-scoped mastery evidence, direct prerequisites, up to
-  three misconception hypotheses, and up to six messages (1,000 characters each).
+  three confirmed misconception patterns, and up to six messages (1,000 characters each).
   Student input is bounded to 4,000 characters. It contains no complete database records.
 - Missing mastery or zero evaluated attempts means unknown, including initialized
   database mastery rows with a default score of zero.
@@ -202,7 +252,7 @@ Loads everything needed to reason about the student before any LLM call runs.
 Reads:
 - Student profile from `students`.
 - Mastery scores for the current topic and its direct prerequisites from `student_topic_mastery`.
-- Recent misconceptions (evidence_count ≥ 1) for the current topic from `student_misconceptions`.
+- Up to three confirmed misconceptions, with support ledger verification, for the current topic.
 - Last 6 messages from `messages` for this session.
 - Resolves `current_topic_code` from recent messages or the student's message (simple keyword/intent heuristic — no LLM needed here).
 
@@ -319,8 +369,8 @@ reason code. Current input and recent context remain transient checkpoint channe
 Runs only after the answer-evaluation node. Its injected handler applies the exact
 policy above, creates one auditable record per attempt, and returns its identifier.
 Conversation messages cannot change mastery. The session layer persists conversation
-records in the same transaction. Misconception and learning-event writes remain
-future work; no placeholder success for those operations is returned.
+records in the same transaction. Day 8 extends the injected handler with verified
+misconception observations, summaries, and typed learning-event writes.
 
 One correct difficulty-5 answer with no hints from a zero baseline yields 0.080;
 one answer cannot establish high mastery. The small authored bank still allows

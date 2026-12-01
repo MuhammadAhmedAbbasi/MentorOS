@@ -62,3 +62,15 @@ class CurriculumReader:
             Misconception.topic_id == topic_id, Misconception.id.in_(ids),
         ))
         return dict(rows.all())
+
+    async def misconception_ids(self, topic_id: UUID, codes: list[str]) -> dict[str, UUID]:
+        rows = await self.session.execute(select(Misconception.code, Misconception.id).where(
+            Misconception.topic_id == topic_id, Misconception.code.in_(codes),
+        ))
+        return dict(rows.all())
+
+    async def misconception_descriptions(self, topic_id: UUID, ids: list[UUID]) -> dict[UUID, tuple[str, str]]:
+        rows = await self.session.execute(select(Misconception.id, Misconception.code, Misconception.description).where(
+            Misconception.topic_id == topic_id, Misconception.id.in_(ids),
+        ))
+        return {identity: (code, description) for identity, code, description in rows}

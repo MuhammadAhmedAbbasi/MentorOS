@@ -46,7 +46,7 @@ jobs:
         run: ruff check src tests scripts migrations
 
       - name: Type check domain services and API modules
-        run: mypy src/mentoros/domains/assessment src/mentoros/domains/tutoring src/mentoros/domains/memory src/mentoros/domains/curriculum/service.py src/mentoros/domains/students/service.py src/mentoros/infrastructure/llm src/mentoros/infrastructure/database/checkpoints.py src/mentoros/api/dependencies/identity.py src/mentoros/api/routes/sessions.py src/mentoros/api/routes/progress.py
+        run: mypy src/mentoros/domains/assessment src/mentoros/domains/tutoring src/mentoros/domains/memory src/mentoros/domains/curriculum/service.py src/mentoros/domains/curriculum/misconception_seed.py src/mentoros/domains/students/service.py src/mentoros/infrastructure/llm src/mentoros/infrastructure/database/checkpoints.py src/mentoros/api/dependencies/identity.py src/mentoros/api/routes/sessions.py src/mentoros/api/routes/progress.py
 
       - name: Create test database
         run: PGPASSWORD=mentoros psql -h localhost -U mentoros -d mentoros -c "CREATE DATABASE mentoros_test"
@@ -59,6 +59,9 @@ jobs:
 
       - name: Seed authored exercises
         run: python scripts/seed_exercises.py
+
+      - name: Seed authored error patterns
+        run: python scripts/seed_learning_patterns.py
 
       - name: Run tests
         run: pytest -q
