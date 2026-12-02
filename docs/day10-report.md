@@ -2,6 +2,7 @@
 
 Branch: `feature/day10-adaptive-tutoring`, created from clean Day 9 commit
 `4549520d1222639c57b450658f3fd22ef96953c1`.
+Implementation commit: `ce3536fa79ac5a057224d9af5558172e9ec769d0`, published to GitHub.
 
 ## What changed
 
@@ -121,6 +122,14 @@ API auth/errors/privacy, HTTP/mock contracts, explicit synthetic versions, stude
 isolation and fresh-process context reconstruction. Final full-suite and package checks
 are recorded in [progress](progress.md): **387 passed**, including an installed-wheel
 run, with Ruff, mypy, dependency checks, demos, HTTP smoke and contract export passing. CI runs without Ollama, Java or PostgreSQL.
+
+GitHub Actions for implementation commit `ce3536f` was verified **completed/success**:
+https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/46796344727
+The optional live five-turn demo also completed using explicitly configured
+`qwen2.5:3b`; both the initial explanation and adapted worked example were generated,
+and the final simulated score was .240. This is two observed outputs, not a quality
+benchmark or a production readiness claim. A documentation-only follow-up records
+these verification results.
 
 Existing endpoint envelopes are preserved. Optional context fields and new prompt/fallback
 values require coordinated strict consumer rollout. No authoritative progress is saved

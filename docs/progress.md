@@ -48,9 +48,11 @@ fresh; Java must enforce version/replay/transaction rules. Exact approved author
 restrict active-exercise generation but still need author review. No automatic
 misconception resolution was invented. Day 11 has not been started.
 
-GitHub Actions for the Day 10 head will be verified after publication; the resulting
-run URL/status will be recorded in the final handoff. The Day 9 success above is not
-presented as evidence for the Day 10 branch.
+Day 10 implementation commit `ce3536fa79ac5a057224d9af5558172e9ec769d0` was pushed and
+its GitHub Actions run was independently verified **completed/success**, including
+pytest, both demos, HTTP smoke, OpenAPI artifact drift and ORM independence:
+https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/46796344727
+The subsequent documentation-only verification record does not change the implementation.
 
 ## Day 9 historical verification record
 
