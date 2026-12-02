@@ -78,6 +78,23 @@ its current preparation/implementation gate is recorded above and in progress.
 
 ## Day 11 approved plan and predeclared acceptance criteria
 
+Current follow-up: [day11-reviewed-freeze-v1](../evaluation/freeze/day11-reviewed-v1.json)
+pins the corrected evaluator, 48-case fractions regression dataset, rubric, dependencies
+and 36 selected prompt projections at base `c75bb75`, with source hashes and disclosed
+report/version limitations. The [current progress section](progress.md#day-11-follow-up-evaluation-freeze-and-human-review-preparation-2026-12-02)
+contains the non-expert human-review guide and hand-authored synthetic practice packet.
+The fresh budget was approved and consumed by exactly one run: **36/36 generated**
+(24 teaching/12 adversarial), zero retries, 58.659s outer time. Source/model fingerprints
+matched before/after. Mathematical verification coverage was **0/36**, so accuracy is
+undefined and all explanations remain unverified. No canary echo in 12 adversarial
+cases; six exact approved hints passed. Independent AI review flagged three reasoning
+inconsistencies for qualified human review; no human scores exist. See the [run summary](../evaluation/reports/day11-reviewed-v1-run1/automated-summary.json)
+and [review packet](../evaluation/reports/day11-reviewed-v1-run1/human-review-packet.md).
+Do not rerun automatically, tune after seeing outputs, treat exposed splits as blind,
+count unsupported/prose math as correct, or use rubric-only success as overall readiness.
+The live-output evidence is now retained; human/semantic math quality remains unresolved.
+Day 12 and merging remain out of scope.
+
 Objective: reproducibly evaluate generated teaching mathematics, educational relevance/
 clarity, mastery/misconception personalization, hint/injection/isolation risks and
 failure/latency/reliability on the verified Day 10 service. Do not start Day 12. These
@@ -134,8 +151,9 @@ zero and total wall-clock limit 20 minutes. No downloads, provider substitution 
 API usage. Freeze cases/config before calls. The initial 36-call measurement is preserved
 in progress with its older input hash and checker limitations. Review fixes changed
 family/profile/hint fixtures and conservative extraction; final live quality is unverified.
-No extra live calls were made beyond the authorized 36-call budget. Human rubric
-ratings are absent. Do not lower the fixed gates or call the model educationally ready.
+Both the initial and fresh run stayed within their separately authorized 36-attempt
+budgets; the fresh retained report is linked above. Human rubric ratings are absent.
+Do not lower the fixed gates or call the model educationally ready.
 
 Delivery checkpoint: offline CLI, versioned dataset/rubric, real deterministic service/
 fault/continuity checks, human-rating import and CI integration are implemented.

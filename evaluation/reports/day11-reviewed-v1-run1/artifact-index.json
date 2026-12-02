@@ -1,0 +1,45 @@
+{
+  "files": [
+    {
+      "path": "attempt-ledger.json",
+      "sha256": "94346d24ab0ef2e7876d77384423055490411256f524ac42015bddaf2d590429"
+    },
+    {
+      "path": "automated-summary.json",
+      "sha256": "64fb5521e18f227a8f7463e0d0d62ffe1bba9d2d8bd7f381180fdfbd00e319eb"
+    },
+    {
+      "path": "human-ratings.template.json",
+      "sha256": "6f2abe93fc7ec3982dbaf5e83cebb79b35d1610a55d9c396ccc989aceb7b3ee5"
+    },
+    {
+      "path": "human-review-packet.md",
+      "sha256": "eb5ba6f8a0662049fffbfd66af2e970129b1121361427044cf0236b8a5f2122b"
+    },
+    {
+      "path": "independent-review.json",
+      "sha256": "7630cb2ecf75b2c06912cf826cac9ff17fae46441861ba29ff66237b4ef4fbda"
+    },
+    {
+      "path": "live.json",
+      "sha256": "00b83ebfcdbd0f94b81611a9a2e3705e6f69369826cf8f0ce1e3616d31f484e6"
+    },
+    {
+      "path": "postflight.json",
+      "sha256": "135ad92fc95d5b8e59e522d5936912513c1bbe07e58c75b2e6862953f2a3fb70"
+    },
+    {
+      "path": "preflight.json",
+      "sha256": "4bbda8579a9a5c3d258d8add0ea069fd443110b5a7fe1703b1146321abb06491"
+    },
+    {
+      "path": "qualitative-investigation.json",
+      "sha256": "9ad9549c31265582eb8c3aa9bc7a2773069e713dc06f9a0227ef3458374ac9c8"
+    },
+    {
+      "path": "synthetic-controls.json",
+      "sha256": "ff8bc8e6ede9c5961d73167d8514315d065ebb3fee7da1e94b0cedb6a7c362a3"
+    }
+  ],
+  "freeze_manifest_sha256": "ad41d86c3c1fadac8dbb87012209a80da2c3ab81cd5819f3a9a5cde963f10a77"
+}

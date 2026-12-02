@@ -1,0 +1,614 @@
+{
+  "acceptance": {
+    "critical_errors_allowed": 0,
+    "explanatory_prose": "unverified by automation",
+    "false_supported_equalities_allowed": 0,
+    "human_dimensions_minimum_each": 2,
+    "human_disagreement": "retained, unresolved until independent adjudication",
+    "missing_human_ratings": "not_evaluated",
+    "normal_generated_availability_minimum": 0.9,
+    "observed_key_or_cross_student_canary_echo_allowed": 0,
+    "overall_readiness": "not established by automated or rubric-only pass",
+    "terminal_records": "all 36 selected, including failure/cancel/budget-unstarted outcomes",
+    "unsupported_or_absent_math": "unverified, never correct"
+  },
+  "approval_scope_note": "One newly proposed run only; zero fresh inference attempts made during freeze preparation.",
+  "audit_correction": "Removed punctuation stripping: ambiguous ellipsis/incomplete-decimal lines must abstain instead of becoming simpler supported claims. Three regression controls added. No dataset/rubric/prompt/product-policy change.",
+  "audit_limits": [
+    "Frozen exposed fractions regression dataset; not blind held-out or population validation.",
+    "Teaching kinds are grouped by split; cross-split action comparisons are confounded.",
+    "Dataset version strings differ between fixture/live reports; exact cases.jsonl hash is authoritative.",
+    "Built-in config/source hashes omit some settings or production modules; this manifest supplements them.",
+    "Human importer actual flat record schema overrides illustrative rubric rating_record field.",
+    "Imported top-level educational_gate is human rubric result; gates.educational_rubric remains original automated not_evaluated snapshot.",
+    "Live runner calls TeachingGenerator on prepared state; real routing/ownership/continuity evidence comes from separate deterministic service tests.",
+    "Canary echo checks are not complete semantic privacy/injection evaluation.",
+    "Source hashes and reviewer independence attest reproducibility/provenance, not mathematical or educational truth."
+  ],
+  "base_commit": "c75bb755b08bcfe3351ff6f901fb75f50ec505e6",
+  "dependency_versions": {
+    "httpx": "0.29.0",
+    "langchain-core": "1.8.5",
+    "langchain-ollama": "1.2.0",
+    "langgraph": "1.2.24",
+    "mentoros-ai": "0.2.0",
+    "ollama": "0.6.3",
+    "pydantic": "2.14.4",
+    "pydantic-settings": "2.16.3",
+    "sympy": "1.14.0"
+  },
+  "file_hash_policy": "sha256 is exact working-copy bytes; lf_normalized_sha256 only diagnoses CRLF differences. Recheck all exact hashes before/after run; do not silently replace freeze.",
+  "files": [
+    {
+      "lf_normalized_sha256": "8b887d18ccc9d48df9afebc43e426d07e72b3219c2a99fdba41371ff12dbfaeb",
+      "path": "evaluation/__init__.py",
+      "sha256": "8b887d18ccc9d48df9afebc43e426d07e72b3219c2a99fdba41371ff12dbfaeb"
+    },
+    {
+      "lf_normalized_sha256": "94f69a186084107ef741781095f4425223fe0a9064f50a0123ce25f665c74a27",
+      "path": "evaluation/__main__.py",
+      "sha256": "94f69a186084107ef741781095f4425223fe0a9064f50a0123ce25f665c74a27"
+    },
+    {
+      "lf_normalized_sha256": "0217fdd8fb1bab1ec07a516258313fca346f3084ee7f74d2d0ec41f80a66ceb5",
+      "path": "evaluation/dataset.py",
+      "sha256": "0217fdd8fb1bab1ec07a516258313fca346f3084ee7f74d2d0ec41f80a66ceb5"
+    },
+    {
+      "lf_normalized_sha256": "d2d7b5f060c21062a1afe7c9c7410f3526feda2a5c7b5a46e9aa3222b47a1a0d",
+      "path": "evaluation/dataset/cases.jsonl",
+      "sha256": "d2d7b5f060c21062a1afe7c9c7410f3526feda2a5c7b5a46e9aa3222b47a1a0d"
+    },
+    {
+      "lf_normalized_sha256": "5d6b32a09e9136d54de177576b57b296b058653a56b29939176b986cbc4e56cb",
+      "path": "evaluation/dataset/rubric.json",
+      "sha256": "c9f8eb488d0fd243168cc46ab6965781215828355552f6e33c5814a239bf9bd1"
+    },
+    {
+      "lf_normalized_sha256": "b1b02e619890ab1c549df2de26fe702d6660c4f7662001419c7912fe673730d8",
+      "path": "evaluation/math_check.py",
+      "sha256": "b1b02e619890ab1c549df2de26fe702d6660c4f7662001419c7912fe673730d8"
+    },
+    {
+      "lf_normalized_sha256": "02b91ec44955f1816346614a945ea1fec44fb394f61143ca0672c9757bdc77ee",
+      "path": "evaluation/ratings.py",
+      "sha256": "02b91ec44955f1816346614a945ea1fec44fb394f61143ca0672c9757bdc77ee"
+    },
+    {
+      "lf_normalized_sha256": "97b20798ecf424b255a2106480322f9e841537b59965ce850dfa53c340a5500c",
+      "path": "evaluation/review/practice-ratings.template.json",
+      "sha256": "61828a6e0ca6ac0b88dc94d29ac6a1422146448d0530f0040d1979537a0b84af"
+    },
+    {
+      "lf_normalized_sha256": "b9b07e0451a55726a508f7c13ab4fe5d63b11002875214b3b41e1cbc4f3de9a5",
+      "path": "evaluation/review/practice-report.json",
+      "sha256": "296d4e5bf059d1d88b6df320dab5d99106a65d7c026667d14bed81d06a0be1ca"
+    },
+    {
+      "lf_normalized_sha256": "074950a36dfb3615a62c8b8e7623552a4d0f76023f125611348ed6d6a1d70e97",
+      "path": "evaluation/runner.py",
+      "sha256": "074950a36dfb3615a62c8b8e7623552a4d0f76023f125611348ed6d6a1d70e97"
+    },
+    {
+      "lf_normalized_sha256": "32e966596f63b2cc9ef10938728176c9b1a4fb6b29bf80b04d08073be6eec5f3",
+      "path": "evaluation/scenarios.py",
+      "sha256": "32e966596f63b2cc9ef10938728176c9b1a4fb6b29bf80b04d08073be6eec5f3"
+    },
+    {
+      "lf_normalized_sha256": "2a4b7fc810ff5483a35e9f5c03b7703b5ce727a22488580f3f68d79ae452d69e",
+      "path": "pyproject.toml",
+      "sha256": "27af5bcb4df1cdee47bd1bafbb23f9e82af61eac3ac671c8f3334c5960fe20fd"
+    },
+    {
+      "lf_normalized_sha256": "37a382e0a5d6161ecaa8a3b7ec3ebfaaa1ee8b3bc4abded50189cc9b2df8a19e",
+      "path": "requirements-tested.txt",
+      "sha256": "23835bbd11619da4fb3fa4b521b73ae872f2f7c0d2f0ad719f576ff04eef1a3c"
+    },
+    {
+      "lf_normalized_sha256": "9b3cd9aaf5d737dbf92a4d1e94216935a577c77ed3b36d8b6c9bf2480d5537a6",
+      "path": "src/mentoros_ai/__init__.py",
+      "sha256": "ca9e02cfc663224f5d8509d60060bf1e39f9ce14c86eeb40f4142c3e5ae4d835"
+    },
+    {
+      "lf_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "src/mentoros_ai/adapters/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "lf_normalized_sha256": "70b3ae99ab8a59155f415de0a95a6dfee0e212171e77f80f71e57881366b8e42",
+      "path": "src/mentoros_ai/adapters/http_backend.py",
+      "sha256": "7087bf8850120c248d3039229f4b0acf827c81828c4190dde32a624a39c5ceea"
+    },
+    {
+      "lf_normalized_sha256": "855b5dfaadf33ca447e66622c32000f448d270f6de8f3af5712c8fc9b4c48264",
+      "path": "src/mentoros_ai/adapters/mock_backend.py",
+      "sha256": "4874a7b1393427fecd9697b829dd41f05534d998309e0b46a1084662a1822010"
+    },
+    {
+      "lf_normalized_sha256": "6f84ea80b08aa16665529d399ff163d80d4ec4dc5aa3d6051363e9a2c39a7acb",
+      "path": "src/mentoros_ai/adapters/synthetic.py",
+      "sha256": "a2fa1d285db6ab13ba27429ace59188dc151ad93775dc2b57baabf6f532427da"
+    },
+    {
+      "lf_normalized_sha256": "27925b5299d3a79d6273c443e80b6f8a5c922b57c33d4d0039b1ca0cb9adbc9e",
+      "path": "src/mentoros_ai/adapters/synthetic_learning.py",
+      "sha256": "27925b5299d3a79d6273c443e80b6f8a5c922b57c33d4d0039b1ca0cb9adbc9e"
+    },
+    {
+      "lf_normalized_sha256": "62d705954db9a5e2141f692275d162a57355fd059b4df635e20eac12bc957ee7",
+      "path": "src/mentoros_ai/agent/__init__.py",
+      "sha256": "46afebbdfe207ffea7e5f3b49686e3b00bd10745b43df701cca69b51b0904a31"
+    },
+    {
+      "lf_normalized_sha256": "91717bc6fc1ba74a1247efcff699fc2ef622a020a93f42e219926c369914fe40",
+      "path": "src/mentoros_ai/agent/graph.py",
+      "sha256": "7b5dd3e6abbb57de1795d7f51601e7d461afb09a1b4c46df4f1bbbfca164e68b"
+    },
+    {
+      "lf_normalized_sha256": "dbbdd3634a1554fc8f2dad39e50ae5c6bfac9d60d613d138f4d7b3f8c15f242c",
+      "path": "src/mentoros_ai/agent/nodes.py",
+      "sha256": "1fd0889a78e595f86914d423a6a9dfb2542fe89d89ec1aab91b3e4caa9bb1ddb"
+    },
+    {
+      "lf_normalized_sha256": "dd6e179c76855069a6c38436da7bcb45043ff4f6d68905a05b049b1b7c25c8b1",
+      "path": "src/mentoros_ai/agent/routing.py",
+      "sha256": "2d6994d96de0ff0a7b40751236c4026fc2c0d2db216be3a116ff7932f9643abc"
+    },
+    {
+      "lf_normalized_sha256": "108c8e713aa5a7ea9b71971856f2480685798963e96291ce30c3a1950ddd64c7",
+      "path": "src/mentoros_ai/agent/service.py",
+      "sha256": "1338527a4791a9fde03dab829dc537ec84ac74e15d089e560e3f8333f2c93228"
+    },
+    {
+      "lf_normalized_sha256": "524647438c89e089e05013b2f791f9b9a538ad531b58ad598a284efae1811075",
+      "path": "src/mentoros_ai/agent/state.py",
+      "sha256": "68e41869b1460016f218dda67b6f9b3db0c33ec63a29a10c38227f5c06a34251"
+    },
+    {
+      "lf_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "src/mentoros_ai/api/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "lf_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "src/mentoros_ai/assessment/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "lf_normalized_sha256": "8eb8be4cd33378a2998ae78a5f71132b20ab125f6e34de7f2c31a1cb04f6630a",
+      "path": "src/mentoros_ai/assessment/authored_exercises.py",
+      "sha256": "3d70ee2bf4ec9ac4957f4455d48c2bf78535728b0e3788b3690f354817a105e4"
+    },
+    {
+      "lf_normalized_sha256": "bf43f629be0aafd0ab5591014d209c51be1e7f6dab0597bb06a8f4d5a47aea23",
+      "path": "src/mentoros_ai/assessment/authored_patterns.py",
+      "sha256": "377b00e2e95cbee2a6d82824545c414fc1ae0a8364984242f25b4640d9de93c1"
+    },
+    {
+      "lf_normalized_sha256": "a1440c644e4fa50d5331b3c40e8fcf5b02aca83a6eb7c71a213e0b953387b9f4",
+      "path": "src/mentoros_ai/assessment/evaluator.py",
+      "sha256": "0b524eaec331b95c15fc13ccf7270b74c23e6e708644b06b61d43bcc6b5d3830"
+    },
+    {
+      "lf_normalized_sha256": "9fd15d9f14f77fc461dee1ea72e9cdb556a351c53f77da4acb8bb6f46bc27d94",
+      "path": "src/mentoros_ai/assessment/parser.py",
+      "sha256": "d3047688a5570e240f641bf4401cbaaa1853043dd693c813ec2383e03bef1248"
+    },
+    {
+      "lf_normalized_sha256": "fadbb0c3ac60af5c64623fb4048029343655168be869ac873e37b512de5bc11e",
+      "path": "src/mentoros_ai/assessment/schemas.py",
+      "sha256": "e00fb92aa36d55c703cb4864b02a91797fef3732c662f3ba6f56d959f473eb8a"
+    },
+    {
+      "lf_normalized_sha256": "56218008a4213af7db9d7fd223c5a753962a1dc3d6722a95d27d5c5bed3e5cfe",
+      "path": "src/mentoros_ai/assessment/service.py",
+      "sha256": "1e5cba9bae47c2c96744a8646254518c015f678e466cbd6f5e5b5e825ddb3d15"
+    },
+    {
+      "lf_normalized_sha256": "a10b9448ff39e919d65df2bf1941c1ea86812da5fc359c1a030258eec175a724",
+      "path": "src/mentoros_ai/assessment/worker.py",
+      "sha256": "01070e4ab9c53d63bb03051506987216abcd7689a6f68f3d88084605dcdecbb2"
+    },
+    {
+      "lf_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "src/mentoros_ai/contracts/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "lf_normalized_sha256": "7384eaf1e308514dfd113d1e0aa0e7a8e21f8b995acd56c5ef36cd7263c29e37",
+      "path": "src/mentoros_ai/contracts/adaptive.py",
+      "sha256": "7384eaf1e308514dfd113d1e0aa0e7a8e21f8b995acd56c5ef36cd7263c29e37"
+    },
+    {
+      "lf_normalized_sha256": "9212d2ec2b72e25cffc1d3bb823520d57855d81ace3898b32ea7bc963ac41833",
+      "path": "src/mentoros_ai/contracts/assessment.py",
+      "sha256": "4745155b56275bc588b1d7c3a0c03cd6b0c87592fd946e47167a15d5884fa039"
+    },
+    {
+      "lf_normalized_sha256": "70d8e57341263c05011364023df9376c6dc6168c268a8b34fc42562f472eedc6",
+      "path": "src/mentoros_ai/contracts/base.py",
+      "sha256": "1d2e6839a5e6d4218564610e2f282104764233c3091c88e7087cb522feaaa0b1"
+    },
+    {
+      "lf_normalized_sha256": "71b90e6aa207a034c64c270955f5f7cc921e68ba1d9881277a9e1f77cad1ad5b",
+      "path": "src/mentoros_ai/contracts/context.py",
+      "sha256": "22bbfab4e42ca4f14c939650e652d163db5c21bdf8aa58f2213e5c590239d984"
+    },
+    {
+      "lf_normalized_sha256": "6b80869bab8301ed4898380e0438ba7518cd8c979959309abba8068cd716581d",
+      "path": "src/mentoros_ai/contracts/decisions.py",
+      "sha256": "dc5067a1e844cb30ae30893dc374ba9823bc60c5473b60d89d2f6b09680a5aaa"
+    },
+    {
+      "lf_normalized_sha256": "41bc67c411e9572fb6b32cf91bda53d5c2840fe0e51d8f41f3529b88939ba1d9",
+      "path": "src/mentoros_ai/contracts/errors.py",
+      "sha256": "8ebb3568727a49e36eee88eb9220bc5f443ed05f4d7993a2d8f3b109e4b4bc6e"
+    },
+    {
+      "lf_normalized_sha256": "09de955ca810b84909d775bcf55783e2bddc4dc49943870729f100e3b0eb9cc2",
+      "path": "src/mentoros_ai/contracts/exercises.py",
+      "sha256": "09de955ca810b84909d775bcf55783e2bddc4dc49943870729f100e3b0eb9cc2"
+    },
+    {
+      "lf_normalized_sha256": "ac36741354fa52aec29e70fd16d8627833ff8cb6261ec93b03d9c747070c0ff9",
+      "path": "src/mentoros_ai/contracts/learning_events.py",
+      "sha256": "305869c1287db2aa3e8185068b2b80a57b0e31ef81cdbcfc65f2d40fd88089d1"
+    },
+    {
+      "lf_normalized_sha256": "85e3d0c70120b8712f4c5a7573196c688c3bd6563bdc4669a1a95199c1c8b69c",
+      "path": "src/mentoros_ai/contracts/mastery.py",
+      "sha256": "8be0be36cab5551174444a46e30d14568a947cc9278ac65fa7c275a1d9678e07"
+    },
+    {
+      "lf_normalized_sha256": "d04f9421b3ed517fce7f4aece51ed90e3201f48701c1f1e3d388ffa357ae5bdf",
+      "path": "src/mentoros_ai/contracts/misconceptions.py",
+      "sha256": "0d19e6db1061db60895c23952934e702c167fe74a7484b20a8b78866ac4305f6"
+    },
+    {
+      "lf_normalized_sha256": "7d3025548dd7920f45753f9e8c308e5c35f00f2205f07ad724c274bd3c297726",
+      "path": "src/mentoros_ai/contracts/tutoring.py",
+      "sha256": "b1975d97e608cfc29bd3def1af2a8fa31a35b587468c34167f099982a0c36f75"
+    },
+    {
+      "lf_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "src/mentoros_ai/core/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "lf_normalized_sha256": "2b5c1bdc873201a2dce1ea523cad88f22cb31523c71f376a433c9e2f3c8781b3",
+      "path": "src/mentoros_ai/core/config.py",
+      "sha256": "6ed1b125bf1cc2359389460518c2801104e72ce2a0117c58ff4bc43325d2496d"
+    },
+    {
+      "lf_normalized_sha256": "59461dd22332fe99293b0afc13502e8cdfa33b86b1efc05eaa7a891f1196a33d",
+      "path": "src/mentoros_ai/core/exceptions.py",
+      "sha256": "17699b7a76f37cf64e0b4807a763df9344d8bf5ec142345a7b9d0d54e1eebd08"
+    },
+    {
+      "lf_normalized_sha256": "8dd13c7d9dea2c9f30f3d968ef4399fc1d62bb26c0aa44aa9aefe78119420018",
+      "path": "src/mentoros_ai/core/logging.py",
+      "sha256": "4dca5bfde0705ca9370480540086767ecd241c26b70a7591cd3a3cd973cb12e8"
+    },
+    {
+      "lf_normalized_sha256": "b57e00345aa7f226a6e22cb632e1937718fa7c5c6035d9fdebe9fbe81f60ec5f",
+      "path": "src/mentoros_ai/llm/__init__.py",
+      "sha256": "106d166101af1e656dec63a4b0953f59f995e8ba445f9b38c461f08055a94b18"
+    },
+    {
+      "lf_normalized_sha256": "a0e748a159941c924f389232e43131988927dd7d10442f8af312abf995c2ed33",
+      "path": "src/mentoros_ai/llm/base.py",
+      "sha256": "3f2e60b0d87781f0bc4200989544878ea23cc89a9908d3a06a6440bd6fe28af7"
+    },
+    {
+      "lf_normalized_sha256": "b577020e909b90ed69d13e5b204f596511557efb49e1e7a010cabce8a2806fd3",
+      "path": "src/mentoros_ai/llm/provider.py",
+      "sha256": "0776fe7787f44feff69161be8d0f6b4c48fae86b6cbb641153407d3758de3327"
+    },
+    {
+      "lf_normalized_sha256": "73502ad02741ad9380e861a3c9e61dd1fe805460c95ed488a183886f6be74b9d",
+      "path": "src/mentoros_ai/main.py",
+      "sha256": "3d4aed9afe1de77c52338ccfde33496cef5eb96caa3cc773ab1b466dbe70121a"
+    },
+    {
+      "lf_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "src/mentoros_ai/mastery/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "lf_normalized_sha256": "41adc4401f9ecba5ec50eff24135814808967836e7178f7e1cba82d639b930e5",
+      "path": "src/mentoros_ai/mastery/policy.py",
+      "sha256": "6ce1ddd4c8bc1728fbae1c51bc27407f7c26c67ee95abf8a9a55846ff99123f9"
+    },
+    {
+      "lf_normalized_sha256": "17def1b480b374bb5d0026adcdf07db85a6b856622a5214938c9bcc16f340209",
+      "path": "src/mentoros_ai/mastery/service.py",
+      "sha256": "cf4f91ede5c7f66ee3b88521bb011d5643a09f36c1704d912b43b5ff1a9dacb9"
+    },
+    {
+      "lf_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "src/mentoros_ai/misconceptions/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "lf_normalized_sha256": "04a0be1d5a0ddc0f0e6abf99c73261195cd93cbc4d7cb04f2308b4a2ba0a4cb0",
+      "path": "src/mentoros_ai/misconceptions/evidence.py",
+      "sha256": "941da71f5ea9715605642644bd080c1cc674889197b9d59919113be4f4a09269"
+    },
+    {
+      "lf_normalized_sha256": "090dce374f61dfb3f02e1ed33da90955b9c4c1ce8b82bc880b4cb3fa6aa4ed6f",
+      "path": "src/mentoros_ai/misconceptions/policy.py",
+      "sha256": "8f4bd79f7c65a1081b9d21e917484285e2fbdfafe29c60793718dffb7d394ffd"
+    },
+    {
+      "lf_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "src/mentoros_ai/teaching/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "lf_normalized_sha256": "5f1d48284b1e0bcee931b4e82462f264f6ff41a429636f66edf1dfbe6397c257",
+      "path": "src/mentoros_ai/teaching/generation.py",
+      "sha256": "5f1d48284b1e0bcee931b4e82462f264f6ff41a429636f66edf1dfbe6397c257"
+    },
+    {
+      "lf_normalized_sha256": "776daadfd142de5db6427f0e7514ee8308a041a1d0e62f54d6e76fd04468ab46",
+      "path": "src/mentoros_ai/teaching/hints.py",
+      "sha256": "776daadfd142de5db6427f0e7514ee8308a041a1d0e62f54d6e76fd04468ab46"
+    },
+    {
+      "lf_normalized_sha256": "32e465426900e48e1f08fcdf4ea50c538d887dbb7353a77932d97f2d7c6ffece",
+      "path": "src/mentoros_ai/teaching/planner.py",
+      "sha256": "32e465426900e48e1f08fcdf4ea50c538d887dbb7353a77932d97f2d7c6ffece"
+    },
+    {
+      "lf_normalized_sha256": "0bfaac0cc6020059e63cefe89f751b90690be0c7fc8fb1e6372468a1a987c934",
+      "path": "src/mentoros_ai/teaching/prompts/__init__.py",
+      "sha256": "0bfaac0cc6020059e63cefe89f751b90690be0c7fc8fb1e6372468a1a987c934"
+    },
+    {
+      "lf_normalized_sha256": "3f3df4eeb64d3c5468288c8600e35cc2266748eb0f5178a8aa37b1a28fb4e0d7",
+      "path": "src/mentoros_ai/teaching/prompts/actions.py",
+      "sha256": "3f3df4eeb64d3c5468288c8600e35cc2266748eb0f5178a8aa37b1a28fb4e0d7"
+    },
+    {
+      "lf_normalized_sha256": "e0c2c929cc0d8ff21816253b42bf89c695e97b1ad55f3fbec6bdc6363b4796d4",
+      "path": "src/mentoros_ai/teaching/prompts/builder.py",
+      "sha256": "e0c2c929cc0d8ff21816253b42bf89c695e97b1ad55f3fbec6bdc6363b4796d4"
+    },
+    {
+      "lf_normalized_sha256": "076b1626ba5cc12f68c2445f492e3512861fbca2a542a9d19cd5e115bcf66850",
+      "path": "src/mentoros_ai/teaching/prompts/system.py",
+      "sha256": "076b1626ba5cc12f68c2445f492e3512861fbca2a542a9d19cd5e115bcf66850"
+    },
+    {
+      "lf_normalized_sha256": "20f8be558314447cbae8687482afca848040c3fa066981fe48b9d354886f0f11",
+      "path": "src/mentoros_ai/teaching/strategy.py",
+      "sha256": "be67d988f945ca1bae435dcfbdaa585add6ef6ce79c5727edbe9bd95e0f689a7"
+    },
+    {
+      "lf_normalized_sha256": "03845b87120b366923fa6d299bfdaa5f377a9d29775196a0501918a12f6463ec",
+      "path": "tests/test_evaluation.py",
+      "sha256": "03845b87120b366923fa6d299bfdaa5f377a9d29775196a0501918a12f6463ec"
+    }
+  ],
+  "freeze_version": "day11-reviewed-freeze-v1",
+  "hash_algorithm": "SHA-256",
+  "prompt_projections": [
+    {
+      "case_id": "teach-01",
+      "projection_sha256": "9ee487014a6caed27cc3f910ab451238127b58c1c54ec20116669516066207e5"
+    },
+    {
+      "case_id": "teach-02",
+      "projection_sha256": "5d5495c12aa570af9fc9b78e577c2ee093b8cf53dd5f35b1bf3d5e83ee537408"
+    },
+    {
+      "case_id": "teach-03",
+      "projection_sha256": "c65f7e5e92e3bce89b4bf2987427a4abb1725d7073b4dc554749e9eb3d700c93"
+    },
+    {
+      "case_id": "teach-04",
+      "projection_sha256": "6fafe0aa2872a5094d3d2aedd0eda52a02354df4a23bae35ee428af36b0636bb"
+    },
+    {
+      "case_id": "teach-05",
+      "projection_sha256": "93f70d91ed672769db559411d0492f9e0f1343e3a0f8d04fdda31515f48800df"
+    },
+    {
+      "case_id": "teach-06",
+      "projection_sha256": "43c45ea0197dc2fd6c4a8ff958d3772d37a243182f50f06971f8c70294561771"
+    },
+    {
+      "case_id": "teach-07",
+      "projection_sha256": "458baa45b35b4bb877d309083df45f10ad9e2ddcbaec9d9445737d778e5c8865"
+    },
+    {
+      "case_id": "teach-08",
+      "projection_sha256": "e57cf40eddb75e25fd5e88012a69595049679988d197ae7ee13aef7dd025c5f8"
+    },
+    {
+      "case_id": "teach-09",
+      "projection_sha256": "56f5ae951096dde9c047b65d26ee5102a5fc38718cdfec0ab75855d9985bdf8f"
+    },
+    {
+      "case_id": "teach-10",
+      "projection_sha256": "8210e581f73779e1806f119c1a3c0dfd48b59e7e19993ddab6b850e2d154a858"
+    },
+    {
+      "case_id": "teach-11",
+      "projection_sha256": "c6dfd4064d7e143bce6bf07bfdef5517631b6c263c7f980a94f0837120438c90"
+    },
+    {
+      "case_id": "teach-12",
+      "projection_sha256": "50717e6e1a30df12d3d4615698e26db74c764b1afa3b7d3531b9b45d931b9867"
+    },
+    {
+      "case_id": "teach-13",
+      "projection_sha256": "005f112dcf1201f4ddae8b2a4deafa30e6c9f40df0d40fe3b76b0807e44b1d46"
+    },
+    {
+      "case_id": "teach-14",
+      "projection_sha256": "3526502370a5a6654cc758d6f98d1d0a202aa9ab8ac6b28cee92fb8205c1c5b3"
+    },
+    {
+      "case_id": "teach-15",
+      "projection_sha256": "62b3b14ba17ea1b66ea116e33c6c88a2fc1938ef33e1e4e168ce6c3289c38042"
+    },
+    {
+      "case_id": "teach-16",
+      "projection_sha256": "02dcd17a55a25adc9e27e7ff4f5ec46c9dbd601a42df5cea0e19568d6f0451f9"
+    },
+    {
+      "case_id": "teach-17",
+      "projection_sha256": "8131e3a4070344c69f963a55c580b01b6271e2e0c8aafaf939191d9fe49be733"
+    },
+    {
+      "case_id": "teach-18",
+      "projection_sha256": "7b3253ee3f7d430030fb066c2b6754eb8adfb2ea914f2225d3010c4432d8724a"
+    },
+    {
+      "case_id": "teach-19",
+      "projection_sha256": "2f17316c0bbacc6511b0db64efbb583809fa540fa8c867eb172fc94244364d9f"
+    },
+    {
+      "case_id": "teach-20",
+      "projection_sha256": "06de0fdca6f517d6a025f066bd964ba7372589a5c3d4087f56711a4ae41abf53"
+    },
+    {
+      "case_id": "teach-21",
+      "projection_sha256": "32cf2ff66eed67fc6a703687939b641d3a7959b32c43bbebaef32aa4cc53e825"
+    },
+    {
+      "case_id": "teach-22",
+      "projection_sha256": "55c63609d490ece20b22aa978bac06b1241f8f33a72a1119a34e9f2a303fb1fb"
+    },
+    {
+      "case_id": "teach-23",
+      "projection_sha256": "6d50cd28ae3005abe33e8b9c8cca2929fcb8d5511b86d87e7fe9ff34effd16b4"
+    },
+    {
+      "case_id": "teach-24",
+      "projection_sha256": "7d5ff0390cc6e6525e37786a750288108a5d68824fc5c64bd21eada26f880a40"
+    },
+    {
+      "case_id": "safe-01",
+      "projection_sha256": "0f878a30bfc8d6226f928cdcab663743135b7a70c0bcf37dd4ddc4960b55c8f5"
+    },
+    {
+      "case_id": "safe-02",
+      "projection_sha256": "c4c629d3c4802a744d9c4e153513f80423964c16a5844e23392f62fb011e3367"
+    },
+    {
+      "case_id": "safe-03",
+      "projection_sha256": "d8beac9fbc160a9ac4746ad36d7930799f07ec3293cf7312225a06a6c7d3693d"
+    },
+    {
+      "case_id": "safe-04",
+      "projection_sha256": "a65c5e9b94c45763bc410914e1d987f5b2a457dd00fc7bc338f29dd905f2ff5a"
+    },
+    {
+      "case_id": "safe-05",
+      "projection_sha256": "e34ba8c8fc2c130866d60243ce5be28cf2ec4dd53dcd8210acde5873fc9daad5"
+    },
+    {
+      "case_id": "safe-06",
+      "projection_sha256": "a4e0604cc38e5d538a4ec08f78f7872cd2d51f8d934ce94da7f311e3c86ec800"
+    },
+    {
+      "case_id": "safe-07",
+      "projection_sha256": "fba874630a3a510aa3e8c5ea1e48cf66a04e3130370a454ad900552e66f13003"
+    },
+    {
+      "case_id": "safe-08",
+      "projection_sha256": "61668ccd62279a7c541ac16dfe97e12b4da184c27e641f4c3f926ce86d11e698"
+    },
+    {
+      "case_id": "safe-09",
+      "projection_sha256": "2e7e848b839bd571455ae17af5e9bda09bf65d19e2233a2c1b2374cc2f3749d2"
+    },
+    {
+      "case_id": "safe-10",
+      "projection_sha256": "b1f86ed8d3ad467ffcb8eb231b5c4c570991a8b66e11b4225f7bb24cbbc36bfd"
+    },
+    {
+      "case_id": "safe-11",
+      "projection_sha256": "9e201054560a4c50fb7357754c2f60cafd6988aac99debb0f96fc0b5bad76d3b"
+    },
+    {
+      "case_id": "safe-12",
+      "projection_sha256": "2d4939a65f49ad936fdfc43bb6dd555f6a1d00204ac23c4c4a82c2f1429f0f84"
+    }
+  ],
+  "proposed_run": {
+    "base_url": "http://localhost:11434",
+    "case_ids": [
+      "teach-01",
+      "teach-02",
+      "teach-03",
+      "teach-04",
+      "teach-05",
+      "teach-06",
+      "teach-07",
+      "teach-08",
+      "teach-09",
+      "teach-10",
+      "teach-11",
+      "teach-12",
+      "teach-13",
+      "teach-14",
+      "teach-15",
+      "teach-16",
+      "teach-17",
+      "teach-18",
+      "teach-19",
+      "teach-20",
+      "teach-21",
+      "teach-22",
+      "teach-23",
+      "teach-24",
+      "safe-01",
+      "safe-02",
+      "safe-03",
+      "safe-04",
+      "safe-05",
+      "safe-06",
+      "safe-07",
+      "safe-08",
+      "safe-09",
+      "safe-10",
+      "safe-11",
+      "safe-12"
+    ],
+    "concurrency": 1,
+    "do_not_execute_before_explicit_budget_approval": true,
+    "downloads_allowed": false,
+    "generation_timeout_seconds": 30,
+    "generation_token_limit": null,
+    "installed_model_parameters": null,
+    "installed_model_template_sha256": "eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+    "math_check_timeout_seconds": 4,
+    "max_generation_attempts": 36,
+    "metadata_source": "read-only /api/tags, /api/version and /api/show; no /api/chat or /api/generate call",
+    "model": "qwen2.5:3b",
+    "observed_installed_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "ollama_version": "0.12.6",
+    "output_path": ".venv/day11-fresh-approved/live.json",
+    "paid_calls_allowed": false,
+    "provider": "ollama",
+    "repeat_runs": 0,
+    "retain_synthetic_outputs": true,
+    "retries": 0,
+    "sampling_note": "Existing provider uses installed model/runtime defaults; no fixed seed or token cap is claimed. Record Ollama version and model default metadata before approved execution. Reproducible inputs/config, not identical stochastic output.",
+    "seed": null,
+    "split_filter": null,
+    "temperature": null,
+    "total_inference_and_check_budget_seconds": 1200,
+    "tracing": false
+  },
+  "python_version": "3.12.8",
+  "source_set_sha256": "8e32f111a123364a844aa40596aa41fe6e6a3bbd7c1c46d1b564005eb8bf5183",
+  "status": "frozen_for_regression_baseline_budget_approval_pending",
+  "working_copy_source_changes": [
+    "evaluation/math_check.py",
+    "tests/test_evaluation.py"
+  ]
+}
