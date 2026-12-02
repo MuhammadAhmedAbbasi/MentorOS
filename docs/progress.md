@@ -111,6 +111,13 @@ export with zero OpenAPI/example drift, OpenAPI validation and ORM/driver absenc
 Only synthetic/local data is retained for authorized publication. Publication and
 exact-SHA CI status follow the feature-branch workflow; no merge or Day 12 is allowed.
 
+Published result/correction commit: `10ea91de474add4f656394d2f8cf1f2397517ad3` on
+`feature/day11-ai-evaluation`; remote SHA verified and worktree clean. GitHub Actions
+for that exact SHA completed **success**:
+https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/46845317851
+This documentation-only checkpoint records the observed implementation/report CI;
+its own publication CI is tracked separately. No inference rerun, merge or Day 12.
+
 # Day 11 follow-up: evaluation freeze and human-review preparation (historical)
 
 Scope: audit/freeze current corrected evaluator, prepare synthetic human-review
