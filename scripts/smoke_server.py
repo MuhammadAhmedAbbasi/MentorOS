@@ -52,6 +52,7 @@ def smoke() -> None:
                 "assessment": "/internal/v1/assessment/evaluate",
                 "mastery": "/internal/v1/mastery/calculate",
                 "misconceptions-2": "/internal/v1/misconceptions/analyze",
+                "adaptive-answer": "/internal/v1/tutoring/adapt",
             }
             results = {}
             for name, route in routes.items():
@@ -64,6 +65,8 @@ def smoke() -> None:
             assert results["assessment"]["public_result"]["result"] == "incorrect"
             assert results["mastery"]["calculation"]["new_score"] == "0.220"
             assert results["misconceptions-2"]["hypotheses"][0]["confirmed"]
+            assert results["adaptive-answer"]["mastery_proposal"]["calculation"]["new_score"] == "0.220"
+            assert results["adaptive-answer"]["next_action"]["assignment_status"] == "recommendation_only"
         # The default mock fixture store is intentionally empty. Run a second in-process
         # HTTP app with an explicit synthetic fixture to exercise generation failure.
         settings = Settings(service_token=SecretStr(DEMO_TOKEN), backend_mode="mock",

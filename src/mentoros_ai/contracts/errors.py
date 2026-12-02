@@ -11,6 +11,7 @@ class ErrorDetail(Contract):
         "service_unauthorized", "context_mismatch", "context_unavailable", "backend_unavailable",
         "invalid_request", "invalid_evidence", "request_too_large", "internal_error",
         "assessment_configuration_invalid", "llm_invocation_failed",
+        "attempt_already_observed",
     ]
     request_id: UUID | None
 

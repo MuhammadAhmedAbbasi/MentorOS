@@ -19,6 +19,7 @@ from mentoros_ai.agent.service import TutoringAgentService
 from mentoros_ai.assessment.evaluator import MathEvaluator
 from mentoros_ai.assessment.schemas import Evaluator
 from mentoros_ai.assessment.service import evaluate_assessment
+from mentoros_ai.contracts.adaptive import AdaptiveLearningResult, AdaptiveRequest
 from mentoros_ai.contracts.assessment import AssessmentRequest, AssessmentResponse
 from mentoros_ai.contracts.context import ContextLoader
 from mentoros_ai.contracts.errors import ErrorResponse, HealthResponse
@@ -150,6 +151,7 @@ def create_app(
     } for status, description in [
         (401, "Service authentication required"), (403, "Context ownership mismatch"),
         (404, "Authorized context unavailable"), (413, "Request exceeds 256 KiB"),
+        (409, "Attempt already present in supplied observation ledger"),
         (422, "Invalid request or evidence"), (503, "Backend unavailable"),
         (500, "Sanitized internal error"),
     ]}
@@ -179,6 +181,11 @@ def create_app(
               dependencies=dependencies, responses=errors)
     async def generate(payload: TutoringRequest):
         return await service.generate(payload)
+
+    @app.post("/internal/v1/tutoring/adapt", response_model=AdaptiveLearningResult,
+              dependencies=dependencies, responses=errors)
+    async def adapt(payload: AdaptiveRequest):
+        return await service.adapt(payload)
 
     return app
 

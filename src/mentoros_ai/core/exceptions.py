@@ -33,3 +33,8 @@ class LLMInvocationError(MentorOSError):
 class AssessmentError(MentorOSError):
     code = "assessment_configuration_invalid"
     status_code = 422
+
+
+class AttemptAlreadyObservedError(MentorOSError):
+    code = "attempt_already_observed"
+    status_code = 409

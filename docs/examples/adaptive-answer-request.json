@@ -1,0 +1,85 @@
+{
+  "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+  "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+  "subject_code": "math",
+  "contract_version": "1",
+  "request_id": "124952a6-d014-5bf4-930a-0fdf36eda1bc",
+  "snapshot_version": "synthetic-v1",
+  "student_message": "2/5",
+  "intent": "answer",
+  "requested_action": null,
+  "topic_code": "fractions",
+  "active_exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+  "context": {
+    "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+    "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+    "subject_code": "math",
+    "snapshot_version": "synthetic-v1",
+    "topic_code": "fractions",
+    "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+    "active_exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+    "mastery": {
+      "score": 0.25,
+      "attempts_count": 4,
+      "last_attempt_at": null
+    },
+    "active_exercise": {
+      "exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+      "assignment_id": "23dfe8d2-b4f4-50e6-ad90-af05418e4f60",
+      "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+      "topic_code": "fractions",
+      "question_text": "Calculate 1/2 + 1/3. Give a fraction or an exact expression.",
+      "difficulty": 3,
+      "safe_hints": [
+        "Find a common denominator before combining the fractions."
+      ]
+    },
+    "prerequisites": [
+      {
+        "topic_code": "arithmetic",
+        "mastery": {
+          "score": 0.7,
+          "attempts_count": 8,
+          "last_attempt_at": null
+        }
+      }
+    ],
+    "misconceptions": [],
+    "recent_messages": [
+      {
+        "role": "student",
+        "content": "Help me add fractions."
+      }
+    ]
+  },
+  "assessment_input": {
+    "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+    "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+    "subject_code": "math",
+    "contract_version": "1",
+    "request_id": "124952a6-d014-5bf4-930a-0fdf36eda1bc",
+    "snapshot_version": "synthetic-v1",
+    "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+    "topic_code": "fractions",
+    "exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+    "assignment_id": "23dfe8d2-b4f4-50e6-ad90-af05418e4f60",
+    "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+    "submission_id": "4e055089-972f-5f38-8d3e-fe5707484655",
+    "answer": "2/5",
+    "reference_expression": "5/6",
+    "rules": {
+      "answer_variable": "x",
+      "error_patterns": [
+        {
+          "code": "add_numerators_and_denominators",
+          "expression": "2/5"
+        }
+      ]
+    }
+  },
+  "answer_learning": {
+    "attempted_at": "2026-11-30T12:01:00Z",
+    "hints_used": 0
+  },
+  "generate_teaching": true
+}

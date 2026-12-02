@@ -78,9 +78,9 @@ needs retain their original priorities.
 For text generation, use `/decide` when only an action is needed and `/generate` when
 student-facing teaching text is needed. The selected deterministic action is fixed before
 the LLM call. Generation can return a labeled fallback; Java must not present that as
-model-written. The active context includes exercise identity but currently omits its
-authored question, so exercise-specific hints safely request the question rather than
-guessing a solution. Generated practice is ungraded and must not create an assignment.
+model-written. For exercise-specific hints, supply Day 10's scoped `active_exercise`
+question and reviewed safe incremental author hints. Without them the service falls
+back. Generated practice is ungraded and must not create an assignment.
 Java should display only the typed `teaching_response.text` and action it has authorized,
 not internal event proposals or misconception observations. Generated math has no formal
 proof check in this milestone.
@@ -91,6 +91,36 @@ not yet resolve or decay hypotheses. Distinct exercise IDs avoid trivial repeats
 do not guarantee psychometric independence. Do not invent a resolution policy in Java.
 
 ## Transaction and concurrency protocol
+
+Day 10 adds `/internal/v1/tutoring/adapt` to orchestrate the same existing operations.
+Use it for a full teaching/answer turn; use `/decide` for decision only, `/generate` for
+teaching only, and individual assessment/mastery/misconception endpoints for separately
+coordinated calculations. Do not apply the same attempt through both full-turn and
+component paths. See [adaptive JSON](examples/adaptive-answer-request.json) and its
+[response](examples/adaptive-answer-response.json).
+
+For `/adapt`, supply the authorized question/assignment/topic IDs and difficulty, the
+reference transiently under `assessment_input`, and `answer_learning` timestamps/hints.
+Supply previous score/count/time under context mastery (`last_attempt_at` is the previous
+decisive timestamp). New `safe_hints` must be reviewed student-visible incremental steps,
+not disguised answer keys or full solutions. The hint model may select one verbatim.
+Validate/update your strict consumers to accept the optional question/time context and
+`day10-teaching-v1` prompt metadata. Existing request envelopes remain supported.
+
+The unified result has `mastery_proposal`, `misconception_analysis` and `next_action`.
+The latter is `recommendation_only`, never an assignment. Its `proposed_learning` basis
+means Java must commit the supporting evidence before issuing the recommended teaching
+turn from a fresh context. Aggregate event proposals repeat nested typed event metadata;
+consume a key once. An ambiguous attempt requires no decisive mastery/count/time change.
+Previously confirmed patterns remain after a correct response until a resolution policy
+exists. Tentative hypotheses/candidate observations are internal and not browser feeds.
+
+If the supplied ledger already contains the attempt, `/adapt` returns 409
+`attempt_already_observed`. Return the original committed result from your attempt/audit
+records. This check covers only visible observation metadata: correct/unmatched answers
+and observations outside the bounded context require Java's own idempotency guards.
+Never regard the echoed snapshot version as proof of current state. Inline context can
+be stale; enforce optimistic versioning at commit and reload/recalculate on conflict.
 
 1. Verify ownership and stable submission identity. A repeated submission with
    different content must conflict; an identical committed submission returns its

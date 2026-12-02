@@ -10,8 +10,10 @@ inputs/external work, protect reference answers and return uncommitted proposals
 
 Authoritative student/session/curriculum/assignment/message/attempt/mastery/memory/event
 storage, migrations, transactions, identity, lifecycle and public history APIs belong
-to future Java. Day 9 generation is implemented through the existing Ollama abstraction. No frontend or
-Java implementation is part of this milestone.
+to future Java. Day 9 generation uses the existing Ollama abstraction. Day 10 composes
+that graph with safe assessment, learning proposals, deterministic next-action planning
+and explicitly versioned synthetic continuity. No frontend or Java implementation is
+part of this milestone.
 
 See [architecture](architecture.md), [contracts](api-contracts.md), [data ownership](data-ownership.md),
 [backend handoff](backend-handoff.md) and [roadmap](roadmap.md). Original integrated

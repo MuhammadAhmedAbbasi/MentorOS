@@ -1,7 +1,7 @@
 # MentorOS AI
 
-Standalone Python AI microservice built on the verified Day 8 extraction, now with Day 9
-context-grounded tutoring generation. Java will own student records and PostgreSQL;
+Standalone Python AI microservice with Day 10 adaptive learning orchestration on the
+verified Day 8 extraction and Day 9 teaching graph. Java will own student records and PostgreSQL;
 Python owns deterministic learning decisions and generated teaching language.
 
 Python 3.12+ is required. PostgreSQL and Java are unnecessary. Ollama is needed only
@@ -60,14 +60,47 @@ Invoke-RestMethod http://127.0.0.1:8000/internal/v1/tutoring/generate -Method Po
 
 The service selects an action deterministically, then the graph's generation node
 builds a minimal prompt from the authorized context and calls the configured Ollama
-model. Generated practice is explicitly ungraded. A hint for an active exercise falls
-back until trusted exercise question text is present; the current context contract only
-provides an exercise ID. The model never receives a reference answer.
+model. Generated practice is explicitly ungraded. Active-exercise hints require a scoped
+trusted question and approved, incremental author hints. The model may select a hint
+verbatim; free-form solution text is rejected. Missing/unsafe hints receive a labeled
+fallback. The model never receives a reference answer.
+
+## Adaptive learning across turns
+
+`POST /internal/v1/tutoring/adapt` accepts the existing tutoring fields, with optional
+`answer_learning` (aware attempt time and hint count) and `generate_teaching` (default
+true). For an answer, provide a trusted `assessment_input` and an authorized context
+whose `active_exercise` contains the question, assignment/topic IDs and difficulty.
+The current mastery and previous decisive timestamp come from that context snapshot.
+
+The response combines the existing decision/assessment envelope with a mastery proposal,
+misconception analysis and a deterministic `next_action`. None of these are saved.
+Java must check the snapshot version and atomically commit its owned records. The next
+turn must supply that updated context again; Python remembers no session between calls.
+
+Run the five-turn synthetic scenario without Ollama:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/demo_adaptive.py
+```
+
+It explains fractions, evaluates two distinct authored wrong answers, explicitly
+simulates consuming their proposals, then teaches a worked example from the updated
+snapshot. A correct answer increases the proposed score without erasing the confirmed
+response-pattern evidence. Every synthetic revision and uncommitted result is printed.
+For optional live teaching use `scripts/demo_adaptive.py --live` with Ollama running;
+the script reports the actual generation/fallback status without substituting models.
+
+See [answer request](docs/examples/adaptive-answer-request.json),
+[answer result](docs/examples/adaptive-answer-response.json),
+[trusted hint example](docs/examples/adaptive-hint-request.json), and the
+[Day 10 report](docs/day10-report.md).
 
 ## Demonstrate and verify
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/demo_ai.py
+.\.venv\Scripts\python.exe scripts/demo_adaptive.py
 .\.venv\Scripts\python.exe scripts/smoke_server.py
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m ruff check src tests scripts
@@ -93,6 +126,7 @@ the API returns clearly labeled safe fallback content rather than invented model
 | `POST /internal/v1/mastery/calculate` | Unchanged `heuristic-v1` proposed score and audit details |
 | `POST /internal/v1/misconceptions/analyze` | Distinct-exercise evidence -> heuristic confidence -> confirmation proposal |
 | `POST /internal/v1/tutoring/generate` | Deterministic action followed by bounded, typed Ollama teaching content |
+| `POST /internal/v1/tutoring/adapt` | Unified teaching or assessment, learning proposals and next-step recommendation |
 
 Internal APIs accept authenticated backend services only. All successful AI operations
 say `persistence: "not_committed"`. Java must authorize student/session/assignment
@@ -141,7 +175,7 @@ misconceptions. Math grammar intentionally excludes functions, general equations
 symbolic denominators. Windows uses grammar/process deadlines; Unix additionally
 applies worker CPU/address-space limits. No AI checkpointer is configured.
 
-Before Day 10, study the injected ContextLoader, stateless LangGraph execution,
-prompt trust boundaries, generated-language evaluation and snapshot/version checks.
+Before Day 11, study the injected ContextLoader, stateless LangGraph execution,
+adaptive planner, hint boundary, generated-language evaluation and snapshot/version checks.
 The LLM generates text only after the deterministic policy selects an action; answer
 keys and correctness decisions remain outside the LLM.

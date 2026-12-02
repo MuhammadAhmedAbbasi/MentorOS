@@ -1,0 +1,38 @@
+{
+  "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+  "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+  "subject_code": "math",
+  "contract_version": "1",
+  "request_id": "8dc4f57d-a2ee-5f29-bfaa-478d933bb41f",
+  "snapshot_version": "synthetic-v1",
+  "persistence": "not_committed",
+  "route": "conversation",
+  "diagnostic_signal": "low",
+  "decision": {
+    "action": "hint",
+    "reason": "hint_requested_for_active_exercise",
+    "status": "decision_only"
+  },
+  "topic_code": "fractions",
+  "assessment": null,
+  "event_proposals": [],
+  "teaching_response": {
+    "kind": "hint",
+    "text": "Find a common denominator before combining the fractions.",
+    "topic_code": "fractions",
+    "generation_status": "generated",
+    "model": "synthetic-fake",
+    "prompt_version": "day10-teaching-v1",
+    "fallback_code": "none"
+  },
+  "mastery_proposal": null,
+  "misconception_analysis": null,
+  "next_action": {
+    "action": "hint",
+    "reason": "continue_selected_action",
+    "topic_code": "fractions",
+    "basis": "authorized_snapshot",
+    "assignment_status": "recommendation_only",
+    "planner_version": "adaptive-rules-v1"
+  }
+}

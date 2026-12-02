@@ -42,6 +42,7 @@ coercion. Decimal scores travel as JSON strings; use Java BigDecimal, not binary
 | `POST /internal/v1/mastery/calculate` | Trusted attempt, previous Decimal score/count, difficulty/hints, result, aware timestamps, snapshot version | Proposed score/delta/weights, count/recency after, exact policy version, audit-event proposal |
 | `POST /internal/v1/misconceptions/analyze` | Verified ledger metadata and optional current trusted evaluated attempt | Candidate observations, per-pattern confidence/confirmation, optional worked-example recommendation, internal event proposals |
 | `POST /internal/v1/tutoring/generate` | Same authorized tutoring request/context as `/decide` | Deterministic decision plus typed teaching content/status/model/prompt version |
+| `POST /internal/v1/tutoring/adapt` | Tutoring fields plus answer learning metadata and optional generation flag | Existing response plus mastery/misconception proposals and next action |
 
 `/decide` remains deterministic and decision-only. `/generate` runs the same graph with
 a generation handler after `select_action`; it never lets the LLM choose the action. A
@@ -112,9 +113,9 @@ Correct later answers do not resolve or decay existing hypotheses.
 
 Generation supports explanation, hint, worked example, prerequisite review, practice and
 diagnostic question. A generated practice prompt is labeled ungraded and is never an
-authoritative assessment. Current context carries an active exercise ID but no trusted
-question text, so an exercise-specific hint returns a safe fallback without calling the
-model. Assessment submissions stay on their explicit evaluation path and do not receive
+authoritative assessment. Context with only an active exercise ID returns a safe fallback
+for exercise hints. Day 10 question context and approved author hints permit the model
+to select a safe hint verbatim. Assessment submissions stay on their explicit evaluation path and do not receive
 LLM answer feedback. The prompt omits reference expressions and marked misconception
 patterns remain tentative. Generated calculations are not formally verified; do not use
 LLM text as assessment evidence.
@@ -129,6 +130,7 @@ They never include rejected input or exception text. Codes/statuses:
 | 401 | `service_unauthorized` |
 | 403 | `context_mismatch` |
 | 404 | `context_unavailable` |
+| 409 | `attempt_already_observed` (adaptive operation only) |
 | 413 | `request_too_large` |
 | 422 | `invalid_request`, `invalid_evidence`, `assessment_configuration_invalid` |
 | 500 | `internal_error` |
@@ -146,3 +148,64 @@ Optional additive fields still require coordinated consumer deployment because s
 forbid unknown fields. Policy versions are independent: do not change heuristic-v1
 arithmetic under the same version. Regenerate examples/OpenAPI and run shared adapter,
 worker, graph, API and Java consumer contracts on dependency or schema upgrades.
+
+## Unified adaptive operation (Day 10)
+
+See [adaptive answer request](examples/adaptive-answer-request.json),
+[answer response](examples/adaptive-answer-response.json),
+[hint request](examples/adaptive-hint-request.json), and
+[hint response](examples/adaptive-hint-response.json).
+
+`AdaptiveRequest` extends `TutoringRequest`: `answer_learning` is null for conversation,
+or contains an aware `attempted_at` and strict bounded `hints_used` for explicit answers.
+`generate_teaching` defaults to true; set false for deterministic conversation planning.
+Answer turns always skip generation, independent of that flag. Numeric question text
+still never implies answer intent. Answer intent requires complete trusted assessment
+and learning metadata, rather than silently producing partial learning proposals.
+
+Context may now supply `active_exercise`: exercise/assignment/topic IDs and topic code,
+bounded question text, strict difficulty 1-10 and up to three `safe_hints`. It may not
+contain reference expressions, grading signatures or private rubric fields. The exercise
+and topic must match the context and assessment; assignment must match the assessment.
+The enclosing authenticated snapshot attests student/session ownership. Java must verify
+that ownership against its database. Question/hint data must be genuinely student-visible.
+
+Mastery context adds optional aware `last_attempt_at` for the previous decisive evidence.
+Omitting it means the trusted snapshot attests no known timestamp, so no recency bonus
+is earned. For `/adapt` answers, a score finer than .001 is rejected, not rounded, and
+zero evaluated attempts cannot assert a nonzero score/time. Difficulty comes from the
+authorized question, and prior score/count/time come only from the authorized context.
+
+`AdaptiveLearningResult` keeps the existing identity, decision, route, assessment and
+event fields, then adds nullable teaching/mastery/misconception results and required
+`next_action`. `NextAction` includes a deterministic reason, planner version, topic,
+`basis` (`authorized_snapshot` or `proposed_learning`) and
+`assignment_status: recommendation_only`. Candidate confirmation in a proposal cannot
+appear as saved memory until Java verifies and commits it. Correct answers never erase
+existing misconception evidence. Ambiguous answers keep score/count/time unchanged and
+request clarification without labeling the answer wrong.
+
+Java may use `/adapt` for the whole turn, or the earlier independent endpoints for
+component operations. Do not score the same attempt again through both. Top-level
+`event_proposals` aggregates the nested events; consume each key once. The current
+graph answer decision remains `fallback/answer_evaluated`; `next_action` is the typed
+educational recommendation after assessment, not an assessment error.
+
+Known attempt IDs present in supplied observation metadata return 409 before evaluation
+to prevent visible double scoring. There is no global replay store. Identical uncommitted
+requests against the same snapshot are deterministic calculations, not persisted retries.
+Java must catch all already-committed attempts, validate snapshot freshness and return
+the original audit or recalculate on version conflict. An inline snapshot can be stale
+despite matching request fields; Python makes no claim otherwise.
+
+Hints use prompt `day10-teaching-v1`. Only exact backend-approved incremental text can
+pass through for an active exercise. Numeric/solution-like hints are excluded before
+prompting. Model output outside the remaining allowlist becomes `hint_safety_rejected`;
+missing question keeps `active_exercise_context_missing`. No approved hint also falls
+back without a model call. This conservative implementation restricts useful hints:
+author review is required and prompt instructions alone are not a no-leakage guarantee.
+
+Old requests omitting new context fields remain valid; `/decide` does not gain adaptive
+response fields. Coordinate strict consumer upgrades for the optional context fields,
+new generation prompt-version value and hint fallback code. Exported examples contain
+synthetic keys only, never a live student's answer key.

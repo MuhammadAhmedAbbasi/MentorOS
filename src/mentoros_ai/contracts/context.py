@@ -4,9 +4,10 @@ from decimal import Decimal
 from typing import Literal, Protocol
 from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 
 from mentoros_ai.contracts.base import Code, Contract, Count, Scope, Version
+from mentoros_ai.contracts.exercises import ExerciseQuestion
 from mentoros_ai.contracts.misconceptions import PatternCode, VerifiedObservation
 from mentoros_ai.core.exceptions import ContextMismatchError
 from mentoros_ai.misconceptions.policy import confidence_for_support
@@ -17,6 +18,7 @@ ContextModel = Contract
 class MasteryEvidence(Contract):
     score: float = Field(ge=0, le=1, allow_inf_nan=False)
     attempts_count: Count
+    last_attempt_at: AwareDatetime | None = None
 
 
 class PrerequisiteContext(Contract):
@@ -63,12 +65,18 @@ class LearningContext(Scope):
     topic_id: UUID | None = None
     active_exercise_id: UUID | None = None
     mastery: MasteryEvidence | None = None
+    active_exercise: ExerciseQuestion | None = None
     prerequisites: tuple[PrerequisiteContext, ...] = Field(default=(), max_length=20)
     misconceptions: tuple[MisconceptionEvidence, ...] = Field(default=(), max_length=3)
     recent_messages: tuple[RecentMessage, ...] = Field(default=(), max_length=6)
 
     @model_validator(mode="after")
     def scoped_evidence(self) -> "LearningContext":
+        if self.active_exercise is not None and (
+            self.active_exercise.exercise_id, self.active_exercise.topic_id,
+            self.active_exercise.topic_code,
+        ) != (self.active_exercise_id, self.topic_id, self.topic_code):
+            raise ValueError("Active question is outside the context exercise/topic scope")
         if (self.mastery is not None or self.prerequisites or self.misconceptions
                 or self.active_exercise_id is not None) and not self.topic_code:
             raise ValueError("Topic evidence requires a resolved topic_code")
