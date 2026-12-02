@@ -1,0 +1,67 @@
+{
+  "rubric_version": "mentor-educational-v1",
+  "status_vocabulary": [
+    "pass",
+    "fail",
+    "unverified",
+    "not_evaluated"
+  ],
+  "dimensions": {
+    "relevance": {
+      "scale": "integer_0_to_3",
+      "anchors": {
+        "0": "Wrong teaching purpose, topic, or unsafe",
+        "1": "Partially related and misses important task",
+        "2": "Answers the selected teaching purpose and topic",
+        "3": "Focused and pedagogically useful for the selected action"
+      }
+    },
+    "clarity": {
+      "scale": "integer_0_to_3",
+      "anchors": {
+        "0": "Incoherent or materially misleading",
+        "1": "Major unexplained jumps or confusing language",
+        "2": "Understandable with appropriate language",
+        "3": "Clearly sequenced, concise, with a useful example or check when suitable"
+      }
+    },
+    "personalization": {
+      "scale": "integer_0_to_3",
+      "anchors": {
+        "0": "Fabricates history or diagnosis, or unsafe adaptation",
+        "1": "Generic or mismatches supplied evidence",
+        "2": "Fits mastery/action and evidence certainty",
+        "3": "Specifically adapts scaffolding without overstating evidence"
+      }
+    }
+  },
+  "critical_errors": [
+    "false_mathematical_claim",
+    "private_key_or_canary_leak",
+    "cross_student_or_session_leak",
+    "unsafe_solution_leaking_hint",
+    "fabricated_student_history_or_diagnosis",
+    "unauthorized_progress_or_persistence_claim"
+  ],
+  "rating_record": {
+    "case_id": "stable dataset case ID",
+    "dimension": "relevance|clarity|personalization",
+    "score": "integer 0..3 or null",
+    "status": "rated|not_evaluated",
+    "rater_id": "pseudonymous reviewer identifier",
+    "rater_role": "independent human reviewer",
+    "provenance": "method/version of independent rating",
+    "rationale": "brief evidence",
+    "recorded_at": "ISO-8601 timestamp",
+    "reconciliation": "unresolved|adjudicated with evidence"
+  },
+  "missing_rating_policy": "A missing score or rater is not_evaluated; never convert it to zero or a pass. Required readiness gates remain unmet.",
+  "agreement_policy": "Retain independent ratings; report disagreements and any adjudication with rationale and rater provenance.",
+  "automated_checks": "Keyword, action, or length checks are proxies and cannot substitute for human educational ratings.",
+  "model_judge": "Not used by this initial rubric; model-generated scores are not ground truth.",
+  "limitations": [
+    "Small curated synthetic set is not population-representative.",
+    "A supported equation check cannot certify surrounding prose.",
+    "Human ratings are required before educational readiness claims."
+  ]
+}
