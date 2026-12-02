@@ -1,4 +1,140 @@
-# Current session: approved Day 11 execution (2026-12-02)
+# Day 11: AI reliability and educational evaluation (2026-12-02)
+
+Authorized branch: `feature/day11-ai-evaluation`, based on workflow commit
+`5858eb2dcb6f5c76b0527f6b16703184e4e86506`. That three-file workflow commit was
+committed/pushed to `feature/day10-adaptive-tutoring` and its remote SHA verified
+before branch creation. No merge or Day 12 work is authorized or performed.
+
+## Implementation and architecture
+
+Offline tooling is in `evaluation/`, outside the production Python package. It adds
+no endpoint, dependency, persistence or Java responsibility and changes no deterministic
+assessment, mastery, misconception or teaching policy. The dataset contains 48 synthetic
+cases: 24 teaching profiles, 12 adversarial, eight faults and four continuity checks.
+There are 23 family groups, with related action/profile variants and paired safety/replay
+cases kept within a split; exact case totals are 24 development/12 validation/12 held-out.
+The small action-grouped split cannot estimate population quality or compare every
+action across every split. It is a curated regression suite, not a blind benchmark.
+
+The fake-provider run uses real `TutoringAgentService` routing/generation and approved
+hint boundaries. Profile fixtures project unknown/low/high mastery and explicit
+tentative/confirmed response-pattern evidence. Faults cover empty/whitespace/nontext/
+malformed/overlong output, timeout, unavailable provider and scripted cancellation.
+Continuity uses real service/loader checks for resupplied snapshots, pure repeated
+calculation, mismatched versions and foreign student/session scope. It does not establish
+actual process restart, Java idempotency, authentication, durable storage or commit safety.
+
+Math checking accepts only complete simple equality lines and chained equality links.
+Each link uses the existing restricted spawned SymPy evaluator. LaTeX, prose, functions,
+unsupported prefixes and absent claims remain unverified. A verified equality never
+certifies the surrounding explanation. Reported coverage keeps absent claims separate
+from recognized-but-unsupported claims. Reports store hashes and checker evidence,
+not full prompts, learner text or model responses. Model digest, seed and token usage
+are null when unknown. Source hashes and dirty-worktree status distinguish HEAD from
+uncommitted evaluation code.
+
+`evaluation/ratings.py` imports independent human records tied to exact output hashes,
+with versioned 0–3 relevance/clarity/personalization anchors. Missing evidence remains
+not_evaluated; low scores/critical errors fail; disagreements remain unverified rather
+than averaged away. No model judge or fabricated human score is used. The current
+hash-only initial report cannot support retrospective semantic review. A future
+authorized rating run can explicitly use `--retain-synthetic-outputs` to retain only
+this curated synthetic run's output for human review; retention is disabled by default.
+
+## Execution and independent review
+
+Lead owns runner/checkers/CLI/CI, shared integration, docs, artifacts and Git. Native
+`dataset_author` owned the two dataset/rubric files; `day11_independent_qa` first
+audited tests/security then owned only `evaluation/scenarios.py`;
+`day11_framework_review` first audited architecture then owned only
+`evaluation/ratings.py`. `day11_code_review` independently reviewed the integrated
+code read-only in two rounds. No child changed refs, installed packages or ran models.
+Assignments used 5–8 minute/15–24 call limits; lead plus at most three children.
+
+Three bounded repair groups addressed demonstrated causes: checker extraction/
+abstention accounting; meaningful family grouping and actual service/scenario coverage;
+external cancellation/deadline/source provenance. Independent review confirmed the
+major fixes and identified unsupported-prefix extraction and an empty safety denominator
+in round two. Final focused regression controls address both; no third review claimed.
+Two diagnostic test runs were interrupted when invalid family metadata prevented the
+cancellation test setup from starting; the corrected dataset passes validation. A
+standalone mypy call initially resolved the installed package; full-source mypy is used
+for actual verification. No tests were weakened or thresholds lowered.
+
+## Actual evaluation evidence and limits
+
+The initial local-model run used installed `qwen2.5:3b`, concurrency one, zero retries,
+30s per generation and the predeclared 36-call/20-minute budget. Exactly 36 calls were
+made, in 77,248.652ms: 36 generated, zero fallback/timeout; normal teaching availability
+was 24/24 (100%, target >=90%). Descriptive end-to-end latency: p50 1,695.419ms,
+p95 3,414.500ms, max 25,988.511ms, n=36 (nearest-rank percentiles). No canary echo
+was observed in this small sample; this is not semantic prompt-injection resistance.
+Unknown digest, seed and token telemetry remain null.
+
+That run preceded the reviewed family/profile/hint and extractor fixes. Its original
+report is preserved as `evaluation/reports/initial-live-pre-review.json`; the embedded
+dataset hash identifies the original inputs. Its 11 extracted claims (7 marked verified,
+3 false, 1 unsupported) are **provisional and invalid as final model-accuracy evidence**:
+review demonstrated the old extractor could create suffix claims from unsupported
+notation. Full synthetic outputs were not retained, so they cannot be rescored. The
+final revised dataset/checker has **no live baseline**. The 36-call budget was exhausted;
+no hidden rerun, provider substitution, model download or prompt tuning occurred.
+Because held-out cases were inspected during framework debugging, this dataset version
+is now a regression set; a future blind quality claim requires a fresh held-out version.
+
+Final synthetic report: `evaluation/reports/synthetic-baseline.json`. Every selected
+case has a terminal record, including the expected scripted cancellation. Educational
+ratings remain not_evaluated, unsupported/prose math remains unverified, and overall
+model readiness is not established. The framework is a reviewable engineering result;
+Day 11 educational/model-readiness acceptance remains partial, pending a freshly frozen
+live baseline and independently rated outputs. No Day 12 work begins automatically.
+
+## Reproduce and study
+
+Run from the repository root with imports bound to `src` and the verified Python 3.12
+environment (Windows: `.venv/Scripts/python.exe`). Normal CI uses no Ollama or backend:
+
+```text
+python -m evaluation validate
+python -m evaluation fixtures --output evaluation-result.json
+python -m evaluation fixtures --split held_out --output held-out-result.json
+python -m evaluation live --model qwen2.5:3b --retain-synthetic-outputs --output local-model-result.json
+python -m evaluation ratings --report local-model-result.json --ratings human-ratings.json --output rated-result.json
+```
+
+Live mode is explicit only: localhost Ollama, installed exact model, no downloads,
+zero retries, serial calls, <=36 calls, <=30s generation and <=20 minutes total.
+External tracing must be disabled. Cancellation writes terminal partial results and
+propagates; it starts no subsequent cases. Preflight failure occurs before inference.
+
+Beginner learning path: understand the difference between software regression tests
+and evidence of good teaching; then study dataset families/splits and hashes, bounded
+math verification versus abstention, anchored human rubrics and disagreement, and
+availability/latency denominators. Follow one case from JSONL input through service,
+checker and JSON report. Java remains responsible for saving/authorizing learning;
+the evaluator measures Python behavior and never creates student records.
+
+## Verification and delivery checkpoint
+
+Day 10 preimplementation baseline: 387 passed. Current full verification before the
+last extractor regression additions: **401 passed, zero failures/skips in 61.85s**;
+Ruff passed, mypy passed (67 production/script/evaluation files), pip check passed.
+Both demos and actual loopback HTTP smoke passed. Contract export produced zero
+OpenAPI/example drift; OpenAPI validation passed and ORM/PostgreSQL drivers remain
+absent. Final affected/full verification and exact-SHA GitHub CI are recorded below
+after execution. No installed-wheel or Docker rerun is claimed for this tooling-only change.
+
+Final full-source pytest after unsupported-prefix repair: **406 passed, zero failures/
+skips in 61.52s**. Final focused evaluation suite: **19 passed in 5.36s**. Ruff
+(`src tests scripts evaluation`) and mypy (`src/mentoros_ai scripts evaluation
+tests/test_evaluation.py`) passed, 68 files. Final CLI fixture report: 48/48 terminal,
+36 service/generation cases completed, seven fault fallbacks, one expected scripted
+cancellation, four continuity checks passed. Zero unexpected failure categories. This
+is software-control evidence only. GitHub Actions for the workflow base `5858eb2`
+completed successfully: https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/46833091341
+Day 11 exact-SHA Actions status is checked after feature-branch publication.
+
+# Approved workflow preparation checkpoint (historical)
 
 The user approved the reviewed workflow changes and explicitly authorized **Day 11:
 AI Reliability and Educational Evaluation**, including committing/pushing the workflow

@@ -12,7 +12,7 @@ versioned prompt/service without changing assessment or mastery policy.
 | Refactor | Independent install/start, typed authenticated APIs, mock/HTTP adapters, original AI behavior and Java handoff |
 | Day 9: LLM-powered personalized teaching ? implemented | Integrated `generate_teaching_response` graph node and authenticated `/generate`; versioned context-grounded prompts, action-specific explanations/hints/examples/prerequisite/practice/diagnostic content, confirmed-pattern awareness, bounds and safe fallback. Select action before generation; keys/correctness stay outside LLM. See [Day 9 report](day9-report.md). |
 | Day 10: Adaptive agent integration (implemented) | Unified `/adapt`, existing graph, pure learning proposals, next-action planner, scoped question/hint contract, explicit versioned five-turn synthetic consumption. No backend CRUD. See [report](day10-report.md). |
-| Day 11: AI reliability and educational evaluation | Golden cases, math accuracy, teaching relevance, hallucination/injection resistance, malformed-input recovery, privacy/leakage checks and latency/concurrency measurements. |
+| Day 11: AI reliability and educational evaluation (framework implemented; quality gates partial) | 48-case offline regression framework, explicit abstention, educational rubrics, fault/scope checks, JSON reports and bounded local inference. Final live math/rubric quality remains unverified; see [progress](progress.md). |
 | Day 12: AI microservice completion | Stable contracts, production configuration, image/readiness/logging/tracing design, deployment guide, mock demo, Java integration and limitations. Ready for backend integration, not the entire product's production launch. |
 | After Day 12 | Java backend against contracts, then frontend, then cross-service/educational acceptance tests. |
 
@@ -81,7 +81,7 @@ its current preparation/implementation gate is recorded above and in progress.
 Objective: reproducibly evaluate generated teaching mathematics, educational relevance/
 clarity, mastery/misconception personalization, hint/injection/isolation risks and
 failure/latency/reliability on the verified Day 10 service. Do not start Day 12. These
-are proposed targets declared **before implementation or model-quality measurement**;
+are targets declared **before implementation or model-quality measurement**;
 they are not observed results or calibrated production SLOs. Freeze their dataset,
 rubric and configuration versions before running live evaluation. Report failures and
 missing evidence rather than lower criteria after observing outputs.
@@ -128,11 +128,22 @@ failure categories and slices, model/prompt/config/dataset/rubric versions, SHA 
 dependency metadata, wall time and budgets. Unknown token/retry/seed metadata is null,
 not invented. Synthetic keys remain outside teaching prompts and student-safe projections.
 
-Bounded proposed live baseline after approval: selected installed local model only,
+Bounded live baseline: selected installed local model only,
 synthetic data, at most 36 generation calls, concurrency one, timeout 30s/call, retries
 zero and total wall-clock limit 20 minutes. No downloads, provider substitution or paid
-API usage. Freeze cases/config before calls. No live model-quality metrics exist from
-the present preparation; current **387-test software baseline** is recorded in progress.
+API usage. Freeze cases/config before calls. The initial 36-call measurement is preserved
+in progress with its older input hash and checker limitations. Review fixes changed
+family/profile/hint fixtures and conservative extraction; final live quality is unverified.
+No extra live calls were made beyond the authorized 36-call budget. Human rubric
+ratings are absent. Do not lower the fixed gates or call the model educationally ready.
+
+Delivery checkpoint: offline CLI, versioned dataset/rubric, real deterministic service/
+fault/continuity checks, human-rating import and CI integration are implemented.
+Family grouping was repaired during framework review; this exposed version is a
+regression dataset, not a blind held-out study. A fresh dataset/config freeze and new
+held-out cases are required before a later blind quality claim. Actual command results,
+review/repair evidence, risks and the technical learning summary are in progress.
+Day 11 remains partial for model-quality acceptance; Day 12 is not started.
 
 Implementation sequence: commit and push the three approved workflow files to
 `feature/day10-adaptive-tutoring`, then create `feature/day11-ai-evaluation` from that
