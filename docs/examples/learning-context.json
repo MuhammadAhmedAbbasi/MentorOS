@@ -1,0 +1,29 @@
+{
+  "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+  "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+  "subject_code": "math",
+  "snapshot_version": "synthetic-v1",
+  "topic_code": "fractions",
+  "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+  "active_exercise_id": null,
+  "mastery": {
+    "score": 0.25,
+    "attempts_count": 4
+  },
+  "prerequisites": [
+    {
+      "topic_code": "arithmetic",
+      "mastery": {
+        "score": 0.7,
+        "attempts_count": 8
+      }
+    }
+  ],
+  "misconceptions": [],
+  "recent_messages": [
+    {
+      "role": "student",
+      "content": "Help me add fractions."
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+> Historical integrated-app ADR, preserved for rationale. Current runtime boundaries and paths: [standalone architecture](../architecture.md).
+
 # ADR-002 — LLM Provider Abstraction
 
 **Date:** 2026-11-20

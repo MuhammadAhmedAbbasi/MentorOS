@@ -7,10 +7,10 @@ import time
 import pytest
 from sympy import Rational, expand
 
-from mentoros.core.exceptions import AssessmentError
-from mentoros.domains.assessment.evaluator import MathEvaluator
-from mentoros.domains.assessment.parser import MathInputError, parse_math
-from mentoros.domains.assessment.schemas import AnswerRules
+from mentoros_ai.assessment.evaluator import MathEvaluator
+from mentoros_ai.assessment.parser import MathInputError, parse_math
+from mentoros_ai.assessment.schemas import AnswerRules
+from mentoros_ai.core.exceptions import AssessmentError
 from tests.assessment_workers import crashing_worker, slow_worker
 
 
@@ -70,7 +70,7 @@ async def test_bad_reference_is_configuration_error_not_student_failure():
 
 
 async def test_timeout_terminates_slow_worker(monkeypatch):
-    monkeypatch.setattr("mentoros.domains.assessment.evaluator.evaluate_worker", slow_worker)
+    monkeypatch.setattr("mentoros_ai.assessment.evaluator.evaluate_worker", slow_worker)
     original_children = {child.pid for child in multiprocessing.active_children()}
     started = time.monotonic()
     result = await MathEvaluator(timeout_seconds=0.2).evaluate("3", "3", AnswerRules())
@@ -80,7 +80,7 @@ async def test_timeout_terminates_slow_worker(monkeypatch):
 
 
 async def test_cancellation_terminates_worker(monkeypatch):
-    monkeypatch.setattr("mentoros.domains.assessment.evaluator.evaluate_worker", slow_worker)
+    monkeypatch.setattr("mentoros_ai.assessment.evaluator.evaluate_worker", slow_worker)
     original_children = {child.pid for child in multiprocessing.active_children()}
     task = asyncio.create_task(MathEvaluator().evaluate("3", "3", AnswerRules()))
     await asyncio.sleep(0.1)
@@ -91,6 +91,6 @@ async def test_cancellation_terminates_worker(monkeypatch):
 
 
 async def test_worker_crash_is_ambiguous(monkeypatch):
-    monkeypatch.setattr("mentoros.domains.assessment.evaluator.evaluate_worker", crashing_worker)
+    monkeypatch.setattr("mentoros_ai.assessment.evaluator.evaluate_worker", crashing_worker)
     result = await MathEvaluator().evaluate("3", "3", AnswerRules())
     assert result.result == "ambiguous" and result.reason == "worker_failure"

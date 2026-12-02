@@ -6,25 +6,25 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from mentoros.core.exceptions import MentorOSError, SessionNotFoundError
-from mentoros.domains.tutoring.graph.graph import build_tutoring_graph
-from mentoros.domains.tutoring.graph.nodes import diagnose_state, load_context, select_action
-from mentoros.domains.tutoring.graph.routing import route_intent
-from mentoros.domains.tutoring.graph.state import TutoringState
-from mentoros.domains.tutoring.schemas.decisions import (
+from mentoros_ai.agent.graph import build_tutoring_graph
+from mentoros_ai.agent.nodes import diagnose_state, load_context, select_action
+from mentoros_ai.agent.routing import route_intent
+from mentoros_ai.agent.state import TutoringState
+from mentoros_ai.contracts.context import (
+    ContextLoader,
+    LearningContext,
+    MasteryEvidence,
+    PrerequisiteContext,
+)
+from mentoros_ai.contracts.decisions import (
     Decision,
     DiagnosticSignal,
     Intent,
     Route,
     TeachingAction,
 )
-from mentoros.domains.tutoring.services.context import (
-    ContextLoader,
-    LearningContext,
-    MasteryEvidence,
-    PrerequisiteContext,
-)
-from mentoros.domains.tutoring.services.strategy import choose_action, classify_mastery
+from mentoros_ai.core.exceptions import MentorOSError, SessionNotFoundError
+from mentoros_ai.teaching.strategy import choose_action, classify_mastery
 
 
 @pytest.fixture
@@ -38,6 +38,7 @@ def state():
 @pytest.fixture
 def context(state):
     return LearningContext(
+        snapshot_version="test-v1",
         student_id=state.student_id, session_id=state.session_id,
         subject_code=state.subject_code, topic_code=state.current_topic_code,
     )
@@ -214,15 +215,13 @@ async def test_compiled_graph_paths_terminate_without_io(
     def forbidden(*args, **kwargs):
         pytest.fail("Deterministic graph touched database or LLM infrastructure")
 
-    monkeypatch.setattr("mentoros.infrastructure.database.engine.get_engine", forbidden)
-    monkeypatch.setattr("mentoros.infrastructure.llm.provider.get_chat_model", forbidden)
-    monkeypatch.setattr("sqlalchemy.ext.asyncio.AsyncSession.execute", forbidden)
-    monkeypatch.setattr("sqlalchemy.ext.asyncio.AsyncSession.flush", forbidden)
-    monkeypatch.setattr("sqlalchemy.ext.asyncio.AsyncSession.commit", forbidden)
+    monkeypatch.setattr("mentoros_ai.llm.provider.get_chat_model", forbidden)
     monkeypatch.setattr("langchain_core.language_models.chat_models.BaseChatModel.ainvoke", forbidden)
     initial = {**state.model_dump(), "intent": intent}
     if exercise:
         initial["active_exercise_id"] = uuid4()
+        loader.load.return_value = loader.load.return_value.model_copy(
+            update={"active_exercise_id": initial["active_exercise_id"]})
     graph = build_tutoring_graph(loader)
     updates = [update async for update in graph.astream(initial, stream_mode="updates")]
     assert [next(iter(update)) for update in updates] == expected_nodes
@@ -242,7 +241,9 @@ async def test_graph_state_can_be_reused_without_stale_diagnosis(state, loader, 
     graph = build_tutoring_graph(loader)
     initial = await graph.ainvoke(state.model_dump())
     assert initial["diagnostic_signal"] == DiagnosticSignal.UNKNOWN
-    final = await graph.ainvoke({**initial, "intent": "answer", "active_exercise_id": uuid4()})
+    exercise = uuid4()
+    loader.load.return_value = context.model_copy(update={"active_exercise_id": exercise})
+    final = await graph.ainvoke({**initial, "intent": "answer", "active_exercise_id": exercise})
     assert final["diagnostic_signal"] is None
     assert final["decision"].status == "assessment_unavailable"
 
@@ -252,7 +253,7 @@ def test_select_action_missing_signal_is_safe(state):
 
 
 async def test_graph_answer_handler_follows_evaluation_path_and_terminates(state, loader):
-    from mentoros.domains.assessment.schemas import AssessmentRecord
+    from mentoros_ai.assessment.schemas import AssessmentRecord
 
     expected = AssessmentRecord(
         attempt_id=uuid4(), assignment_id=uuid4(), submission_id=uuid4(),
@@ -261,6 +262,8 @@ async def test_graph_answer_handler_follows_evaluation_path_and_terminates(state
     handler = AsyncMock(return_value=expected)
     graph = build_tutoring_graph(loader, answer_handler=handler)
     initial = state.model_copy(update={"intent": Intent.ANSWER, "active_exercise_id": uuid4()})
+    loader.load.return_value = loader.load.return_value.model_copy(
+        update={"active_exercise_id": initial.active_exercise_id})
     updates = [patch async for patch in graph.astream(initial.model_dump(), stream_mode="updates")]
     assert [next(iter(patch)) for patch in updates] == ["load_context", "evaluate_answer"]
     evaluated = updates[-1]["evaluate_answer"]
@@ -270,21 +273,29 @@ async def test_graph_answer_handler_follows_evaluation_path_and_terminates(state
     handler.assert_awaited_once()
 
 
-async def test_graph_updates_memory_only_after_evaluation(state, loader):
-    from mentoros.domains.assessment.schemas import AssessmentRecord
+async def test_graph_proposes_learning_only_after_evaluation(state, loader):
+    from mentoros_ai.assessment.schemas import AssessmentRecord
 
     assessment = AssessmentRecord(
         attempt_id=uuid4(), assignment_id=uuid4(), submission_id=uuid4(),
         result="correct", reason="equivalent",
     )
-    update_id = uuid4()
+    from mentoros_ai.contracts.learning_events import AttemptProposal
+
+    proposals = (AttemptProposal(
+        student_id=state.student_id, session_id=state.session_id, topic_id=uuid4(),
+        attempt_id=assessment.attempt_id, submission_id=assessment.submission_id,
+        result="correct", idempotency_key=f"attempt_evaluated:{assessment.attempt_id}",
+    ),)
     evaluate = AsyncMock(return_value=assessment)
-    update = AsyncMock(return_value=update_id)
+    update = AsyncMock(return_value=proposals)
     graph = build_tutoring_graph(loader, answer_handler=evaluate, memory_handler=update)
     initial = state.model_copy(update={"intent": Intent.ANSWER, "active_exercise_id": uuid4()})
+    loader.load.return_value = loader.load.return_value.model_copy(
+        update={"active_exercise_id": initial.active_exercise_id})
     patches = [patch async for patch in graph.astream(initial.model_dump(), stream_mode="updates")]
     assert [next(iter(patch)) for patch in patches] == ["load_context", "evaluate_answer", "update_memory"]
     assert update.call_args.args[0].assessment == assessment
-    assert patches[-1]["update_memory"] == {"mastery_update_id": update_id}
+    assert patches[-1]["update_memory"] == {"event_proposals": proposals}
     evaluate.assert_awaited_once()
     update.assert_awaited_once()

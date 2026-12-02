@@ -1,0 +1,18 @@
+{
+  "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+  "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+  "subject_code": "math",
+  "contract_version": "1",
+  "request_id": "86d37fb9-0670-5bb6-adaa-a09a78a3f19a",
+  "snapshot_version": "synthetic-v1",
+  "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+  "topic_code": "fractions",
+  "attempt_id": "adbbc4f7-1ea4-55ea-92c5-bed8c8dafa9a",
+  "previous_score": "0.250",
+  "attempts_count": 4,
+  "result": "incorrect",
+  "difficulty": 3,
+  "hints_used": 0,
+  "attempted_at": "2026-11-30T12:00:00Z",
+  "previous_attempt_at": null
+}

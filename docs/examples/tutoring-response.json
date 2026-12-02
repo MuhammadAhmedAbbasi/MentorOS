@@ -1,0 +1,19 @@
+{
+  "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+  "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+  "subject_code": "math",
+  "contract_version": "1",
+  "request_id": "8dc4f57d-a2ee-5f29-bfaa-478d933bb41f",
+  "snapshot_version": "synthetic-v1",
+  "persistence": "not_committed",
+  "route": "conversation",
+  "diagnostic_signal": "low",
+  "decision": {
+    "action": "explain",
+    "reason": "developing_understanding",
+    "status": "decision_only"
+  },
+  "topic_code": "fractions",
+  "assessment": null,
+  "event_proposals": []
+}

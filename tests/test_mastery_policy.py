@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from mentoros.domains.memory.mastery_policy import calculate_mastery
+from mentoros_ai.mastery.policy import calculate_mastery
 
 NOW = datetime(2026, 12, 1, tzinfo=UTC)
 

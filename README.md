@@ -1,331 +1,147 @@
-# MentorOS
+# MentorOS AI
 
-Agentic AI-powered personalized learning operating system. MentorOS provides every student with a persistent AI tutor that understands their learning history, tracks topic mastery, and adapts its teaching strategy across sessions.
+Standalone Python AI microservice built on the verified Day 8 extraction, now with Day 9
+context-grounded tutoring generation. Java will own student records and PostgreSQL;
+Python owns deterministic learning decisions and generated teaching language.
 
-## Project Status
+Python 3.12+ is required. PostgreSQL and Java are unnecessary. Ollama is needed only
+for live `/generate` calls; deterministic decisions, assessment, mastery and misconception
+analysis work without it.
 
-**v0.1 — AI backend in active development.** Mathematics subject only. API-only (no frontend). See [docs/roadmap.md](docs/roadmap.md) for the 12-day plan.
+## Run locally
 
----
-
-## Prerequisites
-
-- Python 3.12+
-- Docker Desktop (for PostgreSQL)
-- [Ollama](https://ollama.com) with `qwen3.5:9b` for future generated tutoring responses;
-  the Day 4 graph, health endpoint, and unit tests do not require it
-
-Pull the model before making real LLM calls:
-```bash
-ollama pull qwen3.5:9b
-```
-
----
-
-## Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/MuhammadAhmedAbbasi/MentorOS.git
-cd MentorOS
-
-# Create and activate a virtual environment
-python -m venv mentorenv
-# Windows
-mentorenv\Scripts\activate
-# macOS / Linux
-source mentorenv/bin/activate
-
-# Install the package and all dependencies
-pip install -e ".[dev]"
-```
-
----
-
-## Environment Configuration
-
-Copy `.env.example` to `.env` and review the values:
-
-```bash
-cp .env.example .env
-```
-
-Key variables:
-
-| Variable | Default | Description |
-|---|---|---|
-| `DATABASE_URL` | `postgresql+asyncpg://mentoros:mentoros@localhost:5433/mentoros` | Async PostgreSQL URL |
-| `TEST_DATABASE_URL` | `postgresql+asyncpg://mentoros:mentoros@localhost:5433/mentoros_test` | Database used by `tests/test_database.py` |
-| `LLM_PROVIDER` | `ollama` | Only `ollama` is implemented; other providers raise a clear error |
-| `LLM_MODEL` | `qwen3.5:9b` | Model name for the chosen provider |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama server |
-| `LLM_TIMEOUT_SECONDS` | `60` | Per-attempt timeout, 1–300 seconds |
-| `LLM_MAX_RETRIES` | `2` | Additional transient-failure attempts, 0–5 |
-| `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, or `ERROR` |
-
----
-
-## Database (Docker)
-
-Start PostgreSQL with the pgvector extension:
-
-```bash
-docker compose up -d
-```
-
-Verify it is healthy:
-```bash
-docker compose ps
-```
-
-Stop it:
-```bash
-docker compose down
-```
-
-Data is persisted in the `mentoros_pgdata` Docker volume between restarts.
-
-The container publishes PostgreSQL on host port **5433**, so it does not clash with a natively installed PostgreSQL on 5432. Set `POSTGRES_HOST_PORT` to change it.
-
-### Migrations and seed data
-
-```bash
-alembic upgrade head                 # create / update all tables
-python scripts/seed_curriculum.py    # load the 10 mathematics topics (safe to re-run)
-python scripts/seed_exercises.py     # install 10 authored math exercises (safe to re-run)
-python scripts/seed_learning_patterns.py # install 4 Day 8 pattern exercises and catalog entries
-```
-
-After changing ORM models, generate a migration and review it before applying:
-```bash
-alembic revision --autogenerate -m "describe the change"
-```
-
-After upgrading, create the sample mathematics curriculum before opening a session.
-Session context is scoped to the authenticated development identity and subject.
-
-### Session API (development stub identity only)
-
-On Windows use the selector-loop launcher for the PostgreSQL checkpoint driver:
+PowerShell, from this repository:
 
 ```powershell
-python scripts/run_api.py
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -c requirements-tested.txt -e ".[dev]"
+$env:SERVICE_TOKEN = (& .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))")
+$env:APP_ENV = "development"
+$env:BACKEND_MODE = "mock"
+.\.venv\Scripts\python.exe -m uvicorn mentoros_ai.main:app --host 127.0.0.1 --port 8000
 ```
 
-Provide a development UUID through `X-Student-Id`:
+On Linux/macOS use `python3.12 -m venv .venv`, `.venv/bin/python`, and `export` for
+settings. `.env.example` lists configuration. Keep your token private; startup requires
+at least 32 characters. The mock server starts with an **empty** fixture store. Send
+an authorized inline context (the synthetic example below), or inject fixtures through
+`create_app(loader=...)`. Unknown students are never created automatically.
 
-```http
-POST /api/v1/sessions
-Content-Type: application/json
-X-Student-Id: 11111111-1111-4111-8111-111111111111
+From a second terminal with the same `SERVICE_TOKEN`:
 
-{"subject_code":"math"}
+```powershell
+$headers = @{ Authorization = "Bearer $env:SERVICE_TOKEN" }
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod http://127.0.0.1:8000/internal/v1/tutoring/decide -Method Post -Headers $headers -ContentType application/json -InFile docs/examples/tutoring-request.json
 ```
 
-Resume with `GET /api/v1/sessions/{session_id}` and post a conversation turn to
-`POST /api/v1/sessions/{session_id}/messages`, for example
-`{"content":"Help me with fractions","topic_code":"fractions"}`. Turn results contain
-the persisted student message and a structured teaching decision. Conversation turns
-do not generate a teaching response. The UUID header is rejected
-outside `APP_ENV=development` and is not production authentication.
+See [OpenAPI](docs/openapi.json), the [generated response example](docs/examples/tutoring-generation-response.json),
+and the [prompt design](docs/architecture.md#teaching-generation).
+`/openapi.json` and `/docs` require the service Bearer token too; interactive browser
+Swagger loading requires an authenticated gateway that injects it. Import the exported
+OpenAPI into your API client for local exploration.
 
-### Day 6 exercises and answers
+## Generate a teaching response
 
-Request an authored exercise with `POST /api/v1/sessions/{session_id}/exercises`:
+Install and start Ollama separately, and ensure the configured model is available:
 
-```json
-{"topic_code":"linear_equations","difficulty":4}
+```powershell
+ollama pull qwen2.5:3b
+ollama serve
 ```
 
-The response contains an `assignment_id`, public question, and exercise identifier.
-The server selects the exercise and keeps its reference answer private. Resume a
-session to retrieve its `active_assignment_id`, or repeat the assignment request
-to retrieve the existing question without creating another message.
+The Day 9 sample request includes explicitly synthetic learning context. With the
+server running in another terminal and `SERVICE_TOKEN` set:
 
-Submit to `POST /api/v1/sessions/{session_id}/answer` using the returned assignment ID
-and a new UUID `submission_id` for each new answer:
-
-```json
-{"assignment_id":"<returned UUID>","submission_id":"<new UUID>","answer":"x = 3"}
+```powershell
+$headers = @{ Authorization = "Bearer $env:SERVICE_TOKEN" }
+Invoke-RestMethod http://127.0.0.1:8000/internal/v1/tutoring/generate -Method Post -Headers $headers -ContentType application/json -InFile docs/examples/tutoring-generation-request.json
 ```
 
-Results are `correct`, `incorrect`, or `ambiguous`, with an attempt ID, bounded
-reason code, and Day 7 `mastery` metadata. Retry the same submission with the same UUID and identical
-payload to receive the same result without another attempt. An ambiguous result
-keeps the assignment active for clarification with a new submission ID. Correct or
-incorrect evaluation completes it; a subsequent exercise request creates a new
-assignment. Answer intent on the conversation endpoint is rejected; use `/answer`.
+The service selects an action deterministically, then the graph's generation node
+builds a minimal prompt from the authorized context and calls the configured Ollama
+model. Generated practice is explicitly ungraded. A hint for an active exercise falls
+back until trusted exercise question text is present; the current context contract only
+provides an exercise ID. The model never receives a reference answer.
 
-The evaluator accepts exact integers, decimals, fractions, arithmetic, polynomials
-in `x`, `y`, `z`, and configured numeric assignments such as `x=3`. Functions,
-general equations, symbolic denominators, root sets, percentages as notation,
-scientific notation, and LaTeX are currently unsupported and yield `ambiguous`.
-It checks mathematical equivalence, without enforcing a particular written form or
-applying floating-point tolerances. Each worker has a 1–30 second admission/startup/
-evaluation budget (`SYMPY_TIMEOUT_SECONDS`, default 5), a bounded grammar, and a
-terminable process; Unix additionally imposes CPU/memory limits. Windows uses grammar
-limits and process termination. Day 7 connects evaluated attempts to mastery and
-auditable evidence, as described below.
+## Demonstrate and verify
 
-### Day 7 mastery and progress
-
-For a new student, one correct difficulty-4 answer with no hints changes the heuristic
-score from `0.000` to `0.080`. An incorrect answer reduces the score; ambiguous
-answers leave both the score and the count of decisive attempts unchanged. The
-answer response includes the original per-attempt change, even on a later retry.
-Scores use exact Decimal arithmetic and are serialized as decimal strings.
-
-Read the current student's topic progress with
-`GET /api/v1/progress/math/linear_equations`. `mastery_score` is `null` when no
-correct/incorrect evidence exists, including after ambiguous attempts. Progress
-persists across sessions and process restarts. Conversation messages such as
-"I understand" cannot change mastery.
-
-Read the audit with `GET /api/v1/progress/math/linear_equations/history?limit=20`.
-Entries are ordered newest first and include prior/new scores, the policy version,
-and structured scoring evidence. Page older results using the returned
-`next_before_sequence` as `before_sequence`. The maximum page size is 50. Both
-endpoints require the same development UUID header as sessions.
-
-The scoring policy uses `+0.08` for correct and `−0.04` for incorrect, weighted by
-difficulty, hints, and spaced correct performance, then clamps to `[0,1]` and rounds
-to three decimals. See [the exact policy](docs/architecture/ai-workflow.md#implemented-on-day-7).
-Legacy submissions are not automatically backfilled; a replay with no historical
-mastery audit returns `mastery: null`. This transparent heuristic is not a calibrated
-probability of competence, and repeated authored questions can still earn credit.
-
-### Day 8 misconception evidence and learning memory
-
-The four additional authored exercises cover two possible error patterns: adding
-fraction numerators/denominators separately and partial distribution in algebra.
-The bounded evaluator compares a wrong response with authored signatures; it does
-not infer a cause from every incorrect answer. The server prefers unseen exercises
-for the current student before selecting by nearest difficulty.
-
-One matching error creates an internal hypothesis at confidence `0.400`. Evidence
-from a second distinct exercise raises it to `0.600` and makes the pattern available
-to teaching decisions; further distinct exercises add `0.200`, capped at `0.900`.
-Network retries and repeated attempts on the same exercise cannot add support.
-Correct, ambiguous, and unmatched answers do not create misconception observations.
-These confidence values are transparent policy scores, not calibrated probabilities.
-
-Read confirmed patterns with
-`GET /api/v1/progress/math/fractions/misconceptions?limit=20`. Use `next_after_id`
-as `after_id` for another page (maximum 50 rows). Unconfirmed hypotheses are excluded.
-Future turns default to a worked example when confirmed patterns exist; explicit
-student requests, hint requests, and prerequisite review retain priority. This
-selects an action; generated explanations remain Day 9 work.
-
-Read structured assessment/mastery events with
-`GET /api/v1/progress/learning-events?limit=20`, paging with `next_before_id` as
-`before_id`. Observation events remain internal so a single-error hypothesis is
-not revealed. Payloads contain identifiers, results, and scores—no answer text,
-reference expressions, prompts, or full conversation history. All memory APIs remain
-development-only and student-scoped. Events, observations, summaries, mastery,
-attempts, and checkpoints commit together; retries cannot duplicate their effects.
-
-Day 8 uses deterministic authored patterns; general LLM-assisted detection is deferred.
-There is no automated resolution or confidence decay after later correct answers.
-Deleting a student removes its memory; deleting a session removes its events and
-attempt-linked support. If deletion leaves a stale summary, it is hidden until
-support is recomputed. Existing legacy hypotheses are not promoted without the new
-observation ledger. Schema upgrades may fail on invalid legacy topic/ownership rows;
-the migration does not silently rewrite or delete such data.
-
-Rolling back revision `36aa5d9d7496` restores globally unique topic codes. Rollback
-fails if different subjects now share a topic code; resolve those conflicts before
-attempting it. PostgreSQL rolls back that migration atomically on failure. Perform
-destructive migration checks only on disposable databases, as the migration tests do.
-
----
-
-## Running the API
-
-```bash
-uvicorn mentoros.main:app --reload --host 0.0.0.0 --port 8000
+```powershell
+.\.venv\Scripts\python.exe scripts/demo_ai.py
+.\.venv\Scripts\python.exe scripts/smoke_server.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check src tests scripts
+.\.venv\Scripts\python.exe -m mypy src/mentoros_ai
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-Health check:
-```bash
-curl http://localhost:8000/api/v1/health
-# {"status":"ok","version":"0.1.0"}
+The demo evaluates two real authored fraction errors using isolated SymPy processes.
+One distinct exercise gives confidence `0.400` and the tutor still selects `explain`.
+Two give `0.600` and select `worked_example`. The demo explicitly consumes proposals
+into an injected, synthetic, non-durable adapter. Restarting loses that demo memory.
+HTTP calculation endpoints do not mutate it. Core tests inject fake chat models and never contact Ollama. `/decide` is deterministic;
+`/generate` invokes Ollama only after the graph selects its action. If Ollama is down,
+the API returns clearly labeled safe fallback content rather than invented model output.
+
+## Internal capabilities
+
+| Endpoint | Result |
+|---|---|
+| `GET /health` | Process health; public, no dependency readiness claim |
+| `POST /internal/v1/tutoring/decide` | Context -> diagnosis -> teaching action; explicit answer path supported |
+| `POST /internal/v1/assessment/evaluate` | Restricted, isolated mathematical evaluation; private pattern suggestions |
+| `POST /internal/v1/mastery/calculate` | Unchanged `heuristic-v1` proposed score and audit details |
+| `POST /internal/v1/misconceptions/analyze` | Distinct-exercise evidence -> heuristic confidence -> confirmation proposal |
+| `POST /internal/v1/tutoring/generate` | Deterministic action followed by bounded, typed Ollama teaching content |
+
+Internal APIs accept authenticated backend services only. All successful AI operations
+say `persistence: "not_committed"`. Java must authorize student/session/assignment
+ownership, validate authoritative evidence and commit the records.
+
+## Layout
+
+```text
+src/mentoros_ai/
+  agent/          typed state, original graph/nodes/routing, application service
+  teaching/       deterministic strategy and mastery classification
+  assessment/     restricted parser, spawned worker, evaluator, authored patterns
+  mastery/        exact Day 7 policy and pure proposal service
+  misconceptions/ Day 8 confidence policy and validated evidence analysis
+  contracts/      versioned context, tutoring, assessment, learning and error schemas
+  adapters/       injected in-memory and typed Java HTTP context loaders
+  llm/            Ollama factory and bounded invocation helpers
+  core/           configuration, sanitized errors and structured logging
+  main.py         authenticated FastAPI application
 ```
 
-Interactive API docs: [http://localhost:8000/api/docs](http://localhost:8000/api/docs)
+Read [architecture](docs/architecture.md), [API contracts](docs/api-contracts.md),
+[data ownership](docs/data-ownership.md), and the [Java handoff](docs/backend-handoff.md).
+The [preservation audit](docs/integrated-day8-reference.md) explains every historical
+test and the original source mappings. [Progress](docs/progress.md) records actual
+verification; [roadmap](docs/roadmap.md) defines the revised Days 9-12.
 
----
+## Container
 
-## Running Tests
-
-Database tests need a separate test database (created once):
-```bash
-docker exec mentoros_db psql -U mentoros -d mentoros -c "CREATE DATABASE mentoros_test"
+```powershell
+docker build -t mentoros-ai .
+docker run --rm -p 127.0.0.1:8000:8000 -e SERVICE_TOKEN -e APP_ENV=development -e BACKEND_MODE=mock mentoros-ai
 ```
 
-```bash
-pytest -q
-```
-If PostgreSQL is unreachable locally, database tests are skipped. With `CI=true`,
-connection failures fail the suite. Migration tests create and remove uniquely named
-`mentoros_migration_*` databases on the test server, so the test role needs `CREATEDB`
-permission. They never downgrade the development or existing test database.
+Production rejects mock mode. Configure `APP_ENV=production`, `BACKEND_MODE=http`,
+separate strong `SERVICE_TOKEN` and `BACKEND_TOKEN`, and an HTTPS Java endpoint.
+Deploy behind private networking and TLS, with gateway rate/concurrency limits.
+The Java context endpoint is currently a published contract tested with mock HTTP.
 
-Run just the deterministic tutoring and mocked LLM tests without PostgreSQL or Ollama:
+## Limits and next learning step
 
-```bash
-pytest tests/test_tutoring.py tests/test_llm.py -q
-```
+No accounts, session CRUD, durable messages, score writes or history APIs live here.
+Only two authored misconception patterns are supported. Confidence is a heuristic,
+not a probability or psychological diagnosis. Correct answers do not resolve or decay
+misconceptions. Math grammar intentionally excludes functions, general equations and
+symbolic denominators. Windows uses grammar/process deadlines; Unix additionally
+applies worker CPU/address-space limits. No AI checkpointer is configured.
 
-Run with verbose output:
-```bash
-pytest tests/ -v
-```
-
-Run linting:
-```bash
-ruff check src tests scripts migrations
-mypy src/mentoros/domains/assessment src/mentoros/domains/tutoring src/mentoros/infrastructure/llm
-```
-
-## Day 4 Graph Development
-
-```bash
-python scripts/inspect_tutoring_graph.py
-```
-
-This synthetic run returns an intent route, diagnosis, and structured teaching
-decision. For application-side invocation, construct `TutoringState` and call
-`await build_tutoring_graph(loader).ainvoke(state.model_dump())` with a read-only,
-authorized `ContextLoader`. This synthetic script has no persistence; the session
-API adds PostgreSQL messages/checkpoints and Day 6 answer evaluation around the same
-graph. Mastery updates and generated teaching responses remain later milestones.
-See [the workflow design](docs/architecture/ai-workflow.md).
-
----
-
-## Project Structure
-
-```
-src/mentoros/
-├── api/              # FastAPI routes and dependency providers
-├── core/             # Config, logging, exceptions (no domain logic)
-├── domains/
-│   ├── tutoring/     # LangGraph workflow, teaching strategies, prompts
-│   ├── students/     # Student identity and profile
-│   ├── curriculum/   # Subjects, topics, prerequisites
-│   ├── assessment/   # Math evaluation (SymPy)
-│   └── memory/       # Sessions, mastery, misconceptions
-├── infrastructure/
-│   ├── database/     # SQLAlchemy engine and session factory
-│   ├── llm/          # LLM provider abstraction (Ollama / Anthropic)
-│   └── vector_store/ # pgvector adapter (prepared for v0.2)
-└── main.py           # FastAPI app factory
-```
-
----
-
-## Architecture Decisions
-
-See [docs/decisions/](docs/decisions/) for Architecture Decision Records:
-- [ADR-001 — Technology Stack](docs/decisions/ADR-001-technology-stack.md)
-- [ADR-002 — LLM Provider Abstraction](docs/decisions/ADR-002-llm-provider-abstraction.md)
+Before Day 10, study the injected ContextLoader, stateless LangGraph execution,
+prompt trust boundaries, generated-language evaluation and snapshot/version checks.
+The LLM generates text only after the deterministic policy selects an action; answer
+keys and correctness decisions remain outside the LLM.
