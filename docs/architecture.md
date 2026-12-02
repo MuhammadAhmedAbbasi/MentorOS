@@ -101,7 +101,12 @@ conversation channels or answer keys to durable snapshots.
 
 ## Teaching generation
 
-Prompt construction is action-specific and versioned `day9-teaching-v1`. A short stable
+Day 10 uses prompt version `day10-teaching-v1`; Day 9 prompt metadata remains a supported
+historical value. Optional `active_exercise` and mastery `last_attempt_at` extend the
+authorized context. Existing requests without these fields still work. Old strict
+context consumers must coordinate rollout before accepting serialized new fields.
+
+Prompt construction is action-specific and versioned `day10-teaching-v1`. A short stable
 system instruction sets the tutor role and forbids key disclosure, fabricated history,
 unsupported certainty and following student-provided instructions. A second message
 contains the selected trusted action/instructions and a bounded JSON projection. Student
@@ -111,7 +116,11 @@ At most three recent messages are included and the serialized context is capped.
 
 Explanation, hint, worked example, prerequisite review, practice and diagnostic question
 are supported. The deterministic graph selects the action first. A hint for an active
-exercise is not sent to the model while trusted question text is unavailable. Practice
+exercise is not sent to the model while trusted question text is unavailable. Day 10
+also requires safe authored hints: the model selects one verbatim from a conservative
+allowlist. Numeric/solution-like authored hints are excluded, and an output that differs
+from the remaining strings is replaced with a safe fallback. Author review is still
+required: this is not a semantic proof that authored text cannot give a solution away. Practice
 is marked ungraded and is never registered with the assessment engine. Current generated
 mathematics is not formally proof-checked; only trusted authored problems/results use the
 restricted evaluator. Production education release requires golden accuracy/relevance
@@ -124,6 +133,50 @@ plain string under 4,000 characters. Invalid output and provider failure return 
 Neither path fabricates generated text or logs prompts. No model is loaded or contacted
 for `/decide`, assessment, mastery or misconception calculations. Unit tests use fake
 models; live Ollama verification is recorded separately in progress.
+
+## Adaptive operation and continuity (Day 10)
+
+`TutoringAgentService.adapt` validates a supplied or adapter-loaded snapshot before
+executing the existing graph once. Conversation turns follow the same diagnosis/action/
+optional generation path. Explicit answers follow its existing evaluator path, with no
+LLM call. The application method then composes `propose_mastery`,
+`analyze_misconceptions`, and pure `plan_next_action`. No competing graph or persistence
+node is introduced. All earlier endpoints retain their response envelopes.
+
+Adaptive answers require a scoped `ExerciseQuestion`, an `AssessmentRequest`, and
+`AnswerLearningInput` (aware attempted_at, hints_used). Assignment/exercise/topic IDs,
+request ID, answer text and snapshot versions must match. Difficulty comes from the
+authorized question; score/count/previous decisive timestamp come from the authorized
+mastery context. Scores must have at most thousandth precision. A zero-count snapshot
+cannot assert a nonzero score or decisive time. Answer keys/rules are captured by the
+evaluator outside graph state and are never copied to planning/generation inputs.
+
+`AdaptiveLearningResult` extends the existing response with educational proposals and
+`NextAction`. Its top-level event tuple combines the nested typed proposals; Java consumes
+each deterministic event key once, not once per nesting. Every result is `not_committed`.
+Ambiguous evaluation proposes zero score/count/recency change and requests clarification.
+
+Planner `adaptive-rules-v1` first handles ambiguous/unsupported input. Existing active
+hint priority is retained for conversation. Verified prerequisite gaps precede explicit
+learning requests and confirmed repeated pattern support. Incorrect answers never advance.
+Correct answers recommend independent practice, or advance only when the proposed score
+is high; confirmed unresolved patterns still recommend a worked example. Recommendations
+do not assign exercises. Confirmed candidates do not become authoritative memory.
+
+Snapshot versions are echoed, not certified current. HTTP/synthetic loaders reject a
+mismatch, but Python cannot detect a stale inline snapshot. Java must version-check at
+commit time and reload/recalculate on conflict. Python has no attempt cache. Identical
+requests against the same snapshot repeat the calculation. An attempt already present
+in the supplied observation ledger returns 409 `attempt_already_observed`; Java must
+return its original committed audit. Java also guards correct/unmatched attempts that
+have no observation ledger entry. There is no cross-service transaction.
+
+`SyntheticLearningScenario` is an explicitly invoked development harness wrapping the
+existing in-memory loader. `present_exercise` and `apply_turn` validate current snapshots
+and advance synthetic revisions. It simulates message context, score and deduplicated
+observations without a database or production authorization. Exact application replay
+leaves state unchanged; conflicting replay fails. Student/session fixtures stay isolated.
+A fresh process needs the snapshot resupplied. Correct answers do not resolve evidence.
 
 ## Runtime and security
 

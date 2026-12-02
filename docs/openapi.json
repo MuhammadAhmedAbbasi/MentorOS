@@ -88,6 +88,16 @@
               }
             }
           },
+          "409": {
+            "description": "Attempt already present in supplied observation ledger",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Invalid request or evidence",
             "content": {
@@ -183,6 +193,16 @@
           },
           "413": {
             "description": "Request exceeds 256 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Attempt already present in supplied observation ledger",
             "content": {
               "application/json": {
                 "schema": {
@@ -294,6 +314,16 @@
               }
             }
           },
+          "409": {
+            "description": "Attempt already present in supplied observation ledger",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Invalid request or evidence",
             "content": {
@@ -389,6 +419,16 @@
           },
           "413": {
             "description": "Request exceeds 256 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Attempt already present in supplied observation ledger",
             "content": {
               "application/json": {
                 "schema": {
@@ -500,6 +540,129 @@
               }
             }
           },
+          "409": {
+            "description": "Attempt already present in supplied observation ledger",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request or evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/internal/v1/tutoring/adapt": {
+      "post": {
+        "summary": "Adapt",
+        "operationId": "adapt_internal_v1_tutoring_adapt_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdaptiveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdaptiveLearningResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Context ownership mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Authorized context unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 256 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Attempt already present in supplied observation ledger",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Invalid request or evidence",
             "content": {
@@ -541,6 +704,304 @@
   },
   "components": {
     "schemas": {
+      "AdaptiveLearningResult": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "persistence": {
+            "type": "string",
+            "const": "not_committed",
+            "title": "Persistence",
+            "default": "not_committed"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "diagnostic_signal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiagnosticSignal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "topic_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Code"
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event_proposals": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AttemptProposal"
+                },
+                {
+                  "$ref": "#/components/schemas/MasteryProposal"
+                },
+                {
+                  "$ref": "#/components/schemas/ObservationProposal"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Event Proposals",
+            "default": []
+          },
+          "teaching_response": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeachingContent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mastery_proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MasteryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "misconception_analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MisconceptionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_action": {
+            "$ref": "#/components/schemas/NextAction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "request_id",
+          "snapshot_version",
+          "route",
+          "diagnostic_signal",
+          "decision",
+          "topic_code",
+          "next_action"
+        ],
+        "title": "AdaptiveLearningResult"
+      },
+      "AdaptiveRequest": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "subject_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Subject Code"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Contract Version",
+            "default": "1"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Snapshot Version"
+          },
+          "student_message": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Student Message"
+          },
+          "intent": {
+            "$ref": "#/components/schemas/Intent",
+            "default": "question"
+          },
+          "requested_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeachingAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "topic_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Code"
+          },
+          "active_exercise_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Exercise Id"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assessment_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer_learning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerLearningInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generate_teaching": {
+            "type": "boolean",
+            "title": "Generate Teaching",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "session_id",
+          "subject_code",
+          "request_id",
+          "snapshot_version",
+          "student_message"
+        ],
+        "title": "AdaptiveRequest"
+      },
+      "AnswerLearningInput": {
+        "properties": {
+          "attempted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Attempted At"
+          },
+          "hints_used": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Hints Used",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempted_at"
+        ],
+        "title": "AnswerLearningInput"
+      },
       "AnswerRules": {
         "properties": {
           "answer_variable": {
@@ -953,7 +1414,8 @@
               "request_too_large",
               "internal_error",
               "assessment_configuration_invalid",
-              "llm_invocation_failed"
+              "llm_invocation_failed",
+              "attempt_already_observed"
             ],
             "title": "Code"
           },
@@ -1090,6 +1552,66 @@
           "reason"
         ],
         "title": "Evaluation"
+      },
+      "ExerciseQuestion": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "assignment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Assignment Id"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Topic Code"
+          },
+          "question_text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question Text"
+          },
+          "difficulty": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Difficulty"
+          },
+          "safe_hints": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 8
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Safe Hints",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "assignment_id",
+          "topic_id",
+          "topic_code",
+          "question_text",
+          "difficulty"
+        ],
+        "title": "ExerciseQuestion"
       },
       "HealthResponse": {
         "properties": {
@@ -1253,6 +1775,16 @@
               }
             ]
           },
+          "active_exercise": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "prerequisites": {
             "items": {
               "$ref": "#/components/schemas/PrerequisiteContext"
@@ -1304,6 +1836,18 @@
             "maximum": 1000000.0,
             "minimum": 0.0,
             "title": "Attempts Count"
+          },
+          "last_attempt_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Attempt At"
           }
         },
         "additionalProperties": false,
@@ -1750,6 +2294,72 @@
         ],
         "title": "MisconceptionResponse"
       },
+      "NextAction": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/TeachingAction"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "clarify_ambiguous_answer",
+              "prerequisite_evidence_gap",
+              "explicit_student_request",
+              "repeated_error_pattern_evidence",
+              "incorrect_needs_explanation",
+              "correct_with_high_mastery",
+              "correct_needs_independent_practice",
+              "no_evaluated_evidence",
+              "continue_selected_action",
+              "unsupported_intent"
+            ],
+            "title": "Reason"
+          },
+          "topic_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Code"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "authorized_snapshot",
+              "proposed_learning"
+            ],
+            "title": "Basis"
+          },
+          "assignment_status": {
+            "type": "string",
+            "const": "recommendation_only",
+            "title": "Assignment Status",
+            "default": "recommendation_only"
+          },
+          "planner_version": {
+            "type": "string",
+            "const": "adaptive-rules-v1",
+            "title": "Planner Version",
+            "default": "adaptive-rules-v1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "reason",
+          "topic_code",
+          "basis"
+        ],
+        "title": "NextAction"
+      },
       "ObservationProposal": {
         "properties": {
           "event_type": {
@@ -1945,7 +2555,10 @@
           },
           "prompt_version": {
             "type": "string",
-            "const": "day9-teaching-v1",
+            "enum": [
+              "day9-teaching-v1",
+              "day10-teaching-v1"
+            ],
             "title": "Prompt Version",
             "default": "day9-teaching-v1"
           },
@@ -1957,7 +2570,8 @@
               "invalid_output",
               "unsupported_action",
               "missing_context",
-              "active_exercise_context_missing"
+              "active_exercise_context_missing",
+              "hint_safety_rejected"
             ],
             "title": "Fallback Code",
             "default": "none"

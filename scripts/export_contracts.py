@@ -10,14 +10,18 @@ from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from mentoros_ai.adapters.mock_backend import InMemoryContextLoader
 from mentoros_ai.adapters.synthetic import (
     DEMO_TIME,
+    synthetic_answer,
     synthetic_assessment,
     synthetic_context,
     synthetic_id,
+    synthetic_question,
     synthetic_turn,
 )
 from mentoros_ai.agent.service import TutoringAgentService
 from mentoros_ai.assessment.evaluator import MathEvaluator
 from mentoros_ai.assessment.service import evaluate_assessment
+from mentoros_ai.contracts.adaptive import AdaptiveRequest
+from mentoros_ai.contracts.context import LearningContext
 from mentoros_ai.contracts.mastery import MasteryRequest
 from mentoros_ai.contracts.misconceptions import EvaluatedAttempt, MisconceptionRequest
 from mentoros_ai.main import app
@@ -91,6 +95,26 @@ async def export() -> None:
     )
     write("examples/mastery-request.json", mastery.model_dump(mode="json"))
     write("examples/mastery-response.json", propose_mastery(mastery).model_dump(mode="json"))
+    question = synthetic_question(0, "wrong-a")
+    active = LearningContext.model_validate({
+        **context.model_dump(), "active_exercise": question, "active_exercise_id": question.exercise_id,
+    })
+    adaptive_service = TutoringAgentService(
+        InMemoryContextLoader([active]), evaluator,
+        generator=TeachingGenerator(
+            FakeListChatModel(responses=[question.safe_hints[0]]), model_name="synthetic-fake",
+        ),
+    )
+    adaptive_request = synthetic_answer(active, 0, "wrong-a")
+    adaptive_result = await adaptive_service.adapt(adaptive_request)
+    write("examples/adaptive-answer-request.json", adaptive_request.model_dump(mode="json"))
+    write("examples/adaptive-answer-response.json", adaptive_result.model_dump(mode="json"))
+    hint_request = AdaptiveRequest(**{
+        **synthetic_turn(active, inline=True).model_dump(), "requested_action": "hint",
+    })
+    hint_result = await adaptive_service.adapt(hint_request)
+    write("examples/adaptive-hint-request.json", hint_request.model_dump(mode="json"))
+    write("examples/adaptive-hint-response.json", hint_result.model_dump(mode="json"))
 
 
 if __name__ == "__main__":

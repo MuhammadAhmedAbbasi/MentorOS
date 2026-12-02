@@ -1,0 +1,174 @@
+{
+  "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+  "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+  "subject_code": "math",
+  "contract_version": "1",
+  "request_id": "124952a6-d014-5bf4-930a-0fdf36eda1bc",
+  "snapshot_version": "synthetic-v1",
+  "persistence": "not_committed",
+  "route": "answer",
+  "diagnostic_signal": null,
+  "decision": {
+    "action": "fallback",
+    "reason": "answer_evaluated",
+    "status": "evaluated"
+  },
+  "topic_code": "fractions",
+  "assessment": {
+    "contract_version": "1",
+    "request_id": "124952a6-d014-5bf4-930a-0fdf36eda1bc",
+    "snapshot_version": "synthetic-v1",
+    "persistence": "not_committed",
+    "evaluator_version": "restricted-sympy-v1",
+    "detector_version": "authored-match-v1",
+    "public_result": {
+      "result": "incorrect",
+      "reason": "not_equivalent",
+      "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+      "assignment_id": "23dfe8d2-b4f4-50e6-ad90-af05418e4f60",
+      "submission_id": "4e055089-972f-5f38-8d3e-fe5707484655"
+    },
+    "internal_evaluation": {
+      "result": "incorrect",
+      "reason": "not_equivalent",
+      "misconception_codes": [
+        "add_numerators_and_denominators"
+      ]
+    },
+    "event_proposals": [
+      {
+        "event_type": "attempt_evaluated",
+        "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+        "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+        "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+        "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+        "submission_id": "4e055089-972f-5f38-8d3e-fe5707484655",
+        "result": "incorrect",
+        "evaluator_version": "restricted-sympy-v1",
+        "idempotency_key": "attempt_evaluated:1e384f1b-565e-5a7e-885f-2345f89c0a81"
+      }
+    ]
+  },
+  "event_proposals": [
+    {
+      "event_type": "attempt_evaluated",
+      "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+      "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+      "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+      "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+      "submission_id": "4e055089-972f-5f38-8d3e-fe5707484655",
+      "result": "incorrect",
+      "evaluator_version": "restricted-sympy-v1",
+      "idempotency_key": "attempt_evaluated:1e384f1b-565e-5a7e-885f-2345f89c0a81"
+    },
+    {
+      "event_type": "mastery_updated",
+      "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+      "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+      "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+      "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+      "previous_score": "0.25",
+      "new_score": "0.220",
+      "policy_version": "heuristic-v1",
+      "idempotency_key": "mastery_updated:1e384f1b-565e-5a7e-885f-2345f89c0a81"
+    },
+    {
+      "event_type": "misconception_observed",
+      "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+      "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+      "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+      "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+      "exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+      "code": "add_numerators_and_denominators",
+      "detector_version": "authored-match-v1",
+      "visibility": "internal",
+      "idempotency_key": "misconception_observed:825c6e5c-23b5-5f87-aeed-ba63ebfb34fb:add_numerators_and_denominators:2ddc7152-fb5d-5753-9f34-fa0657301abf"
+    }
+  ],
+  "teaching_response": null,
+  "mastery_proposal": {
+    "contract_version": "1",
+    "request_id": "124952a6-d014-5bf4-930a-0fdf36eda1bc",
+    "snapshot_version": "synthetic-v1",
+    "persistence": "not_committed",
+    "policy_version": "heuristic-v1",
+    "calculation": {
+      "new_score": "0.220",
+      "applied_delta": "-0.030",
+      "raw_delta": "-0.0300",
+      "base_delta": "-0.04",
+      "difficulty_weight": "0.75",
+      "hint_weight": "1",
+      "recency_weight": "1"
+    },
+    "attempts_count_after": 5,
+    "last_attempt_at_after": "2026-11-30T12:01:00Z",
+    "event_proposals": [
+      {
+        "event_type": "mastery_updated",
+        "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+        "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+        "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+        "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+        "previous_score": "0.25",
+        "new_score": "0.220",
+        "policy_version": "heuristic-v1",
+        "idempotency_key": "mastery_updated:1e384f1b-565e-5a7e-885f-2345f89c0a81"
+      }
+    ]
+  },
+  "misconception_analysis": {
+    "contract_version": "1",
+    "request_id": "124952a6-d014-5bf4-930a-0fdf36eda1bc",
+    "snapshot_version": "synthetic-v1",
+    "persistence": "not_committed",
+    "detector_version": "authored-match-v1",
+    "candidate_observations": [
+      {
+        "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+        "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+        "subject_code": "math",
+        "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+        "topic_code": "fractions",
+        "exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+        "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+        "code": "add_numerators_and_denominators",
+        "detector_version": "authored-match-v1",
+        "result": "incorrect",
+        "observed_at": "2026-11-30T12:01:00Z"
+      }
+    ],
+    "hypotheses": [
+      {
+        "code": "add_numerators_and_denominators",
+        "detector_version": "authored-match-v1",
+        "confidence": "0.400",
+        "independent_exercises": 1,
+        "confirmed": false,
+        "recommendation": null
+      }
+    ],
+    "event_proposals": [
+      {
+        "event_type": "misconception_observed",
+        "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+        "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+        "topic_id": "e1dabafe-e95e-50ed-8d68-eb894929cf4b",
+        "attempt_id": "1e384f1b-565e-5a7e-885f-2345f89c0a81",
+        "exercise_id": "2ddc7152-fb5d-5753-9f34-fa0657301abf",
+        "code": "add_numerators_and_denominators",
+        "detector_version": "authored-match-v1",
+        "visibility": "internal",
+        "idempotency_key": "misconception_observed:825c6e5c-23b5-5f87-aeed-ba63ebfb34fb:add_numerators_and_denominators:2ddc7152-fb5d-5753-9f34-fa0657301abf"
+      }
+    ]
+  },
+  "next_action": {
+    "action": "explain",
+    "reason": "incorrect_needs_explanation",
+    "topic_code": "fractions",
+    "basis": "proposed_learning",
+    "assignment_status": "recommendation_only",
+    "planner_version": "adaptive-rules-v1"
+  }
+}

@@ -13,6 +13,13 @@
 | Database/checkpoints | None in this runtime | PostgreSQL and migrations; backend continuity snapshots |
 | Mock state | Explicit synthetic per-instance non-durable fixtures | Never authoritative |
 
+Day 10 `/adapt` composes existing calculations; it does not change this ownership.
+Next action is a recommendation, confirmed candidate evidence still needs Java commit,
+and the `SyntheticLearningScenario` demo explicitly consumes proposals into temporary
+versioned fixtures. It is not an account/session/attempt database. Question metadata and
+author-approved solution-free hints originate from authorized backend context; private
+grading expressions stay only in the transient assessment request.
+
 The frontend eventually calls Java, not these internal AI endpoints. Every Python
 operation returns `persistence: "not_committed"`. A UUID field identifies evidence;
 it does not prove the record exists or was committed. Java must verify stored facts.

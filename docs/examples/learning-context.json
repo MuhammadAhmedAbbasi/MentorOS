@@ -8,14 +8,17 @@
   "active_exercise_id": null,
   "mastery": {
     "score": 0.25,
-    "attempts_count": 4
+    "attempts_count": 4,
+    "last_attempt_at": null
   },
+  "active_exercise": null,
   "prerequisites": [
     {
       "topic_code": "arithmetic",
       "mastery": {
         "score": 0.7,
-        "attempts_count": 8
+        "attempts_count": 8,
+        "last_attempt_at": null
       }
     }
   ],

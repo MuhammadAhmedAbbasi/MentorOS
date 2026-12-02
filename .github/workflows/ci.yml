@@ -23,6 +23,7 @@ jobs:
       - run: mypy src/mentoros_ai
       - run: pytest -q
       - run: python scripts/demo_ai.py
+      - run: python scripts/demo_adaptive.py
       - run: python scripts/smoke_server.py
       - run: python scripts/export_contracts.py
       - run: git diff --exit-code -- docs/openapi.json docs/examples
