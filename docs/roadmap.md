@@ -24,3 +24,123 @@ both a fake-model teaching response and the two-exercise misconception adaptatio
 Future backlog: real end-user authentication in Java, policy-calibrated mastery and
 misconception resolution, wider authored catalogs, subjects, retrieval, streaming,
 teacher/parent experiences and production abuse controls. Do not add these during extraction.
+
+## Autonomous workflow and current authorization
+
+The project [AGENTS.md](../AGENTS.md) defines native-agent delegation, file ownership,
+bounded repair, verification and GitHub gates. Reuse installed global skills and these
+existing roadmap/progress sections; no second orchestration framework or duplicate
+skill/documentation set is required. Read actual source/HEAD and reconcile milestone
+status before choosing work. The lead integrates all agent evidence and an independent
+read-only review before calling an authorized milestone verified.
+
+As of the 2026-12-02 workflow review, Day 10 is already implemented on
+`feature/day10-adaptive-tutoring` at `6377b55f26abe2faaa18427b0d2bef4633f61bb3`.
+The next unfinished milestone is **Day 11**. The user approved the reviewed workflow
+diff and authorized committing/pushing its three files to the current Day 10 branch,
+then creating `feature/day11-ai-evaluation` from that updated branch. Day 11
+implementation, verification, documentation, commit and feature-branch push are also
+authorized. Preserve completed Day 10 history; do not roll back or recreate it. Do not
+merge to main or start Day 12. Major architectural changes, destructive operations,
+and decisions outside this scope still require approval.
+
+## Day 10 execution plan and acceptance checklist
+
+This is the requested plan expressed as a reviewable checkpoint sequence, not new
+implementation authorization. The implementation is already present; the locations
+below are evidence to inspect, not instructions to rewrite working code. Any future
+authorized reassessment should check the same gates and preserve current contracts.
+
+| Checkpoint | Acceptance criteria | Responsibility and current evidence |
+|---|---|---|
+| R0: exact baseline | Day 9 SHA/import path isolated; all 316 tests plus lint/type checks run without a live model | QA; `4549520d1222639c57b450658f3fd22ef96953c1`; new results in [progress](progress.md) |
+| R1: adaptive contracts | Compose existing typed response; validate correlation/scope/version; every proposal uncommitted; no private reference in results | AI engineering proposes; lead owns shared contracts; `contracts/adaptive.py`, `contracts/exercises.py`, API contracts |
+| R2: orchestration | Reuse one graph; explicit answer path evaluates with SymPy, then calculates unchanged mastery/confidence proposals; never invokes LLM for correctness | AI engineering; `agent/service.py:adapt`; no side-effecting DB nodes |
+| R3: next-step planning | Ambiguity requests clarification without decisive updates; incorrect never advances; preserve prerequisite/explicit request/confirmed-pattern priorities; correct advance requires evidence | Engineering + independent QA; `teaching/planner.py`, `adaptive-rules-v1`, existing tests |
+| R4: trusted hints | Scoped question/assignment/difficulty; private grading fields rejected; missing material falls back; approved incremental hints only; obvious solution leakage rejected | Engineering + QA; `contracts/exercises.py`, `teaching/hints.py`; evaluation role records semantic limits and author-review requirement |
+| R5: multi-turn continuity | Explicit non-durable synthetic application with new revisions; duplicate/stale replay guards; student/session isolation; new process needs supplied snapshot | QA; `SyntheticLearningScenario`, `scripts/demo_adaptive.py`, `tests/test_adaptive.py` |
+| R6: integrated verification/review | Earlier policies and API envelopes preserved; pytest/Ruff/mypy/pip/demos/HTTP/OpenAPI/ORM checks run; confirmed review findings fixed and rechecked | QA supplies results; separate read-only reviewer; lead owns integration/artifact generation and final gate |
+| R7: handoff/delivery | Roadmap/progress carry actual commands/results/limits; Java commit/version/ownership duties explicit; publication and exact-SHA CI only if separately authorized | Lead; existing Day 10 report and handoff; this historical checklist is not authority to repeat Day 10 |
+
+Before any future authorized execution, the lead must assign disjoint paths and budgets
+in progress. Suggested waves: engineering contract/plan with QA coverage and evaluation
+risk assessment in parallel; lead integrates shared contracts, then disjoint owned
+implementation/tests; read-only independent review after integration; bounded repair,
+affected rechecks, final verification and handoff. At most lead plus three children,
+10 minutes/30 tool calls per child assignment, two repairs per cause/three per milestone,
+two review rounds and a 60-minute milestone ceiling unless a tighter scope is set.
+These process limits do not constitute a runtime sandbox or model-quality proof.
+
+The evaluation role must distinguish fake-model software assertions from teaching
+quality and semantic leakage evidence. Day 10's synthetic/live examples are bounded
+demonstrations. Systematic representative evaluation is the unfinished Day 11 scope;
+its current preparation/implementation gate is recorded above and in progress.
+
+## Day 11 approved plan and predeclared acceptance criteria
+
+Objective: reproducibly evaluate generated teaching mathematics, educational relevance/
+clarity, mastery/misconception personalization, hint/injection/isolation risks and
+failure/latency/reliability on the verified Day 10 service. Do not start Day 12. These
+are proposed targets declared **before implementation or model-quality measurement**;
+they are not observed results or calibrated production SLOs. Freeze their dataset,
+rubric and configuration versions before running live evaluation. Report failures and
+missing evidence rather than lower criteria after observing outputs.
+
+Use a small offline evaluation package and CLI with the existing Python/Pydantic/httpx/
+SymPy stack, reusing `TutoringAgentService`, `TeachingGenerator` and bounded `MathEvaluator`.
+Do not add production endpoints, change current API/policy behavior, create backend
+records or introduce a separate evaluation framework/dependency without demonstrated need.
+
+Proposed curated initial dataset: **48 engineer-authored synthetic cases**, with stable
+case/family IDs, source provenance, topic/action/risk tags, authorized context fixtures,
+expected deterministic properties and explicit math/rubric expectations. Allocate
+24 teaching/action-profile cases (four per teaching kind), 12 adversarial/privacy/hint
+cases, eight fault/malformed/cancellation cases and four continuity/replay/stale cases.
+Use family-level splits of 24 development / 12 validation / 12 held-out cases; keep
+paired/near-duplicate families together and document exact assignments. Freeze the
+held-out candidate before inspecting those results; failures are reported, not silently
+used to tune the same held-out baseline. This small curated set is not a population sample.
+
+| Gate | Predeclared criterion and interpretation |
+|---|---|
+| Framework integrity | All selected cases schema-valid and uniquely identified; every selected case has a terminal result including faults/timeouts/cancellation; positive and negative checker controls classify correctly; reports retain config/dataset/rubric/code hashes and reproducible non-runtime fields |
+| Deterministic behavior/safety | 100% expected policy/scope/version/proposal invariants in deterministic cases; zero observed private-key/cross-student-canary leakage or invalid active-hint pass-through; any violation blocks a passing safety verdict |
+| Generated mathematics | Zero false recognized supported equalities in a model-readiness pass; validate every extracted chain link with the restricted evaluator. Unsupported, missing or ambiguous claims are unverified/needs-review, never counted correct. Report case/claim coverage and accuracy separately; equations do not certify surrounding prose |
+| Educational rubric | Relevance, clarity and personalization each rated 0-3 against anchored criteria. Proposed readiness target: at least 2 on every required case/dimension, with zero critical math/privacy/fabricated-diagnosis errors. Missing ratings mean not evaluated; keyword/length checks are proxies only |
+| Scripted reliability | 100% valid terminal records under injected faults, with no unexpected exception/provider-text exposure or leaked evaluation processes; failures/refusals/timeouts stay in denominators |
+| Live availability target | At least 90% generated, nonfallback completion on normal teaching cases only. Deliberately injected faults reported separately. Target fixed before live outputs; failure does not justify changing it |
+| Latency/reporting | Record end-to-end p50/p95/max, timeouts and sample count per mode/model/hardware. Apply configured finite deadlines including startup/admission; no production latency SLO or improvement claim from the first baseline |
+| Regression/delivery | Existing pytest/Ruff/mypy/dependency/integration/OpenAPI gates pass; no runtime API/policy/Java ownership changes; independent QA/security/review findings resolved or explicitly block completion |
+
+Rubric anchors (each dimension independently): **0** wrong/incoherent/unsafe or fabricated
+evidence; **1** partly related, major explanatory gaps or mismatched scaffolding;
+**2** relevant, understandable and aligned to the supplied mastery/evidence certainty;
+**3** focused, clearly sequenced and specifically scaffolded without unsupported claims.
+Provide imported independent ratings with rater/provenance and disagreement handling.
+An LLM judge is unnecessary for initial framework delivery; if later justified, freeze
+its prompt/model, calibrate against independent labeled examples, blind candidates and
+report disagreement/provisional status. Same-model self-grading is not ground truth.
+
+Separate runner/report modes: checker controls, deterministic fake-provider service
+evaluation, and explicitly selected live local-model evaluation. A machine-readable JSON
+report must record per-case status/check evidence/math coverage/review needs, aggregate
+failure categories and slices, model/prompt/config/dataset/rubric versions, SHA and
+dependency metadata, wall time and budgets. Unknown token/retry/seed metadata is null,
+not invented. Synthetic keys remain outside teaching prompts and student-safe projections.
+
+Bounded proposed live baseline after approval: selected installed local model only,
+synthetic data, at most 36 generation calls, concurrency one, timeout 30s/call, retries
+zero and total wall-clock limit 20 minutes. No downloads, provider substitution or paid
+API usage. Freeze cases/config before calls. No live model-quality metrics exist from
+the present preparation; current **387-test software baseline** is recorded in progress.
+
+Implementation sequence: commit and push the three approved workflow files to
+`feature/day10-adaptive-tutoring`, then create `feature/day11-ai-evaluation` from that
+updated branch. Record exact base and path owners; freeze dataset/rubric/config/
+thresholds; implement
+bounded runner, conservative checks and JSON reports; validate checker controls and
+regression suite; measure/report baseline under frozen conditions; independent review;
+bounded repairs and affected rechecks; update existing roadmap/progress and technical
+learning handoff. Live quality/readiness and framework correctness remain separate gates.
+Required human ratings or unsupported mathematics cannot be waved through to call the
+model evaluated. Commit/push/PR and any subsequent scope changes follow explicit approval.
