@@ -1,5 +1,6 @@
 """Service configuration; no database settings or anonymous internal access."""
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -7,8 +8,17 @@ from pydantic import AnyHttpUrl, Field, SecretStr, TypeAdapter, field_validator,
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def reject_content_tracing() -> None:
+    """Fail closed before constructing/invoking a model with content tracing."""
+    if any(os.environ.get(name, "").strip().lower() in {"true", "1", "yes", "on"}
+           for name in ("LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2", "LANGCHAIN_TRACING")):
+        raise ValueError("External content tracing is not approved")
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+    model_config = SettingsConfigDict(
+        env_file=".env", extra="ignore", case_sensitive=False, hide_input_in_errors=True,
+    )
 
     app_env: Literal["development", "test", "production"] = "development"
     backend_mode: Literal["mock", "http"] = "mock"
@@ -19,6 +29,7 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     llm_provider: str = "ollama"
     llm_model: str = Field(default="qwen2.5:3b", min_length=1)
+    teaching_mode: Literal["llm", "authored", "disabled"] | None = None
     llm_timeout_seconds: int = Field(default=60, gt=0, le=300)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
     ollama_base_url: str = "http://localhost:11434"
@@ -41,15 +52,22 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def production_boundary(self) -> "Settings":
+        if self.teaching_mode is None:
+            self.teaching_mode = "authored" if self.app_env == "production" else "llm"
         if self.app_env == "production":
             if self.backend_mode == "mock":
                 raise ValueError("Mock mode is development-only")
-            if len(self.service_token.get_secret_value()) < 32:
+            if len(self.service_token.get_secret_value().strip()) < 32:
                 raise ValueError("Production requires a service token of at least 32 characters")
-            if len(self.backend_token.get_secret_value()) < 32:
+            if len(self.backend_token.get_secret_value().strip()) < 32:
                 raise ValueError("Production requires a backend token of at least 32 characters")
+            if self.service_token.get_secret_value() == self.backend_token.get_secret_value():
+                raise ValueError("Inbound and outbound service tokens must differ")
             if not self.backend_base_url.startswith("https://"):
                 raise ValueError("Production backend calls require HTTPS")
+            if self.teaching_mode == "llm":
+                raise ValueError("Production free-form teaching is blocked pending educational review")
+            reject_content_tracing()
         return self
 
 

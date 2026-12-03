@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import sys
 from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import Any
+from uuid import UUID
 
 # Context vars for trace IDs — set per request by middleware.
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
@@ -30,31 +32,27 @@ class JsonFormatter(logging.Formatter):
         payload: dict[str, Any] = {
             "timestamp": ts,
             "level": record.levelname,
-            "logger": record.name,
-            "message": record.getMessage(),
+            "logger": "mentoros_ai.api" if record.name == "mentoros_ai.api" else "runtime",
+            "message": "request_complete" if (
+                record.name == "mentoros_ai.api" and record.msg == "request_complete"
+                and not record.args
+            ) else "redacted_event",
         }
 
         # Attach trace IDs when present in the current context.
-        if request_id_var.get() is not None:
-            payload["request_id"] = request_id_var.get()
-        if session_id_var.get() is not None:
-            payload["session_id"] = session_id_var.get()
-
-        if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
-
-        # Extra fields added via logger.info("...", extra={...}).
-        for key, value in record.__dict__.items():
-            if key in payload or key.startswith("_"):
-                continue
-            if key in {
-                "name", "msg", "args", "levelname", "levelno", "pathname",
-                "filename", "module", "exc_info", "exc_text", "stack_info",
-                "lineno", "funcName", "created", "msecs", "relativeCreated",
-                "thread", "threadName", "processName", "process", "taskName",
-            }:
-                continue
-            payload[key] = value
+        try:
+            payload["request_id"] = str(UUID(request_id_var.get() or ""))
+        except ValueError:
+            pass
+        # Dependency messages, exception text, raw session IDs and arbitrary extras
+        # may contain prompts/keys. Export only validated operational measurements.
+        if payload["message"] == "request_complete":
+            status = getattr(record, "status", None)
+            duration = getattr(record, "duration_ms", None)
+            if type(status) is int and 100 <= status <= 599:
+                payload["status"] = status
+            if isinstance(duration, (int, float)) and not isinstance(duration, bool) and math.isfinite(duration) and duration >= 0:
+                payload["duration_ms"] = duration
 
         return json.dumps(payload, default=str)
 
@@ -74,7 +72,7 @@ def configure_logging(level: str) -> None:
     root.addHandler(handler)
 
     # Quiet noisy third-party loggers; keep our app at the configured level.
-    for noisy in ("uvicorn.access", "httpx", "httpcore", "asyncio"):
+    for noisy in ("uvicorn.access", "httpx", "httpx2", "httpcore", "httpcore2", "asyncio"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
 

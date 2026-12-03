@@ -7,6 +7,21 @@ confirmed misconception analysis. These fixtures contain **synthetic** keys only
 
 ## Transport and trust
 
+Day 12 keeps all existing request/response envelopes and `/internal/v1` routes.
+`TeachingContent` adds enum values only: prompt version `day12-authored-v1`, and
+fallback codes `authored_safe_content` / `generation_disabled`. Existing statuses,
+fields and old enum values remain supported. Strict Java enum consumers must accept
+these values before deploying Day 12; this is a coordinated additive rollout, not
+an assertion that strict old consumers can accept new enum values unchanged. New
+[authored](examples/tutoring-authored-response.json) and
+[disabled](examples/tutoring-disabled-response.json) response examples use the same
+[generation request](examples/tutoring-generation-request.json).
+
+Authored mode returns `fallback` with explicit authored metadata; it does not signal
+a provider outage and must not trigger automatic retries. Disabled mode returns
+`unavailable` / `generation_disabled`. Java should render/handle these intentionally
+and never interpret HTTP 200 or `generated` as verified mathematical correctness.
+
 Use `Authorization: Bearer <SERVICE_TOKEN>` over private TLS. Requests may originate
 only from an authorized backend service that has already verified the student,
 session, assignment and evidence. This is not a public student API. All routes except

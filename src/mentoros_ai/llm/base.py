@@ -9,7 +9,7 @@ from langchain_core.messages import BaseMessage
 from langchain_core.runnables import RunnableConfig
 from ollama import ResponseError
 
-from mentoros_ai.core.config import Settings, get_settings
+from mentoros_ai.core.config import Settings, get_settings, reject_content_tracing
 from mentoros_ai.core.exceptions import LLMInvocationError
 
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
@@ -38,7 +38,10 @@ async def invoke_chat_model(
     returned, but tools are never executed here. Do not inject a model wrapper
     that executes side effects or adds its own retries.
     """
-    settings = settings or get_settings()
+    settings = Settings.model_validate((settings or get_settings()).model_dump())
+    reject_content_tracing()
+    if settings.teaching_mode != "llm":
+        raise ValueError("Model invocation is disabled by the teaching release mode")
     for attempt in range(settings.llm_max_retries + 1):
         try:
             async with asyncio.timeout(settings.llm_timeout_seconds):

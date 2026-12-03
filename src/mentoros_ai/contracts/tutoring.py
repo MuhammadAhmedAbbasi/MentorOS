@@ -84,11 +84,12 @@ class TeachingContent(BaseModel):
     topic_code: str | None = Field(default=None, min_length=1, max_length=64)
     generation_status: Literal["generated", "fallback", "unavailable"]
     model: str = Field(min_length=1, max_length=128)
-    prompt_version: Literal["day9-teaching-v1", "day10-teaching-v1"] = "day9-teaching-v1"
+    prompt_version: Literal["day9-teaching-v1", "day10-teaching-v1", "day12-authored-v1"] = "day9-teaching-v1"
     fallback_code: Literal[
         "none", "provider_unavailable", "invalid_output", "unsupported_action",
         "missing_context", "active_exercise_context_missing",
         "hint_safety_rejected",
+        "authored_safe_content", "generation_disabled",
     ] = "none"
 
     @field_validator("text")

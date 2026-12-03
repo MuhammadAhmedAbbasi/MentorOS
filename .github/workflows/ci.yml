@@ -24,6 +24,11 @@ jobs:
       - run: pytest -q
       - run: python -m evaluation validate
       - run: python -m evaluation fixtures --output /tmp/mentoros-evaluation.json
+      - run: python -m evaluation.day12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authored-regression
+          path: evaluation/reports/day12-authored-baseline.json
       - run: python scripts/demo_ai.py
       - run: python scripts/demo_adaptive.py
       - run: python scripts/smoke_server.py
@@ -31,3 +36,7 @@ jobs:
       - run: git diff --exit-code -- docs/openapi.json docs/examples
       - name: Verify ORM independence
         run: python -c "import importlib.util; assert all(importlib.util.find_spec(x) is None for x in ['sqlalchemy', 'alembic', 'asyncpg', 'psycopg'])"
+      - name: Verify clean installed wheel
+        run: python scripts/verify_wheel.py
+      - name: Verify nonroot image and internal HTTP
+        run: python scripts/smoke_image.py --image mentoros-ai:ci

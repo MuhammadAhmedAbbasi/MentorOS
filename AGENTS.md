@@ -135,6 +135,11 @@ the model/provider to make results green. A changed plan needs an explicit updat
 - Generated language is separate from deterministic decisions and verified evidence.
   It may not update progress, confirm a pattern, assign graded practice, or claim
   persistence. Keep `not_committed` proposals and recommendation semantics explicit.
+- Day 12 production teaching defaults to the small authored catalog; explicit llm
+  mode is development-only until separately approved educational evidence exists.
+  Preserve authored/disabled release guards, exact hints and explicit source metadata.
+  Authored arithmetic tests are not human pedagogical approval. Never change the
+  default model or reclassify AI-assisted scores as human ratings automatically.
 - Keep `ContextLoader`, bounded authenticated service contracts, student/session/topic/
   exercise scope checks, stateless turns and supplied snapshot/version semantics.
   No hidden persistence or production fallback to synthetic context. Mock mutations
@@ -181,6 +186,12 @@ and new artifacts. Verify no ORM/driver dependencies return. Build/install a whe
 test its actual import location when packaging or installability is affected. Docker,
 browser, live inference and performance checks apply only to relevant authorized work.
 Documentation-only edits need guidance/link/diff validation, not fabricated product tests.
+Day 12 additionally verifies `python -m evaluation.day12`,
+`python scripts/verify_wheel.py` (isolated install) and
+`python scripts/smoke_image.py` (local nonroot Docker build/runtime/shutdown). These
+may fetch declared build dependencies/base images, never models or paid services.
+Historical frozen evidence must stay byte-identical; new source manifests/report
+versions identify current candidates rather than rewriting old snapshots.
 
 Core CI uses fakes and synthetic fixtures and must run without Ollama, Java or PostgreSQL.
 Optional authorized live local checks are reported separately with model/prompt/config,

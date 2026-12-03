@@ -1,0 +1,28 @@
+{
+  "student_id": "825c6e5c-23b5-5f87-aeed-ba63ebfb34fb",
+  "session_id": "142b8a7b-9c7e-5795-a85a-54f517055a5e",
+  "subject_code": "math",
+  "contract_version": "1",
+  "request_id": "8dc4f57d-a2ee-5f29-bfaa-478d933bb41f",
+  "snapshot_version": "synthetic-v1",
+  "persistence": "not_committed",
+  "route": "conversation",
+  "diagnostic_signal": "low",
+  "decision": {
+    "action": "explain",
+    "reason": "developing_understanding",
+    "status": "decision_only"
+  },
+  "topic_code": "fractions",
+  "assessment": null,
+  "event_proposals": [],
+  "teaching_response": {
+    "kind": "explanation",
+    "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+    "topic_code": "fractions",
+    "generation_status": "fallback",
+    "model": "authored-fractions-v1",
+    "prompt_version": "day12-authored-v1",
+    "fallback_code": "authored_safe_content"
+  }
+}
