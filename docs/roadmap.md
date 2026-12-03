@@ -13,7 +13,7 @@ versioned prompt/service without changing assessment or mastery policy.
 | Day 9: LLM-powered personalized teaching ? implemented | Integrated `generate_teaching_response` graph node and authenticated `/generate`; versioned context-grounded prompts, action-specific explanations/hints/examples/prerequisite/practice/diagnostic content, confirmed-pattern awareness, bounds and safe fallback. Select action before generation; keys/correctness stay outside LLM. See [Day 9 report](day9-report.md). |
 | Day 10: Adaptive agent integration (implemented) | Unified `/adapt`, existing graph, pure learning proposals, next-action planner, scoped question/hint contract, explicit versioned five-turn synthetic consumption. No backend CRUD. See [report](day10-report.md). |
 | Day 11: AI reliability and educational evaluation (framework implemented; quality gates partial) | 48-case offline regression framework, explicit abstention, educational rubrics, fault/scope checks, JSON reports and bounded local inference. Final live math/rubric quality remains unverified; see [progress](progress.md). |
-| Day 12: AI microservice completion (authorized; verification in progress) | Stable v1 envelopes with coordinated new teaching metadata, authored/disabled production release guards, privacy/configuration fixes, clean wheel/nonroot image checks and Java runbook. Day 11 educational gates remain open; no learner-release approval. |
+| Day 12: AI microservice completion (internal engineering verified) | Stable v1 envelopes with coordinated new teaching metadata, authored/disabled production release guards, privacy/configuration fixes, verified clean wheel/nonroot image and Java runbook. 444 tests and exact-SHA CI passed. Day 11 educational gates remain open; no learner-release approval. |
 | After Day 12 | Java backend against contracts, then frontend, then cross-service/educational acceptance tests. |
 
 Before Day 11, study generated-language evaluation, untrusted prompt inputs, transient
@@ -40,6 +40,13 @@ capability and unchanged default qwen2.5:3b. Authored content replaces known fau
 free-form examples without claiming to fix either model. All old frozen reports and
 AI/human provenance remain unchanged. New source/contract enum values require strict
 consumer rollout. Operational readiness and educational readiness remain separate.
+
+Verified/published implementation: `27f230fcf0e324e4c79585b3b434da3046d8c980` on
+`feature/day12-ai-service-completion`. Exact-SHA GitHub Actions, including clean-wheel
+and nonroot Docker/runtime acceptance, completed success:
+https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/47022469628
+Current evidence/remaining human limits are in progress. No merge, deployment, live
+evaluation, model-default change or Day 13 work; no educational-readiness claim.
 
 2026-12-03 evidence update: the [preliminary AI-review investigation](progress.md#preliminary-ai-evidence-and-investigation-results)
 validates 36 submitted AI-assisted case/output references, with 11 preliminary
