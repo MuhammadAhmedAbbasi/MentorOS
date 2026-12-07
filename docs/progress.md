@@ -1,3 +1,321 @@
+# Day 14: core backend integration (2026-12-07, locally verified)
+
+## Authorized GitHub delivery (2026-12-07)
+
+The user requested "commit it on github", authorizing a feature branch, commit and
+push of the completed Day13-14 backend. No PR, merge, deployment or frontend work.
+Starting revision remains de8fc914285e4368b514f4ee7b22f56c01d828de; existing task-owned
+local changes preserved. Delivery branch: feature/day14-java-backend, origin
+MuhammadAhmedAbbasi/MentorOS. Prior AI/feature branches remain intact.
+
+Pre-delivery checks rerun: Ruff passed; mypy75files passed; pip check passed; public
+OpenAPI plus nine actual response instances passed; source-bound internal OpenAPI
+equality passed; AI source/tests/frozen/dependency/internal-artifact diff empty;
+git diff --check passed. Existing complete evidence remains444 Python/40 Java tests
+and final181.48s real-service verifier from this session. Delivery adds documentation
+status only; no product source change since those passed gates. Review all owned
+staged paths and secret/artifact exclusions before commit; verify exact remote SHA
+and observe its Actions run after push. Delivery budget<=30min, two targeted CI
+repair cycles per cause, no model calls or production effects. GitHub CLI is absent;
+use existing Git remote credentials and read-only GitHub REST for CI evidence.
+
+Latest scope authorizes Java/Python integration and learning APIs only. Product phases
+are sequential: same lead owns frontend later in Days 15-16 after reviewed backend
+checkpoint. No frontend changes now. Existing Day 13 working tree remains uncommitted
+on feature/day12-ai-service-completion at de8fc914285e4368b514f4ee7b22f56c01d828de,
+upstream unchanged. Preserve all prior files; no new Git refs/publication inferred.
+
+Day 13 baseline rerun `python backend/scripts/verify.py` passed 56.58s:17/0/0/0 Java
+HTTP/PostgreSQL tests, empty migration, nonroot image, restart 3.77s/persistence,
+rate limits, outage, schema drift, actual Compose, verified owned-resource cleanup.
+No remaining Day 13 failure observed. Python source/import and gates will be rechecked.
+
+Design: inline trusted snapshot avoids a second HTTP context endpoint; Java owns
+current session/mastery versions and commits only if both remain current. No DB lock
+held during AI HTTP. Stable browser submission UUIDs provide committed result replay;
+different payload reuse conflicts. Explicit authored assignments only, server-authored
+keys/rules/hint counts; explanation activity never raises mastery. Public history
+contains safe teaching/assessment projections, never raw internal responses/keys.
+Deterministic confidence/policy/planner remain Python-owned. Persist scoped private
+observation ledger and resupply bounded evidence, not invented summaries. Unsupported
+teaching explicitly unavailable; authored/disabled guards remain unchanged.
+
+Acceptance, path ownership and <=60min/repair/review budgets are recorded in roadmap.
+Start 08:00 UTC; lead tracks elapsed, per-command timeouts and bounded child deadlines;
+no hard runtime token/spend limiter available, no inference needed. Repair groups 0.
+
+Day 14 implementation checkpoint 08:23 UTC: Java source compiles; latest 35 tests pass
+(18 local HTTP AI-boundary tests plus 17 real PostgreSQL/auth/profile tests). Source-bound
+AI suite 444 passed 61.59s, Ruff/mypy 74 files and pip check passed; no Python source/test/
+evaluation/dependency/internal-contract diff. V2 migrations applied from empty schema.
+Round 1 review found public-hint accounting, submission race error mapping and prerequisite
+snapshot issues; fixed public hint availability, replay/conflict recovery and student
+learning revision. All require final real-service verification. Repair group 1: workflow/
+boundary corrections, including semantic timestamp and exact event-key checks.
+
+Real Java-Python journey initially returned 503; no successful AI call is claimed.
+Explicit Python readiness wait added; subsequent Docker inspect command itself timed
+out 5s amid slow Docker control-plane responses. Isolated Python diagnostic image then
+started/health 200 successfully. Bounded 15s inspection used, no Docker restart/unrelated
+container change. Root cause of 503 remains under investigation; repair group 2 tracks
+integration harness/service startup. No repeated-until-green or model substitution.
+Concurrency and forced-post-AI rollback scripts are written but not yet verified.
+
+Integration root-cause evidence 08:27 UTC: captured synthetic Java context/answer JSON
+validates directly as existing Python AdaptiveRequest, and direct existing adapt()
+executes authored conversation successfully. A temporary verification-only ASGI probe
+then showed actual Java HTTP transport delivered an empty body (`json_invalid` then
+missing body), not a schema-field mismatch. Java default cleartext HTTP/2 upgrade is
+incompatible with this Uvicorn/h11 boundary. AiClient now explicitly uses HTTP/1.1;
+probe removed and unmodified real Python image rerun pending. Repair group 3: confirmed
+wire-protocol integration correction. No further broad repair group is allowed;
+remaining unresolved causes would require partial handoff rather than scope expansion.
+New contract test captures synthetic contexts and verifies AI failure has no commit;
+prerequisite concurrent revision guard has a targeted isolated PostgreSQL test.
+
+First complete unmodified-service end-to-end run passed 137.05s after HTTP1.1 correction:
+37 Java tests, real authored teaching/hints/incorrect+correct+ambiguous assessments,
+private repeated-pattern context, owned history/pagination/progress/dashboard, concurrent
+replay/competing/cross-session submission, forced post-AI SQL-trigger rollback and retry,
+nonroot/restart 3.80s, AI/database outage no-commit and actual Compose journey/cleanup.
+Second review round found a narrower lookup->prepare replay race and nullable referenced
+DTO OpenAPI intersections. Source fixes and targeted regression/real-instance validation
+are in progress; no final Day 14 exit yet. Replay test initially attempted fault insertion
+inside a read-only transaction; corrected test uses a separately committed REQUIRES_NEW
+transaction (assertion preserved). Schema null branches now use Swagger 3.1 types set;
+no weakening of generated-schema consistency checks. These are targeted rechecks of
+existing workflow/contract groups, not additional milestone scope or model experiments.
+
+## Day 14 final acceptance evidence
+
+Final candidate contains 22 public operations on19 paths: preserved health/auth/profile
+plus subjects/topics/assessment catalog, owned sessions/assignments/close/messages,
+assessment submission, evidence-backed progress and dashboard. Generated public spec
+is distinct from unchanged internal AI spec. No frontend application/file was created.
+Handoff: architecture.md, API_CONTRACT.md, backend-handoff.md, backend/README.md and
+BACKEND_PROGRESS.md pointer cover schemas/auth/capabilities/database/workflows/
+frontend needs/startup/limitations. Same lead owns frontend later, sequentially.
+
+Corrected full export run passed140.58s with38 Java tests and real integration suite.
+Nine actual response instances (conversation/assessment/session/assignment/message/
+dashboard, null/object branches) plus two nullable request examples validate under
+JSON Schema2020-12 and OpenAPI3.1. Strict unknown fields preserved. Added migration
+upgrade test to prove V1 records survive V2; initial assertion mistakenly counted
+Flyway's schema-creation marker as a migration, now asserts the exact successful SQL
+version list[1,2] (stronger relevant evidence). No migration/test behavior weakened.
+Final Java suite now40 tests passes, including fractional-version rejection and
+separately committed replay-race regression. Final no-export image/Compose run is
+pending below; no-export verifies actual source/schema drift rather than silently
+rewriting contracts. Last Java build33.709s, zero failure/error/skip.
+
+Completed root checks: source-bound Python444 tests61.59s; Ruff src/tests/scripts/
+evaluation/backend scripts passed; mypy75files passed; pip check passed; both demos,
+HTTP smoke and internal exporter passed with zero internal spec/example drift. Python
+source/tests/frozen evaluation/dependency files and root Python Dockerfile unchanged.
+ORM/driver absence checked. Compose config inspection confirms AI has no database
+environment and neither AI nor PostgreSQL publishes a host port. Native Java tooling
+remains absent; all Java execution used pinned JDK/Maven/JRE containers. No live LLM,
+model download, default/provider/prompt/policy change or paid/cloud use occurred.
+
+Independent review: two read-only rounds, all confirmed source issues fixed and
+targeted regressions/rechecks added. No third review claimed. Final remaining scope
+is runtime/schema drift check, cleanup inventory, diff review and final status. CI
+now runs the real multi-service verifier and instance validation; remote execution
+has not occurred. Existing local Day13+Day14 changes are uncommitted, branch/HEAD
+unchanged. No merge/push/PR/deployment authorization inferred.
+
+Final no-export `python backend/scripts/verify.py` **passed181.48s** against final code:
+**40 Java tests, zero failures/errors/skips**, Maven33.709s; V1->V2 upgrade preserved
+fictional account/profile records; strict fractional versions rejected; replay timing
+and prerequisite revision guards passed. Real unmodified Python authored mode/Java/
+PostgreSQL journey, observed hint accounting, two distinct error observations,
+correct and ambiguous evidence, history/ownership/keyset/dashboard, concurrent
+replay/conflicts and SQL-triggered atomic rollback/retry passed. Nonroot UID10001,
+restart3.91s preserved messages/sessions/verified memory and mastery, repeat Flyway
+validation passed. AI outage preserved prior history/version; DB outage health200,
+ready503/protected503; raw AI/service secrets absent from scanned logs. Actual fresh
+Compose full journey passed and all owned containers/networks/volumes removed with
+postcondition queries. Unrelated mentoros_db preserved. Final public spec drift passed;
+no silent export occurred in this last run.
+
+`python backend/scripts/validate_public_contract.py` passed OpenAPI3.1/schema validation
+of nine captured actual synthetic response shapes plus nullable request examples.
+Additional UUID/date-time format validation passed. Public spec22 operations/19 paths;
+response object/null and enum-null schemas corrected. Final Ruff/mypy75files, pipcheck,
+internal schema actual-app equality and exporter drift, handoff link validation and
+git diff --check passed. No Python AI source/test/frozen artifact/dependency drift.
+Lead final review covered all task paths, including new untracked files. No build,
+environment secret, model weight or live data added to reviewable paths.
+
+Artifacts: backend/ Java source/migrations/tests/Docker/runbook; existing root Compose
+and shared docs/config/CI updates; public API contract/schema; complete backend-handoff
+and architecture. Local image IDs recorded by final inspection; no registry publication.
+Java local image `sha256:46e009ea8614dc80c671b079f71c0a93d27765aa870517cba5c4f28a7a275089`;
+AI local image `sha256:7ccb23b0c454ba1150e8a85a20816a44663826dd11e23812746f9db0966e2da4`.
+Elapsed about45min within60min ceiling, three repair groups, two review rounds; no
+fresh paid/model experiments. CI workflow prepared only; no exact-SHA remote CI run
+or Git delivery. Branch feature/day12-ai-service-completion and HEADde8fc914... unchanged.
+
+Checkpoint limits: functional locally verified MVP backend, not public production or
+educational-release certification. Finite fractions teaching/three-topic authored
+assessment; no live-model quality claim. Human pedagogy gates, browser/frontend E2E,
+deployment TLS/admission/distributed abuse controls, production DB roles/timeouts/
+backups, retention/deletion/password lifecycle and load SLOs remain. No new live LLM
+or production credential/student data transfer. Frontend folder remains untouched.
+Next action is user review of backend checkpoint, then separately authorized advanced
+Next.js/TypeScript UI phase; do not start Day15 automatically.
+
+# Day 13: Java backend foundation (2026-12-07, locally implementation-verified)
+
+User scope: audit all relevant existing implementation, then implement Day 13 only.
+After the concrete Java/Python ownership conflict was presented, the user explicitly
+chose Java in a separate backend folder. Existing AI engineering remains completed
+internally; Day 11 educational/human gates remain open. No frontend edits, Day 14
+implementation, commit/push/PR, deployment or live inference is authorized.
+
+Baseline: clean `feature/day12-ai-service-completion`, HEAD
+`de8fc914285e4368b514f4ee7b22f56c01d828de`, upstream same feature branch.
+Python 3.12.8 from `.venv/Scripts/python.exe`; **PYTHONPATH=src;.** binds imports to
+`D:/backend_algorithm_mentoros/src/mentoros_ai/__init__.py` (unbound interpreter can
+import an installed wheel). Actual baseline: `-m pytest -q`: **444 passed in 62.01s**;
+`-m ruff check src tests scripts evaluation`: passed;
+`-m mypy src/mentoros_ai scripts evaluation`: 71 files passed; `-m pip check`: passed.
+Existing docs/openapi.json validates with openapi_spec_validator and equals actual
+app.openapi(). No database/auth implementation exists in current Python; leftover
+migrations/ has no tracked migration source and is preserved. Docker Server 29.9.3
+is available; host Java/javac/Maven/Gradle are absent. Java 21/Maven Docker tooling is
+being prepared instead of changing the host environment.
+
+Approved design: keep root AI code/environment/image unchanged; add Java modular
+backend/ with isolated Maven dependencies, PostgreSQL/Flyway, BCrypt passwords and
+opaque hashed revocable bearer sessions. Student endpoints use authenticated UUIDs.
+Keep internal docs/openapi.json; generate distinct docs/backend-openapi.json for
+frontend. Windows docs/ARCHITECTURE.md resolves to existing docs/architecture.md;
+reuse that file. No destructive relocation or shared-environment package installs.
+
+Acceptance/path owners/budgets are in the current roadmap section. Lead owns shared
+wiring/build/security/migration/Compose/docs; native auth/profile and QA agents own
+separate Java paths; independent review follows integration. Baseline and preliminary
+boundary audit completed first. At that initial checkpoint PostgreSQL HTTP tests,
+Docker/restart/spec export and final independent review were pending (zero repairs).
+Final evidence follows. No inference budget consumed. First coordination contract:
+[API_CONTRACT.md](API_CONTRACT.md).
+
+First Java verification: Maven container Java 21/Spring Boot 3.5.16 against newly created
+PostgreSQL 16.16 applied V1 from an empty schema; **14 tests, zero failures/errors/skips**,
+BUILD SUCCESS in 1m47s. Independent read-only review identified pre-MVC authentication
+outage/CORS-error-envelope gaps and permissive JSON scalar coercion; fixed at boundaries
+with new strict-type/CORS/bearer regression tests (now 17), pending rerun. Removed unused
+Spring default user auto-configuration after its generated development-password warning
+was observed; real auth is unchanged. Review also improved stderr canary inspection and
+minute-boundary rate-limit checks. Repair group 1: integrated boundary/test corrections.
+
+Python follow-up: demo_ai.py, demo_adaptive.py, smoke_server.py and export_contracts.py
+passed; `git diff --exit-code -- docs/openapi.json docs/examples` passed. Ruff and mypy
+including backend/scripts passed (72 files), pip check and Python ORM absence passed.
+No frozen artifact, AI source/test, dependency or policy change. Java image's initial
+dependency:go-offline stage is slow; bounded build outcome still pending. Dockerfile
+is simplified to actual package build with a build cache rather than resolving unused
+plugin goals. Image/Compose/spec/final review gates were pending at that checkpoint.
+
+## Day 13 implementation and evidence
+
+Implemented Java 21/Spring Boot 3.5.16 application under backend/, with independently
+pinned Maven/PostgreSQL/JRE images. Flyway V1 creates app_user, student_profile and
+auth_session with UUID ownership/FKs, normalized unique email, JSONB array constraint,
+timestamps and session expiry/user indexes. No legacy migration was restored or
+database reset. Registration supplies an empty profile; no default/student password
+is seeded. All checks use generated fictional identities and disposable test data.
+
+HTTP routes: GET /health and /ready; POST /api/v1/auth/register, /login, /logout;
+GET /api/v1/auth/me; GET/PATCH /api/v1/students/me. BCrypt cost 12, UTF8 password bounds,
+SecureRandom 256-bit opaque tokens stored as SHA256 digests, 24h expiry, per-session
+logout, safe errors/trace IDs, strict JSON fields/scalars, 16 KiB body limit, explicit
+CORS allowlist and bounded per-process direct-peer authentication limits. UUID identity
+comes from token lookup; no user ID/email patch or foreign-profile lookup is accepted.
+Transactions cover account/profile/session creation; profile patch row locks preserve
+omitted fields. Explicit null clears only educationalLevel.
+
+Source-owned paths: backend/ Maven/source/test/migration/Docker/config/runbook and
+standard-library verification script; compose.yaml; public contract/spec/progress
+pointer; root config/README/AGENTS and existing roadmap/progress/requirements/architecture;
+CI Java job plus public schema validation. frontend/ untouched. Existing AI source,
+tests/dependencies, root Dockerfile, internal OpenAPI/examples and frozen evaluation
+artifacts are unchanged (`git diff --exit-code` verified those paths).
+
+Actual `.venv/Scripts/python.exe backend/scripts/verify.py --export` passed in 138.05s
+after targeted repairs: **17 Java HTTP/PostgreSQL tests; zero failures/errors/skips**,
+Maven BUILD SUCCESS 39.567s; real empty-schema Flyway application; nonroot image UID10001;
+session/profile persistence and repeated migration validation across restart 3.86s;
+real authentication 429 limit; database stopped -> health 200, ready 503, protected
+profile 503 sanitized envelope; stdout+stderr synthetic secret/password/token scan;
+generated public OpenAPI; actual root Compose build/start with its own empty volume,
+registration, OpenAPI disabled by default and no PostgreSQL port binding. Owned
+containers/networks/temporary volumes were removed; unrelated mentoros_db preserved.
+Final no-export drift verification and final independent review are recorded below.
+
+The first image verification build succeeded but its restart probe failed because
+Docker Desktop changed an ephemeral published port. Evidence: app healthy at the new
+binding while old probe timed out 90s. Verifier now rediscovers binding after restart;
+corrected check passed. No application assertion was weakened. Initial dependency
+go-offline took 6m50s; Dockerfile now resolves actual package goals with a cache.
+Repair group 2: verifier/Docker build corrections. Group1 fixed independent review
+boundary findings; no third repair group consumed at this checkpoint.
+
+Public frontend coordination: [API_CONTRACT.md](API_CONTRACT.md),
+[backend-openapi.json](backend-openapi.json), [backend runbook](../backend/README.md),
+[BACKEND_PROGRESS.md](BACKEND_PROGRESS.md) pointer. Public OpenAPI validates using
+installed openapi_spec_validator; internal AI schema still matches app.openapi().
+Root compose instructions: set fresh DATABASE_PASSWORD in local untracked .env,
+then `docker compose up --build -d db backend`; `/ready` on localhost:8000 checks DB.
+Frontend image/profile is explicitly optional and unverified, owned by Claude Code.
+
+Limitations: local internal foundation only, no frontend acknowledgement or actual
+browser journey; no teaching/session/assessment/progress/dashboard/context endpoints
+until separately authorized Day 14. No AI inference/provider call, model/default or
+educational policy change. Day 11 human/pedagogical gates remain open. No public release,
+TLS deployment, paid service, sensitive data transfer, Git commit/push/PR or remote CI.
+CI jobs were added but not claimed remotely executed. Host-native Java commands remain
+unexecuted because the host has no JDK/Maven; equivalent pinned Docker tooling passed.
+Before deployment: database least-privilege migration/runtime roles, backups/restore,
+retention/deletion, password reset/email verification, expired-session cleanup,
+distributed gateway abuse/admission/TLS and separate educational acceptance remain.
+
+## Day 13 final review and handoff
+
+No-export verifier `python backend/scripts/verify.py` passed in 52.84s: same 17/0/0/0
+Java integration results (Surefire 12.05s, Maven 21.837s), UID10001, restart 3.73s,
+generated public schema exactly matches tracked candidate after removing only the
+ephemeral test server URL, outage/rate/real Compose checks passed. Final review
+observed test report and no unchanged AI/evaluation/internal-contract diff. Two
+independent review rounds are complete: first findings repaired; second found no
+remaining product-security blocker and corrected bounded rate-test sample count
+from 4 to 5 to cover a 2+2 minute-boundary split. This verifier-only correction is
+included in the targeted recheck noted below, not a new product behavior or threshold.
+
+Explicit post-run Docker inventories found no owned mentoros-d13 containers, networks
+or volumes. Existing unrelated service/data preserved. Link validation passed for
+public API/handoff/backend runbook; public OpenAPI schema validator, final Ruff/mypy,
+diff whitespace and no-unintended-artifact/secret review are recorded below. No
+independent runtime token/spend isolation is claimed; all model calls remained zero.
+Total active work about 35 minutes, within 60-minute ceiling; two repair groups used,
+at most two review rounds, no repeat-until-green behavior. Local-only implementation
+and contracts are verified; frontend agreement and GitHub CI/publication remain separate.
+Next milestone is Day 14 core learning APIs and requires separate authorization.
+
+Targeted final verifier recheck after the five-request correction passed in 52.53s:
+17 tests, zero failures/errors/skips (Surefire 12.04s, Maven 22.002s), nonroot/restart
+3.72s, rate/outage/schema drift/actual Compose passed. Final image ID:
+`sha256:c80ec008eb85289600d1b533a2643781b0516e116b11c494ad568d3861722333`.
+Cleanup postconditions were strengthened to fail on residual owned resources;
+the exact Docker-query logic was exercised directly and found no owned containers,
+networks or volumes. Final Ruff passed; mypy 72 files passed; both OpenAPI validators
+and internal actual-app equality passed; new handoff links and git diff --check passed.
+Lead reviewed tracked diff and all new owned paths for secrets/unintended artifacts;
+no production data/credentials, model weights, target/ cache or environment secret
+file is included. Git remains on the original feature branch/HEAD, with local
+uncommitted changes only. No remote CI, frontend acceptance or learner-release claim.
+
 # Day 12: AI service completion (authorized 2026-12-03)
 
 Base `e65c7a69b680b2ff48484ab4078398df4bfc5523`, starting branch
@@ -110,7 +428,7 @@ Before final artifact run: full source suite **444 passed in 71.29s**, zero skip
 Ruff and mypy (71 source/script/evaluation files) passed. Both synthetic demos, loopback
 HTTP smoke, existing 48-case evaluation terminal controls, pip check, OpenAPI validation
 and no-ORM checks passed. No installed Docker image counts as production deployment;
-no Java server or production credentials used. No merge, educational release or Day13.
+no Java server or production credentials used. No merge, educational release or Day 13.
 
 Final local candidate: **444 passed in 69.71s**, zero failures/skips; Ruff/mypy71files
 passed. Final pinned-image build/runtime/in-flight shutdown passed (UID1000,
@@ -128,7 +446,7 @@ completed **success**, including full software/evaluation, isolated wheel and no
 Docker acceptance: https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/47022469628
 Internal engineering scope is verified; Day 11 educational acceptance remains partial.
 This documentation-only checkpoint records observed CI, not a new implementation or
-education result; its own feature-branch CI is tracked separately. No merge/Day13.
+education result; its own feature-branch CI is tracked separately. No merge/Day 13.
 
 ## Remaining educational and operational limits
 

@@ -1,0 +1,7 @@
+target/
+.env
+.env.*
+.m2/
+scripts/
+README.md
+openapi.json

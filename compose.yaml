@@ -1,0 +1,62 @@
+name: mentoros
+services:
+  db:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_DB: mentoros
+      POSTGRES_USER: mentoros
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in a local untracked .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mentoros -d mentoros"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [database]
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/mentoros
+      DATABASE_USERNAME: mentoros
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:3000}
+      AUTH_REQUESTS_PER_MINUTE: ${AUTH_REQUESTS_PER_MINUTE:-30}
+      OPENAPI_ENABLED: ${OPENAPI_ENABLED:-false}
+      AI_BASE_URL: http://ai:8000
+      AI_SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN to a fresh random secret of at least32 characters}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-12}
+    ports: ["127.0.0.1:${BACKEND_PORT:-8000}:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      ai: {condition: service_healthy}
+    networks: [database, application]
+    stop_grace_period: 15s
+  ai:
+    build: .
+    environment:
+      APP_ENV: development
+      BACKEND_MODE: mock
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN}
+      TEACHING_MODE: authored
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+      LANGCHAIN_TRACING: "false"
+    networks: [application]
+    stop_grace_period: 15s
+  frontend:
+    profiles: [frontend]
+    image: ${FRONTEND_IMAGE:-mentoros-frontend:local}
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [application]
+    depends_on:
+      backend: {condition: service_healthy}
+networks:
+  database:
+    internal: true
+  application:
+volumes:
+  postgres_data:

@@ -1,5 +1,12 @@
 # Data ownership
 
+Day14 implements the Java side of this boundary in backend/: accounts/profiles,
+session/assignment/history, authored catalog, assessment attempts and atomic learning
+evidence/replay. Historical "future Java" descriptions below identify the ownership
+contract, not an instruction to recreate Python persistence. Java uses inline trusted
+snapshots; the optional callback context endpoint remains unimplemented. Public APIs
+project only committed student-safe data; no raw internal AI response is proxied.
+
 | Data or behavior | Python AI | Future Java backend |
 |---|---|---|
 | Student/parent/teacher identity and authorization | Authenticate calling service | Authoritative accounts and access policy |

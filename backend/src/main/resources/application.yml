@@ -1,0 +1,45 @@
+server:
+  port: ${PORT:8000}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  tomcat:
+    connection-timeout: 20s
+    max-swallow-size: 16KB
+spring:
+  application:
+    name: mentoros-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/mentoros}
+    username: ${DATABASE_USERNAME:mentoros}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 3000
+  flyway:
+    enabled: true
+    clean-disabled: true
+    validate-migration-naming: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+  mvc:
+    log-request-details: false
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:false}
+app:
+  ai:
+    base-url: ${AI_BASE_URL:http://localhost:8001}
+    service-token: ${AI_SERVICE_TOKEN:}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:12}
+  allowed-origins: ${FRONTEND_ORIGINS:http://localhost:3000}
+  auth-requests-per-minute: ${AUTH_REQUESTS_PER_MINUTE:30}
+logging:
+  level:
+    org.springframework.security: WARN
+    org.springframework.web: WARN

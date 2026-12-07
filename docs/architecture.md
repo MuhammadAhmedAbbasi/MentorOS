@@ -1,5 +1,77 @@
 # Standalone AI architecture
 
+## Day 14 Java learning integration
+
+Sequential phases: backend now; Next.js/TypeScript frontend later after checkpoint
+review. Java accounts/auth/profile remain unchanged. `learning/` owns explicit session,
+assignment and turn workflows; `catalog/` exposes finite key-free curriculum;
+`dashboard/` reads evidence-backed summaries; `ai/` performs bounded authenticated
+HTTP and strict existing-v1 response validation. The Python graph/policy/runtime stays
+independent of PostgreSQL. No AI code is relocated or replaced.
+
+```mermaid
+flowchart LR
+    Frontend[Next.js frontend: deferred] -->|Student bearer, public v1| Java[Java Spring Boot backend]
+    Java -->|Accounts and authoritative learning transactions| DB[(Private PostgreSQL)]
+    Java -->|Service bearer and bounded inline snapshot| AI[Existing Python internal v1 API]
+    AI --> Graph[Existing deterministic tutoring graph]
+    AI --> Worker[Restricted spawned SymPy evaluator]
+    Graph --> Catalog[Finite authored teaching]
+    AI -->|Uncommitted validated proposals| Java
+```
+
+Turn data flow: authenticated UUID -> owned session/catalog -> repeatable-read bounded
+context snapshot -> close read transaction -> existing Python `/tutoring/adapt` ->
+validate response -> lock student-learning revision, current mastery, then session ->
+recheck revisions/replay -> atomic safe messages, attempt/audit/mastery/observations/
+events/submission result -> public projection. No database lock spans HTTP. Student
+learning revision detects prerequisite changes including previously absent evidence.
+Concurrent stale turns return 409; stable submission UUID/payload retries replay the
+original committed result. Conflicting submission UUID reuse is rejected, including
+races on different sessions/topics. Sequences support owned keyset history.
+
+Flyway V2 is additive to Day 13 V1. Java owns authored subject/topic/exercise catalog,
+sessions, assignments, messages, assessment attempts, mastery/audits, scoped private
+observations, key-free events and committed turn replay. No SQL/ORM dependency enters
+Python. Confidence summaries are derived by the unchanged Python policy from Java's
+verified ledger; no speculative student-facing diagnosis is persisted. Public hints
+expose availability only; hint delivery is a tracked turn, not an untracked catalog read.
+
+Root local Compose starts Java, private PostgreSQL and private authored-mode Python.
+Java sends inline contexts; Python's empty mock adapter is never used as persistent
+context or fallback. Local service traffic uses Docker hostnames; production requires
+private TLS, approved service credentials and a separately reviewed deployment design.
+No inference/provider call is needed for authored mode or deterministic assessment.
+
+## Day 13 product boundary (Java, authorized 2026-12-07)
+
+The user reaffirmed Java for the product backend in a separate `backend/` folder.
+The existing Python package remains at `src/mentoros_ai`; do not relocate its source,
+virtual environments, frozen evaluation evidence or internal API. A Java 21/Spring
+Boot modular application owns accounts, bearer sessions, student profiles and future
+authoritative learning records. PostgreSQL access is through Spring JDBC; Flyway owns
+new Java migrations. No database dependency is added to the AI runtime. The root
+Python image/build and historical evidence remain independently reproducible.
+
+Browser -> Java public `/api/v1` -> Java-owned PostgreSQL. In Day 14, Java calls
+the existing Python internal API with server-authorized context and commit validated
+proposals atomically. Day 13 does not implement teaching or expose internal AI tokens
+to the browser. Existing Java/AI ownership and educational restrictions below stand.
+
+Root Compose is local development: Java 8000 plus private PostgreSQL and private AI;
+future frontend has an explicit optional profile. Frontend is deferred to the same
+lead's reviewed design phase; no frontend build is assumed. Native development uses JDK21/Maven/PostgreSQL. Docker
+development builds Java in a Maven image, without installing a host toolchain.
+
+This additive layout avoids moving a verified Python package and keeps dependency
+and failure boundaries clear. Rejected alternatives: restoring archived Python ORM
+code violates the retained ownership choice; relocating the AI package adds avoidable
+packaging/evaluation risk. No shared database transaction spans Java and Python.
+
+The [public student contract](API_CONTRACT.md) is distinct from the unchanged
+[internal AI contract](api-contracts.md). Public OpenAPI is generated separately as
+docs/backend-openapi.json; docs/openapi.json retains its existing exporter/CI role.
+
 Day 12 extends this service in place. `TEACHING_MODE` routes inside the existing
 generation handler: `authored` -> finite `teaching/authored.py` catalog; `disabled`
 -> explicit unavailable; `llm` -> existing development provider. Production defaults
