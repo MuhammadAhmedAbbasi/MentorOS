@@ -1,5 +1,81 @@
 # Revised roadmap after the Day 8 extraction
 
+## Day 14: core Java backend and Python integration (locally verified 2026-12-07)
+
+Sequential product phases supersede the earlier separate frontend-agent plan.
+Day 14 implements backend only; Next.js/TypeScript frontend is Days 15-16 after backend
+checkpoint review under a separate UI prompt. Preserve existing Day 13 local work and
+Python package/internal API/frozen evidence. No publishing/deployment/model calls.
+
+Acceptance: recheck Day 13; catalog; owned session/assignment/message history; inline
+Java-authorized bounded context to existing `/internal/v1/tutoring/adapt`; typed safe
+public projection; transactional messages/attempts/mastery/audit/observations/events;
+snapshot checks and submission replay/conflicting replay; supported authored assessment
+and honest progress/dashboard; bounded HTTP/failure/invalid response handling; real
+Java/Python/PostgreSQL integration/restart/ownership/concurrency/rollback; exported
+actual public OpenAPI; Docker service networking and comprehensive backend handoff.
+
+Lead owns workflow/schema/migrations/config/Compose/docs/verification; bounded native
+agents own ai/** transport+validator and catalog/**+dashboard/** separately; QA/review
+read-only or named test paths. <=60min active, assignments<=10min30calls, two repairs
+per cause/three repair groups total/two review rounds. No descendants/Git refs/installs
+by children. Source-bound Python gates plus Docker Maven verification and integration
+smoke; synthetic records only, no live inference/paid usage. Model quality study is
+not required: no model/prompt/policy change; educational human gates remain open.
+
+Acceptance evidence: source-bound AI444 tests; Java40 tests; real unchanged authored
+Python+Java+PostgreSQL journey, concurrent replay/conflicts and forced post-AI rollback;
+V1->V2 migration preservation, nonroot/restart, AI/database outage, actual Compose;
+22 public operations/19 paths, generated schema drift and nine actual response instance
+validations. Final no-export verifier181.48s; independent reviews two rounds with
+confirmed findings fixed/rechecked. Full evidence/limitations in current progress.
+GitHub delivery is now authorized by "commit it on github" on2026-12-07: create,
+commit and push feature/day14-java-backend only; record exact-SHA Actions evidence
+in progress. No PR/merge/deployment/educational release is authorized.
+Implementation published as4add4dc on feature/day14-java-backend; remote SHA verified.
+Exact-SHA CI started (run47787858172); outcome still pending at this document update.
+Delivery follow-up fixed Linux verifier output ownership; fix published as09c85c6.
+Its Java run47789273254 was blocked by Maven Central429 before compilation;
+failed-job retry was denied403 by GitHub. No remote Java CI success is claimed.
+See progress for delivery evidence. Previous "local-only" paragraphs below are
+historical implementation checkpoints superseded by this explicit delivery approval.
+Next action: user backend checkpoint review; frontend awaits separate advanced UI
+prompt for Days15-16. No frontend development started automatically.
+
+## Day 13: Java backend foundation (locally implementation-verified 2026-12-07)
+
+The latest user decision retains Java and explicitly requests a separate `backend/`.
+The Python-centric stack in the pasted master prompt is superseded for the product
+backend only: Java 21/Spring Boot, JDBC, PostgreSQL and Flyway; existing Python AI
+packaging, contracts, graph and policies remain in place. No frontend edits, Day 14
+learning implementation, Git publication, live model calls or public deployment.
+
+Acceptance checklist: isolated build/runtime; empty PostgreSQL migration/repeated
+startup; registration/login/logout/current user and persisted own-profile GET/PATCH;
+password/token protection, validation, ownership and CORS tests; public generated
+OpenAPI distinct from internal AI schema; local Docker/nonroot startup/restart;
+existing AI baseline and independent review; documented remaining educational gates.
+
+Lead owns build/security/config/migrations/shared docs/Compose/verification; auth agent
+owns Java auth/profile packages; QA owns BackendIntegrationTest and test YAML;
+independent review read-only. At most three children, assignments <=10 minutes/30
+calls, active milestone <=60 minutes including audit, <=2 repairs per cause, <=3
+repair groups overall, <=2 review rounds. Commands run with subprocess timeouts;
+stop/preserve partial evidence on missing infrastructure or unresolved gate. No hard
+token/spend limiter is available; no paid inference or model execution is needed.
+
+See [student API contract](API_CONTRACT.md) and current [progress](progress.md).
+Day 14 is the next planned milestone and requires separate authorization.
+
+Evidence: existing AI 444 tests and source-bound gates/demos/contracts pass; 17 Java
+HTTP/PostgreSQL integration tests pass; nonroot image, empty/repeated migrations,
+restart persistence, protected/outage behavior, rate limits, generated schema/drift
+and actual Compose/private database startup pass. Two independent review rounds
+completed; confirmed product findings fixed/rechecked. No frontend acceptance,
+remote CI, public deployment or educational-release approval is claimed. Changes are
+local and uncommitted on existing feature/day12-ai-service-completion; no Git ref
+change/publication authorization was inferred from Day 13 implementation scope.
+
 Days 1-8 are preserved at `archive/day8-integrated-8d08703`. Their completed AI
 intelligence now lives in a standalone Python package; persistence belongs to future
 Java development. See [progress](progress.md) and [preservation audit](integrated-day8-reference.md).
@@ -14,7 +90,10 @@ versioned prompt/service without changing assessment or mastery policy.
 | Day 10: Adaptive agent integration (implemented) | Unified `/adapt`, existing graph, pure learning proposals, next-action planner, scoped question/hint contract, explicit versioned five-turn synthetic consumption. No backend CRUD. See [report](day10-report.md). |
 | Day 11: AI reliability and educational evaluation (framework implemented; quality gates partial) | 48-case offline regression framework, explicit abstention, educational rubrics, fault/scope checks, JSON reports and bounded local inference. Final live math/rubric quality remains unverified; see [progress](progress.md). |
 | Day 12: AI microservice completion (internal engineering verified) | Stable v1 envelopes with coordinated new teaching metadata, authored/disabled production release guards, privacy/configuration fixes, verified clean wheel/nonroot image and Java runbook. 444 tests and exact-SHA CI passed. Day 11 educational gates remain open; no learner-release approval. |
-| After Day 12 | Java backend against contracts, then frontend, then cross-service/educational acceptance tests. |
+| Day 13 | Java account/profile/PostgreSQL foundation, locally verified; local work preserved. |
+| Day 14 | Core Java learning APIs and existing Python integration; current acceptance/evidence above. |
+| Day 15 | Advanced Next.js/TypeScript frontend design and implementation, after backend checkpoint review and separate UI prompt. |
+| Day 16 | Frontend completion, browser/end-to-end integration, testing and deployment preparation; no deployment implied. |
 
 Before Day 11, study generated-language evaluation, untrusted prompt inputs, transient
 graph state versus durable student records, evidence confidence, optimistic version

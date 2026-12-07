@@ -33,6 +33,8 @@ jobs:
       - run: python scripts/demo_adaptive.py
       - run: python scripts/smoke_server.py
       - run: python scripts/export_contracts.py
+      - name: Validate separate student backend OpenAPI
+        run: python -c "import json; from openapi_spec_validator import validate; validate(json.load(open('docs/backend-openapi.json')))"
       - run: git diff --exit-code -- docs/openapi.json docs/examples
       - name: Verify ORM independence
         run: python -c "import importlib.util; assert all(importlib.util.find_spec(x) is None for x in ['sqlalchemy', 'alembic', 'asyncpg', 'psycopg'])"
@@ -40,3 +42,26 @@ jobs:
         run: python scripts/verify_wheel.py
       - name: Verify nonroot image and internal HTTP
         run: python scripts/smoke_image.py --image mentoros-ai:ci
+  java-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: .venv/day13-m2
+          key: backend-maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
+      - name: Real PostgreSQL, HTTP tests, nonroot image, persistence and Compose
+        run: python backend/scripts/verify.py
+      - name: Validate actual HTTP response schemas
+        run: |
+          python -m pip install openapi-spec-validator==0.9.0
+          python backend/scripts/validate_public_contract.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: java-backend-test-results
+          path: backend/target/surefire-reports/

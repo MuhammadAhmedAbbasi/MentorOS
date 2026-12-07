@@ -1,5 +1,20 @@
 # Current scope
 
+Day 14 latest authorization supersedes the Day 13-only paragraph below: finish core
+Java backend/AI integration, authenticated sessions/history, Java-owned bounded context,
+verified assessments/progress/dashboard and Docker/contract/testing/handoff. Sequential
+frontend Next.js/TypeScript work waits for Days 15-16 backend checkpoint review. Python
+AI engine/internal API/frozen evidence/policies remain unchanged. No live model call,
+publishing or deployment is implied. See current roadmap acceptance criteria.
+
+Day 13 (authorized 2026-12-07) additionally establishes a separate **Java** backend/.
+The user explicitly retained Java after reviewing the Python-centric master prompt.
+Implement only PostgreSQL/Flyway foundation, end-user registration/login/logout/me,
+own-profile retrieval/update, Docker setup and frontend API contracts. Preserve the
+standalone AI behavior below. Day 14 learning APIs/frontend/live inference/deployment
+are outside this authorization. See the current [roadmap](roadmap.md) acceptance
+checklist and [public student contract](API_CONTRACT.md).
+
 This repository builds the standalone Python MentorOS AI service after completed Day 8.
 It preserves tutoring decisions, safe mathematical assessment, heuristic-v1 mastery,
 authored-match-v1 misconception evidence and Ollama invocation infrastructure.

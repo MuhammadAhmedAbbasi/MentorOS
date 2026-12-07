@@ -1,4 +1,9 @@
 # Python
+# Java backend build output and native environment files
+backend/target/
+backend/.env
+backend/.env.*.local
+
 __pycache__/
 *.py[cod]
 *.pyo

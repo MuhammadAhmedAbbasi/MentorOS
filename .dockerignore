@@ -1,4 +1,6 @@
 mentorenv
+backend
+frontend
 .venv
 .git
 .env*

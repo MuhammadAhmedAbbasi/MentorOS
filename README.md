@@ -1,5 +1,16 @@
 # MentorOS AI
 
+Day14 core backend lives in [backend/](backend/README.md), with Java-owned sessions,
+authored assessments/history/progress and existing Python integration. Configure
+DATABASE_PASSWORD and SERVICE_TOKEN in local untracked .env, then
+`docker compose up --build -d db ai backend`. Both product phases are now owned by the
+same lead sequentially; Next.js/TypeScript frontend waits for backend checkpoint review.
+See the [public contract](docs/API_CONTRACT.md) and [handoff](docs/backend-handoff.md).
+
+The [student API contract](docs/API_CONTRACT.md) is separate from the internal AI
+specification below. Run standalone host AI on port8001 if Java occupies8000.
+See [progress](docs/progress.md) for actual verification and remaining release gates.
+
 Standalone Python AI microservice with Day 12 operational safeguards and authored
 fraction support, extending Day 10 adaptive learning orchestration on the
 verified Day 8 extraction and Day 9 teaching graph. Java will own student records and PostgreSQL;

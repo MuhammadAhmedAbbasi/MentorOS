@@ -1,5 +1,92 @@
 # Java backend integration handoff
 
+## Day 14 complete backend checkpoint
+
+Java 21/Spring Boot backend/ now implements the student API described in
+[API_CONTRACT.md](API_CONTRACT.md) and generated
+[backend-openapi.json](backend-openapi.json). Internal Python OpenAPI below remains
+separate/unchanged. Frontend Next.js/TypeScript work is sequential and deferred until
+this backend checkpoint is reviewed with the separate advanced design prompt.
+
+System: browser bearer -> Java ownership/validation -> PostgreSQL bounded context ->
+existing authenticated Python adaptive API -> strict response validation -> Java
+version/replay checks and atomic commit -> student-safe response. Java owns all
+accounts, session state, messages, assignments, attempts, mastery/audits, observation
+ledgers and events. Python stores no history, answers, checkpoints or product records.
+Inline context avoids implementing the optional Python->Java context callback.
+
+Use auth/register/login to obtain opaque 24h bearer, then auth/me/profile endpoints.
+Browse mathematics/three topics/six authored exercises; create a topic session; send
+conversation with submission UUID/version. To assess, explicitly assign a same-topic
+authored exercise, then submit its answer through the assessment route. Java supplies
+authoritative reference/rules, server time and tracked hint count; Python restricted
+SymPy decides correctness. Only decisive verified attempts affect heuristic-v1 counts/
+scores; ambiguous attempts preserve score/count/recency. No explanation/view/practice
+recommendation is evidence of mastery. Dashboard shows actual stored records, explicit
+empty states and null recommendation. Fractions has finite authored teaching; other
+supported catalog topics offer assessment and explicit unavailable teaching.
+
+Database relationships: app_user -> auth_session/profile/learning_revision/mastery;
+subject -> topic -> authored exercise; student -> teaching_session -> assignments/
+messages; assignment -> attempt -> mastery_audit/private observations/key-free events;
+student submissionUUID -> one committed public response. Composite FKs bind attempt
+student/session/assignment/exercise. Unique active assignment, unique attempt per
+assignment, unique student/submission and distinct-exercise observation constraints
+prevent duplicate evidence. Flyway V1 foundation and additive V2 learning migration
+apply/validate at startup; no destructive reset or historical Python ORM is restored.
+
+Preparation uses repeatable-read snapshots. No lock spans AI HTTP. Commit locks student
+learning revision, mastery, session, then validates versions; revisions detect all
+assessment changes including prerequisites. Session assignment/hints/history changes
+are guarded by its version. Submission replay is checked before HTTP and again at
+commit. Duplicate same payload returns original result; conflicting reuse or stale
+context returns409; reload and use new submission for a new calculation. Triggered
+post-AI database failure rolls back all records; Python never claims durable success.
+
+Frontend requirements: source/render semantics, schemas/nullability, pagination,
+status codes, error codes and loading/retry protocol are in public contract. Send
+bearer only to Java, retain unsent input, serialize workspace turns, use exact same
+submission/payload on lost-response retry, fetch latest session after conflict.
+Do not display internal pattern hypotheses, answer keys, hidden prompts or raw JSON.
+Hints are requested through tracked messages; public catalog exposes availability.
+Source metadata distinguishes authored/fallback/unavailable; no free-form LLM release
+is implied. Recommended next actions remain recommendations, not graded assignments.
+
+Local startup: configure random DATABASE_PASSWORD and SERVICE_TOKEN in untracked root
+.env, then `docker compose up --build -d db ai backend`. Java localhost8000, optional
+future frontend3000, database and AI no host binding. Compose is development-only;
+production TLS/service allowlists, secret rotation, migration/runtime DB roles,
+backup/restore, distributed abuse/concurrency controls and privacy retention/deletion
+remain separate deployment work. No public production or regulatory claim.
+Database statement/lock timeouts, whole-request/slow-client ingress deadlines and
+capacity/load SLOs are not established by these local functional checks. Account/
+session deletion APIs and retention jobs remain future work; no hidden AI storage
+or checkpoint exists to substitute for that lifecycle design.
+
+Verification: run `python backend/scripts/verify.py` (Docker/JDK21/Maven/PostgreSQL/
+Python authored service) plus root source-bound AI gates. `--export` intentionally
+regenerates public OpenAPI; default checks schema drift. Exact observed counts,
+failures/repairs and unavailable checks belong in current progress; tests/code
+generation alone are not a completed cross-service or educational acceptance claim.
+Then run `python backend/scripts/validate_public_contract.py` in the existing Python
+development environment to validate nine actual captured synthetic response shapes
+and nullable request examples against the generated schemas. Output samples are
+ignored backend/target artifacts, never learner data or tokens. CI installs the pinned
+existing OpenAPI validator for this test-only check; no AI runtime dependency is added.
+No frozen evaluation result or default model changed. Human educational review gates
+remain open; Days 15-16 browser/UI/E2E are not performed by Day 14 backend verification.
+
+Observed Day 14 results (2026-12-07): **444 Python tests and 40 Java tests passed**, zero
+Java failures/errors/skips; final real-service Docker/Maven/Compose verifier passed
+in 181.48s with restart 3.91s. Verified ownership, committed replay, concurrent conflicts,
+forced post-AI rollback/retry, hint/evidence provenance, ambiguous no-score behavior,
+V1->V2 preservation and AI/database outage handling. Nine actual public response
+instances and nullable request examples validate against the exported schemas; final
+no-export run found no drift. Ruff, mypy 75 files, dependency checks, root demos/HTTP/
+internal exporter, handoff links and diff checks passed. Two independent review rounds
+completed with confirmed findings fixed/rechecked. Host-native Java, frontend browser
+journey, live inference, remote CI and production deployment were not performed.
+
 ## Day 12 operational handoff and deployment runbook
 
 This is an internal Python integration artifact, not a deployed Java service or an

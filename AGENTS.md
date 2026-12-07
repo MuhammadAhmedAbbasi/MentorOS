@@ -1,5 +1,16 @@
 # MentorOS engineering workflow
 
+## Current authorized extension: Day 14 Java backend
+
+The latest 2026-12-07 strategy authorizes core learning APIs/Java-Python integration
+for Day 14, after rechecking Day 13. Backend/frontend development phases are sequential;
+same lead owns Next.js/TypeScript later in Days 15-16 only after checkpoint review.
+Existing standalone-only instructions below still apply to the
+**Python AI runtime**, not to the newly authorized Java product backend. Preserve
+root AI source, packaging, internal OpenAPI and frozen evidence. Frontend development remains deferred to the separately reviewed phase.
+See backend/AGENTS.md, roadmap/progress and student contract. Do not start frontend,
+publish Git changes or deploy without separate authorization.
+
 ## Scope and startup
 
 Follow applicable global guidance and the latest explicit user scope first. This file
