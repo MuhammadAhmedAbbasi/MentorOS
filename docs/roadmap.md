@@ -32,6 +32,10 @@ confirmed findings fixed/rechecked. Full evidence/limitations in current progres
 GitHub delivery is now authorized by "commit it on github" on2026-12-07: create,
 commit and push feature/day14-java-backend only; record exact-SHA Actions evidence
 in progress. No PR/merge/deployment/educational release is authorized.
+Implementation published as4add4dc on feature/day14-java-backend; remote SHA verified.
+Exact-SHA CI started (run47787858172); outcome still pending at this document update.
+See progress for delivery evidence. Previous "local-only" paragraphs below are
+historical implementation checkpoints superseded by this explicit delivery approval.
 Next action: user backend checkpoint review; frontend awaits separate advanced UI
 prompt for Days15-16. No frontend development started automatically.
 
