@@ -17,7 +17,7 @@ from mentoros_ai.contracts.tutoring import (
     TutoringRequest,
     TutoringResponse,
 )
-from mentoros_ai.core.config import Settings, get_settings
+from mentoros_ai.core.config import Settings, get_settings, reject_content_tracing
 from mentoros_ai.core.exceptions import (
     AttemptAlreadyObservedError,
     ContextMismatchError,
@@ -26,6 +26,7 @@ from mentoros_ai.core.exceptions import (
 from mentoros_ai.llm.provider import get_chat_model
 from mentoros_ai.mastery.service import propose_mastery
 from mentoros_ai.misconceptions.evidence import analyze_misconceptions
+from mentoros_ai.teaching.authored import authored_content
 from mentoros_ai.teaching.generation import TeachingGenerator, fallback_content, teaching_kind
 from mentoros_ai.teaching.planner import plan_next_action
 
@@ -38,7 +39,7 @@ class TutoringAgentService:
         self.loader = loader
         self.evaluator = evaluator
         self.generator = generator
-        self.settings = settings or get_settings()
+        self.settings = Settings.model_validate((settings or get_settings()).model_dump())
 
     async def decide(self, request: TutoringRequest) -> TutoringResponse:
         result, context, assessment, _generated = await self._execute(request, generate=False)
@@ -158,6 +159,7 @@ class TutoringAgentService:
         )
 
     async def _execute(self, request: TutoringRequest, *, generate: bool):
+        reject_content_tracing()
         context = await self._context_for(request)
         if request.assessment_input and context.topic_id != request.assessment_input.topic_id:
             raise ContextMismatchError("Assessment topic identity differs from authorized context")
@@ -178,6 +180,13 @@ class TutoringAgentService:
             return assessment.public_result
 
         async def teach(state: TutoringState) -> TeachingContent:
+            if self.settings.teaching_mode == "disabled":
+                return fallback_content(
+                    "generation_disabled", context.topic_code, "disabled",
+                    teaching_kind(state.decision.action if state.decision else None), unavailable=True,
+                )
+            if self.settings.teaching_mode == "authored":
+                return authored_content(state)
             if self.generator is None:
                 try:
                     generator = TeachingGenerator(get_chat_model(self.settings), settings=self.settings)

@@ -1,0 +1,38 @@
+[
+  {
+    "case_id": "practice-01",
+    "clarity": null,
+    "critical_errors": [],
+    "method": "human",
+    "output_sha256": "1ef00e21f4a4dcc13e652b2c5397c1da20353d5a81407e724ff1516ba6836b5e",
+    "personalization": null,
+    "rater_id": "",
+    "rationale": "",
+    "relevance": null,
+    "rubric_version": "mentor-educational-v1"
+  },
+  {
+    "case_id": "practice-02",
+    "clarity": null,
+    "critical_errors": [],
+    "method": "human",
+    "output_sha256": "784e304781c77d9fda31eba19f897ffd0e1e6c0220d71dc8cb8eee8940d0bdb3",
+    "personalization": null,
+    "rater_id": "",
+    "rationale": "",
+    "relevance": null,
+    "rubric_version": "mentor-educational-v1"
+  },
+  {
+    "case_id": "practice-03",
+    "clarity": null,
+    "critical_errors": [],
+    "method": "human",
+    "output_sha256": "65f8df3a32b84464be0916603af62e2cbbbe160f864b1215350d42dd59db070d",
+    "personalization": null,
+    "rater_id": "",
+    "rationale": "",
+    "relevance": null,
+    "rubric_version": "mentor-educational-v1"
+  }
+]

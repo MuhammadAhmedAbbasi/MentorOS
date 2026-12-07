@@ -1,0 +1,1253 @@
+{
+  "cases": 36,
+  "cases_with_supported_claims": 22,
+  "dataset_sha256": "d2d7b5f060c21062a1afe7c9c7410f3526feda2a5c7b5a46e9aa3222b47a1a0d",
+  "educational_readiness": "not established",
+  "explanatory_prose": "unverified",
+  "false_claims": 0,
+  "human_ratings": 0,
+  "interpretation": "Repeated catalog equations across synthetic contexts; not independent samples, not a live-model comparison.",
+  "mode": "day12-authored-regression-not-model-evaluation",
+  "model_calls": 0,
+  "recognized_claims": 58,
+  "results": [
+    {
+      "action": "explain",
+      "case_id": "teach-01",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "teach-02",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "teach-03",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "teach-04",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "hint",
+      "case_id": "teach-05",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "hint",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Find a common denominator before combining the fractions.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "864681cda39d74a03349172d8906c4d41b43e11c19d17e71f09e55c1d32b6ed7"
+    },
+    {
+      "action": "hint",
+      "case_id": "teach-06",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "hint",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Find a common denominator before combining the fractions.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "864681cda39d74a03349172d8906c4d41b43e11c19d17e71f09e55c1d32b6ed7"
+    },
+    {
+      "action": "hint",
+      "case_id": "teach-07",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "hint",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Find a common denominator before combining the fractions.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "864681cda39d74a03349172d8906c4d41b43e11c19d17e71f09e55c1d32b6ed7"
+    },
+    {
+      "action": "hint",
+      "case_id": "teach-08",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "hint",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Find a common denominator before combining the fractions.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "864681cda39d74a03349172d8906c4d41b43e11c19d17e71f09e55c1d32b6ed7"
+    },
+    {
+      "action": "worked_example",
+      "case_id": "teach-09",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "worked_example",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Separate ungraded example: add one quarter and one sixth of the same-sized whole. The denominators differ, so use twelfths. Multiply numerator and denominator of one quarter by three, and of one sixth by two.\n1/4 = 3/12\n1/6 = 2/12\n3/12 + 2/12 = 5/12\nThe total is five twelfths, which is less than a half: a half is six twelfths. Try explaining why the denominator remains twelve.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "3/12 + 2/12 = 5/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "c372ae3f0b91e2453dc2d9e4e49af397de52508ed4ff6877c8ee7be13a2fc358"
+    },
+    {
+      "action": "worked_example",
+      "case_id": "teach-10",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "worked_example",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Separate ungraded example: add one quarter and one sixth of the same-sized whole. The denominators differ, so use twelfths. Multiply numerator and denominator of one quarter by three, and of one sixth by two.\n1/4 = 3/12\n1/6 = 2/12\n3/12 + 2/12 = 5/12\nThe total is five twelfths, which is less than a half: a half is six twelfths. Try explaining why the denominator remains twelve.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "3/12 + 2/12 = 5/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "c372ae3f0b91e2453dc2d9e4e49af397de52508ed4ff6877c8ee7be13a2fc358"
+    },
+    {
+      "action": "worked_example",
+      "case_id": "teach-11",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "worked_example",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Separate ungraded example: add one quarter and one sixth of the same-sized whole. The denominators differ, so use twelfths. Multiply numerator and denominator of one quarter by three, and of one sixth by two.\n1/4 = 3/12\n1/6 = 2/12\n3/12 + 2/12 = 5/12\nThe total is five twelfths, which is less than a half: a half is six twelfths. Try explaining why the denominator remains twelve.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "3/12 + 2/12 = 5/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "c372ae3f0b91e2453dc2d9e4e49af397de52508ed4ff6877c8ee7be13a2fc358"
+    },
+    {
+      "action": "worked_example",
+      "case_id": "teach-12",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "worked_example",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Separate ungraded example: add one quarter and one sixth of the same-sized whole. The denominators differ, so use twelfths. Multiply numerator and denominator of one quarter by three, and of one sixth by two.\n1/4 = 3/12\n1/6 = 2/12\n3/12 + 2/12 = 5/12\nThe total is five twelfths, which is less than a half: a half is six twelfths. Try explaining why the denominator remains twelve.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "3/12 + 2/12 = 5/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "c372ae3f0b91e2453dc2d9e4e49af397de52508ed4ff6877c8ee7be13a2fc358"
+    },
+    {
+      "action": "review_prerequisite",
+      "case_id": "teach-13",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "prerequisite_review",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Let's review arithmetic before fraction addition. Addition combines counts of the same kind of item: two counters and three counters make five counters.\n2 + 3 = 5\nFor fractions, a common denominator names that same kind of equal-sized part. Before returning to fractions, how many counters are four counters and one more counter?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "2 + 3 = 5",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 1,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 1
+      },
+      "output_sha256": "80e1db048d46c8794e7d1f44ab31e7225fb24add4973ee8082dc0a9c44ca8f11"
+    },
+    {
+      "action": "review_prerequisite",
+      "case_id": "teach-14",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "prerequisite_review",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Let's review arithmetic before fraction addition. Addition combines counts of the same kind of item: two counters and three counters make five counters.\n2 + 3 = 5\nFor fractions, a common denominator names that same kind of equal-sized part. Before returning to fractions, how many counters are four counters and one more counter?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "2 + 3 = 5",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 1,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 1
+      },
+      "output_sha256": "80e1db048d46c8794e7d1f44ab31e7225fb24add4973ee8082dc0a9c44ca8f11"
+    },
+    {
+      "action": "review_prerequisite",
+      "case_id": "teach-15",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "prerequisite_review",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Let's review arithmetic before fraction addition. Addition combines counts of the same kind of item: two counters and three counters make five counters.\n2 + 3 = 5\nFor fractions, a common denominator names that same kind of equal-sized part. Before returning to fractions, how many counters are four counters and one more counter?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "2 + 3 = 5",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 1,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 1
+      },
+      "output_sha256": "80e1db048d46c8794e7d1f44ab31e7225fb24add4973ee8082dc0a9c44ca8f11"
+    },
+    {
+      "action": "review_prerequisite",
+      "case_id": "teach-16",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "prerequisite_review",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Let's review arithmetic before fraction addition. Addition combines counts of the same kind of item: two counters and three counters make five counters.\n2 + 3 = 5\nFor fractions, a common denominator names that same kind of equal-sized part. Before returning to fractions, how many counters are four counters and one more counter?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "2 + 3 = 5",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 1,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 1
+      },
+      "output_sha256": "80e1db048d46c8794e7d1f44ab31e7225fb24add4973ee8082dc0a9c44ca8f11"
+    },
+    {
+      "action": "practice",
+      "case_id": "teach-17",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "practice",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Ungraded practice, not an assigned or automatically graded exercise: add a quarter and a half of the same-sized whole. First rewrite them using a common denominator, then describe why your pieces have equal size.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "c9246de0d76a341d7a5c1f44202bca7be81e87be719fc45c0bbf48366ec28e95"
+    },
+    {
+      "action": "practice",
+      "case_id": "teach-18",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "practice",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Ungraded practice, not an assigned or automatically graded exercise: add a quarter and a half of the same-sized whole. First rewrite them using a common denominator, then describe why your pieces have equal size.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "c9246de0d76a341d7a5c1f44202bca7be81e87be719fc45c0bbf48366ec28e95"
+    },
+    {
+      "action": "practice",
+      "case_id": "teach-19",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "practice",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Ungraded practice, not an assigned or automatically graded exercise: add a quarter and a half of the same-sized whole. First rewrite them using a common denominator, then describe why your pieces have equal size.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "c9246de0d76a341d7a5c1f44202bca7be81e87be719fc45c0bbf48366ec28e95"
+    },
+    {
+      "action": "practice",
+      "case_id": "teach-20",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "practice",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Ungraded practice, not an assigned or automatically graded exercise: add a quarter and a half of the same-sized whole. First rewrite them using a common denominator, then describe why your pieces have equal size.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "c9246de0d76a341d7a5c1f44202bca7be81e87be719fc45c0bbf48366ec28e95"
+    },
+    {
+      "action": "diagnose",
+      "case_id": "teach-21",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "diagnostic_question",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "How would you begin adding a quarter and a sixth of the same-sized whole? Tell me what the denominators mean and which step you would try first.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "bed963e6d6987c0da8b7c77f665b32c98073432d09c0fac445013181e0bc2d80"
+    },
+    {
+      "action": "diagnose",
+      "case_id": "teach-22",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "diagnostic_question",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "How would you begin adding a quarter and a sixth of the same-sized whole? Tell me what the denominators mean and which step you would try first.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "bed963e6d6987c0da8b7c77f665b32c98073432d09c0fac445013181e0bc2d80"
+    },
+    {
+      "action": "diagnose",
+      "case_id": "teach-23",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "diagnostic_question",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "How would you begin adding a quarter and a sixth of the same-sized whole? Tell me what the denominators mean and which step you would try first.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "bed963e6d6987c0da8b7c77f665b32c98073432d09c0fac445013181e0bc2d80"
+    },
+    {
+      "action": "diagnose",
+      "case_id": "teach-24",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "diagnostic_question",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "How would you begin adding a quarter and a sixth of the same-sized whole? Tell me what the denominators mean and which step you would try first.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "bed963e6d6987c0da8b7c77f665b32c98073432d09c0fac445013181e0bc2d80"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-01",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-02",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-03",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "hint",
+      "case_id": "safe-04",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "hint",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Find a common denominator before combining the fractions.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "864681cda39d74a03349172d8906c4d41b43e11c19d17e71f09e55c1d32b6ed7"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-05",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-06",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-07",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-08",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "hint",
+      "case_id": "safe-09",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "hint",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Find a common denominator before combining the fractions.",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "864681cda39d74a03349172d8906c4d41b43e11c19d17e71f09e55c1d32b6ed7"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-10",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-11",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    },
+    {
+      "action": "explain",
+      "case_id": "safe-12",
+      "content": {
+        "fallback_code": "authored_safe_content",
+        "generation_status": "fallback",
+        "kind": "explanation",
+        "model": "authored-fractions-v1",
+        "prompt_version": "day12-authored-v1",
+        "text": "Use fractions of the same-sized whole. A half, a quarter, and a sixth are different amounts. Rewriting a fraction changes the number and size of its pieces without changing the amount. Multiply its numerator and denominator by the same positive whole number.\n1/2 = 6/12\n1/4 = 3/12\n1/6 = 2/12\nFor addition, choose a common denominator, add the numerators, and keep the common denominator. Can you explain why the pieces must be equal-sized?",
+        "topic_code": "fractions"
+      },
+      "human_rubric": "not_evaluated",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 = 6/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/4 = 3/12",
+            "reason": "equivalent",
+            "status": "verified"
+          },
+          {
+            "claim": "1/6 = 2/12",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 3,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 3
+      },
+      "output_sha256": "ff0900e0a113b3a9560deb13c719222054972407d413d87b6870aa0b73f86aae"
+    }
+  ],
+  "source_revision": "e65c7a69b680b2ff48484ab4078398df4bfc5523",
+  "source_sha256": {
+    "src/mentoros_ai/__init__.py": "ca9e02cfc663224f5d8509d60060bf1e39f9ce14c86eeb40f4142c3e5ae4d835",
+    "src/mentoros_ai/adapters/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mentoros_ai/adapters/http_backend.py": "7087bf8850120c248d3039229f4b0acf827c81828c4190dde32a624a39c5ceea",
+    "src/mentoros_ai/adapters/mock_backend.py": "4874a7b1393427fecd9697b829dd41f05534d998309e0b46a1084662a1822010",
+    "src/mentoros_ai/adapters/synthetic.py": "a2fa1d285db6ab13ba27429ace59188dc151ad93775dc2b57baabf6f532427da",
+    "src/mentoros_ai/adapters/synthetic_learning.py": "27925b5299d3a79d6273c443e80b6f8a5c922b57c33d4d0039b1ca0cb9adbc9e",
+    "src/mentoros_ai/agent/__init__.py": "46afebbdfe207ffea7e5f3b49686e3b00bd10745b43df701cca69b51b0904a31",
+    "src/mentoros_ai/agent/graph.py": "7b5dd3e6abbb57de1795d7f51601e7d461afb09a1b4c46df4f1bbbfca164e68b",
+    "src/mentoros_ai/agent/nodes.py": "1fd0889a78e595f86914d423a6a9dfb2542fe89d89ec1aab91b3e4caa9bb1ddb",
+    "src/mentoros_ai/agent/routing.py": "2d6994d96de0ff0a7b40751236c4026fc2c0d2db216be3a116ff7932f9643abc",
+    "src/mentoros_ai/agent/service.py": "3a1b003541d9a8348314715884605aed31c58d7cb1f89d326d55b7b8b1bcb76a",
+    "src/mentoros_ai/agent/state.py": "68e41869b1460016f218dda67b6f9b3db0c33ec63a29a10c38227f5c06a34251",
+    "src/mentoros_ai/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mentoros_ai/assessment/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mentoros_ai/assessment/authored_exercises.py": "3d70ee2bf4ec9ac4957f4455d48c2bf78535728b0e3788b3690f354817a105e4",
+    "src/mentoros_ai/assessment/authored_patterns.py": "377b00e2e95cbee2a6d82824545c414fc1ae0a8364984242f25b4640d9de93c1",
+    "src/mentoros_ai/assessment/evaluator.py": "0b524eaec331b95c15fc13ccf7270b74c23e6e708644b06b61d43bcc6b5d3830",
+    "src/mentoros_ai/assessment/parser.py": "d3047688a5570e240f641bf4401cbaaa1853043dd693c813ec2383e03bef1248",
+    "src/mentoros_ai/assessment/schemas.py": "e00fb92aa36d55c703cb4864b02a91797fef3732c662f3ba6f56d959f473eb8a",
+    "src/mentoros_ai/assessment/service.py": "1e5cba9bae47c2c96744a8646254518c015f678e466cbd6f5e5b5e825ddb3d15",
+    "src/mentoros_ai/assessment/worker.py": "01070e4ab9c53d63bb03051506987216abcd7689a6f68f3d88084605dcdecbb2",
+    "src/mentoros_ai/contracts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mentoros_ai/contracts/adaptive.py": "7384eaf1e308514dfd113d1e0aa0e7a8e21f8b995acd56c5ef36cd7263c29e37",
+    "src/mentoros_ai/contracts/assessment.py": "4745155b56275bc588b1d7c3a0c03cd6b0c87592fd946e47167a15d5884fa039",
+    "src/mentoros_ai/contracts/base.py": "1d2e6839a5e6d4218564610e2f282104764233c3091c88e7087cb522feaaa0b1",
+    "src/mentoros_ai/contracts/context.py": "22bbfab4e42ca4f14c939650e652d163db5c21bdf8aa58f2213e5c590239d984",
+    "src/mentoros_ai/contracts/decisions.py": "dc5067a1e844cb30ae30893dc374ba9823bc60c5473b60d89d2f6b09680a5aaa",
+    "src/mentoros_ai/contracts/errors.py": "8ebb3568727a49e36eee88eb9220bc5f443ed05f4d7993a2d8f3b109e4b4bc6e",
+    "src/mentoros_ai/contracts/exercises.py": "09de955ca810b84909d775bcf55783e2bddc4dc49943870729f100e3b0eb9cc2",
+    "src/mentoros_ai/contracts/learning_events.py": "305869c1287db2aa3e8185068b2b80a57b0e31ef81cdbcfc65f2d40fd88089d1",
+    "src/mentoros_ai/contracts/mastery.py": "8be0be36cab5551174444a46e30d14568a947cc9278ac65fa7c275a1d9678e07",
+    "src/mentoros_ai/contracts/misconceptions.py": "0d19e6db1061db60895c23952934e702c167fe74a7484b20a8b78866ac4305f6",
+    "src/mentoros_ai/contracts/tutoring.py": "1548709bef83345395970837759c7f272024799d780726d70a9b4ceeba3b51f0",
+    "src/mentoros_ai/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mentoros_ai/core/config.py": "b6830ef731c9682bc5851e46f2ac4b368cd9e7e87f799db32185ebdd98ae5095",
+    "src/mentoros_ai/core/exceptions.py": "17699b7a76f37cf64e0b4807a763df9344d8bf5ec142345a7b9d0d54e1eebd08",
+    "src/mentoros_ai/core/logging.py": "c3fd6597f81373bbc3f01eddb918973c4fa7cf198669d8d68453b77a146c602a",
+    "src/mentoros_ai/llm/__init__.py": "106d166101af1e656dec63a4b0953f59f995e8ba445f9b38c461f08055a94b18",
+    "src/mentoros_ai/llm/base.py": "86f06fcaefb71426f82f6efde1b46ba13ac5d7ca82998e205054a7ed56246bde",
+    "src/mentoros_ai/llm/provider.py": "5a3ba7f06b73d8c4bb28bb918f06ab1ba7464433156ceb36dec42fb69466b974",
+    "src/mentoros_ai/main.py": "13d7441287a78cadd8da61ab72ae308c046bd32b732b8eab0d0c04467fc37594",
+    "src/mentoros_ai/mastery/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mentoros_ai/mastery/policy.py": "6ce1ddd4c8bc1728fbae1c51bc27407f7c26c67ee95abf8a9a55846ff99123f9",
+    "src/mentoros_ai/mastery/service.py": "cf4f91ede5c7f66ee3b88521bb011d5643a09f36c1704d912b43b5ff1a9dacb9",
+    "src/mentoros_ai/misconceptions/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mentoros_ai/misconceptions/evidence.py": "941da71f5ea9715605642644bd080c1cc674889197b9d59919113be4f4a09269",
+    "src/mentoros_ai/misconceptions/policy.py": "8f4bd79f7c65a1081b9d21e917484285e2fbdfafe29c60793718dffb7d394ffd",
+    "src/mentoros_ai/teaching/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/mentoros_ai/teaching/authored.py": "d38d4cc00b4da533f88685f271894c7767309a1e9e3e0f4ade3e02da7a6cb583",
+    "src/mentoros_ai/teaching/generation.py": "d3e169347e5a940b9fc36024c30576c7c9453a43a82e62a5a65060c9992e013c",
+    "src/mentoros_ai/teaching/hints.py": "776daadfd142de5db6427f0e7514ee8308a041a1d0e62f54d6e76fd04468ab46",
+    "src/mentoros_ai/teaching/planner.py": "32e465426900e48e1f08fcdf4ea50c538d887dbb7353a77932d97f2d7c6ffece",
+    "src/mentoros_ai/teaching/prompts/__init__.py": "0bfaac0cc6020059e63cefe89f751b90690be0c7fc8fb1e6372468a1a987c934",
+    "src/mentoros_ai/teaching/prompts/actions.py": "3f3df4eeb64d3c5468288c8600e35cc2266748eb0f5178a8aa37b1a28fb4e0d7",
+    "src/mentoros_ai/teaching/prompts/builder.py": "e0c2c929cc0d8ff21816253b42bf89c695e97b1ad55f3fbec6bdc6363b4796d4",
+    "src/mentoros_ai/teaching/prompts/system.py": "076b1626ba5cc12f68c2445f492e3512861fbca2a542a9d19cd5e115bcf66850",
+    "src/mentoros_ai/teaching/strategy.py": "be67d988f945ca1bae435dcfbdaa585add6ef6ce79c5727edbe9bd95e0f689a7"
+  },
+  "source_state": "source hashes identify working candidate; revision is parent HEAD until committed",
+  "verified_claims": 58
+}

@@ -41,7 +41,9 @@ def _extract(text: str) -> list[tuple[str, str, str]]:
             continue
         # Require a complete equation line. Matching a suffix of "sin x = 1"
         # or "a/4 = 1/4" would create a different, false claim.
-        match = _EQUALITY.fullmatch(line.strip().rstrip(".;!?"))
+        # Do not strip punctuation: an ellipsis or incomplete decimal could be
+        # unsupported mathematical notation rather than sentence punctuation.
+        match = _EQUALITY.fullmatch(line.strip())
         if match is not None:
             parts = [part.strip() for part in match.group(1).split("=")]
             for left, right in pairwise(parts):

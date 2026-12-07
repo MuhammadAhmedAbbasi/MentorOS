@@ -1,0 +1,16 @@
+{
+  "attempts_recorded": 36,
+  "concurrency": 1,
+  "ended_at": "2026-12-02T08:42:19.227613+00:00",
+  "freeze_version": "day11-reviewed-freeze-v1",
+  "max_attempts": 36,
+  "max_generation_seconds": 30,
+  "model": "qwen2.5:3b",
+  "outer_elapsed_seconds": 58.659,
+  "process_exit_code": 0,
+  "retries": 0,
+  "started_at": "2026-12-02T08:41:20.568226+00:00",
+  "status": "finished",
+  "terminal_cases": 36,
+  "total_seconds": 1200
+}

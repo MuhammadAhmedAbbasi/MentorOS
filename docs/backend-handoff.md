@@ -1,5 +1,103 @@
 # Java backend integration handoff
 
+## Day 12 operational handoff and deployment runbook
+
+This is an internal Python integration artifact, not a deployed Java service or an
+educational-release approval. The original transaction/version/storage rules below
+remain authoritative. The fresh Day 11 qwen2.5:3b report, preliminary AI-assisted
+scores, and qwen3.5:9b single smoke observation remain distinct. None supplies completed
+independent human ratings. Do not automatically substitute model identifiers.
+
+### Configure and launch
+
+1. Build/test the exact source revision with constrained dependencies, wheel smoke,
+   Docker smoke and CI. Record the resulting image ID/digest; promote that immutable
+   artifact rather than rebuilding with unreviewed dependencies. Dockerfile pins the
+   resolved Python 3.12 slim digest; change it only with deliberate verification.
+   Record the final image digest per build. Package-index/build-tool availability
+   remains an external build dependency even with constraints and a pinned base.
+2. Provision two different strong credentials via the operator's secret manager:
+   inbound `SERVICE_TOKEN` and outbound `BACKEND_TOKEN` (at least 32 nonblank characters;
+   length checks do not prove entropy). Never put values in source, image layers or
+   command history. Runtime env injection is supported; rotate/restart or roll replicas
+   under an operator-controlled overlapping-credential procedure. Python currently
+   accepts a single configured inbound token, so zero-downtime overlap belongs at the
+   gateway/deployment boundary, not an invented dual-token feature.
+3. Set `APP_ENV=production`, `BACKEND_MODE=http`, an HTTPS `BACKEND_BASE_URL`,
+   `TEACHING_MODE=authored` (limited catalog) or `disabled`, and tracing flags false.
+   Production rejects free-form llm mode; there is no automatic fallback to a model.
+   Default `LLM_MODEL=qwen2.5:3b` is unchanged but unused in these production modes.
+   Unsupported authored topics are unavailable, not silently routed to unverified LLM.
+4. Example local image launch with secrets already injected into the shell environment:
+
+   ```powershell
+   docker run --rm --name mentoros-ai-internal -p 127.0.0.1:8000:8000 -e SERVICE_TOKEN -e BACKEND_TOKEN -e APP_ENV=production -e BACKEND_MODE=http -e BACKEND_BASE_URL -e TEACHING_MODE=authored mentoros-ai:<reviewed-tag>
+   ```
+
+   This command is a runbook example, not an executed production deployment. The Java
+   URL must already be set. Use private service networking/TLS and ingress allowlists
+   in real deployment; do not bind this internal API to a public student browser.
+5. `/health` and the Docker HEALTHCHECK prove process liveness only. A healthy process
+   can still have an unavailable Java backend or unsupported teaching topic. Validate
+   configured service routing with a synthetic authenticated canary request, not real
+   student content or an LLM inference probe. Inline authorized context avoids a
+   backend lookup; it does not establish current Java snapshot versions.
+
+### Request/failure protocol
+
+Use generated [OpenAPI](openapi.json) and [examples](examples) for Java DTO/consumer
+tests. JSON Decimal values remain strings/BigDecimal; IDs are UUIDs, attempted times
+are timezone-aware, intent and contract/policy versions are explicit. Sample calls
+are existing tutoring/assessment/mastery/misconception/adaptive request-response pairs.
+Additional authored/disabled responses reuse the tutoring-generation request; consumers
+must coordinate the new prompt/fallback enum values before rollout.
+
+| Result | Java client action |
+|---|---|
+| 200 + not_committed | Validate IDs/snapshot/policy versions and envelope. Commit under the transaction/version rules below; never claim Python persisted data. |
+| Teaching fallback authored_safe_content | Expected authored support, not a provider outage; show under the approved educational policy, do not retry for LLM output. |
+| Teaching unavailable generation_disabled/unsupported_action | Deliberate release/capability restriction. Offer supported deterministic workflow or teacher escalation; no model/provider substitution. |
+| 401/403/404 | Fix service credential or authoritative scope/context; no blind retry or identity guessing. |
+| 409 attempt_already_observed | Load original authoritative audit/idempotency result; do not score again. |
+| 413/422 | Correct bounded request/evidence; do not repeatedly submit the unchanged payload. |
+| 503/backend transport timeout | Bounded transient retry only with stable submission identity and refreshed state where needed; Java owns replay/version guards. |
+| Sanitized 500 or malformed/truncated JSON | Reject result, retain trace ID only, mark uncommitted, inspect operational logs; do not consume partial learning proposals. |
+
+Timeout configuration is explicit: backend total deadline defaults 3s (max15s), SymPy
+defaults 5s (max30s), process cleanup may need additional time. Development-only LLM
+defaults 60s per attempt with two retries; it can consume about 181s including backoff,
+so it must not inherit a 10s assessment client budget or be exposed as production-ready.
+Authored/disabled production modes make zero model calls. Configure Java/gateway
+deadlines above the selected Python operation's worst-case dependency budgets plus
+cleanup; do not hold database locks while awaiting Python. The gateway must impose
+finite header/body-read, total request and admission/concurrency limits; a 256KiB body
+cap alone does not bound a slow sender or global load. Capacity SLOs remain unmeasured.
+
+### Observe, recover and roll back
+
+Application JSON logs expose request UUID, status, finite duration and redacted generic
+runtime events; they omit arbitrary messages/exceptions/extras, request bodies, keys,
+credentials and student/session IDs. Monitor error/fallback rates and duration using
+those safe fields. Unknown event redaction trades detailed dependency diagnosis for
+privacy; use synthetic reproductions and metadata, not enabling content tracing.
+No external tracing/metrics vendor is configured or approved. All three LangChain/
+LangSmith tracing flags must remain false; startup/graph/provider guards fail closed.
+
+Container Uvicorn graceful shutdown is 5s; use `docker stop --time 10` and allow up to
+15s in orchestration for cancellation/cleanup. The automated image probe holds an
+authenticated partial request open while stopping. Existing worker timeout/cancellation
+tests independently check spawned-process cleanup. This is local container evidence,
+not a production failover/load test. The HTTP client closes on normal and failed startup.
+
+On contract/config/privacy failure, drain internal traffic, disable teaching if needed,
+stop the affected replica, restore the previous immutable image/config and rerun
+liveness plus authenticated synthetic checks before resuming. Older enum consumers
+must be coordinated as well as the image. Python has no schema migration, student DB,
+checkpoint or rollback of learning records; Java must reconcile any authoritative
+transactions separately. Rollback instructions are documented; no production rollback
+or deployment is performed by this milestone. Learner-facing educational release
+remains blocked pending qualified review and separate authorization.
+
 Build the Java Spring Boot backend later against [OpenAPI v1](openapi.json) and the
 [JSON examples](examples). Python's role is educational calculation and tutoring
 orchestration. Java owns authorization, authoritative records and successful commits.

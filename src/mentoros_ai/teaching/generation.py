@@ -8,9 +8,10 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from mentoros_ai.agent.state import TutoringState
 from mentoros_ai.contracts.decisions import TeachingAction
 from mentoros_ai.contracts.tutoring import TeachingContent
-from mentoros_ai.core.config import Settings, get_settings
+from mentoros_ai.core.config import Settings, get_settings, reject_content_tracing
 from mentoros_ai.core.exceptions import LLMInvocationError
 from mentoros_ai.llm.base import invoke_chat_model
+from mentoros_ai.teaching.authored import authored_content
 from mentoros_ai.teaching.hints import approved_hints
 from mentoros_ai.teaching.prompts.builder import PROMPT_VERSION, build_messages
 
@@ -24,6 +25,7 @@ FallbackCode = Literal[
     "none", "provider_unavailable", "invalid_output", "unsupported_action", "missing_context",
     "active_exercise_context_missing",
     "hint_safety_rejected",
+    "generation_disabled",
 ]
 _KINDS: dict[TeachingAction, TeachingKind] = {
     TeachingAction.EXPLAIN: "explanation",
@@ -45,10 +47,19 @@ class TeachingGenerator:
         model_name: str | None = None,
     ):
         self.model = model
-        self.settings = settings or get_settings()
+        self.settings = Settings.model_validate((settings or get_settings()).model_dump())
         self.model_name = model_name or self.settings.llm_model
 
     async def generate(self, state: TutoringState) -> TeachingContent:
+        reject_content_tracing()
+        if self.settings.teaching_mode == "authored":
+            return authored_content(state)
+        if self.settings.teaching_mode == "disabled":
+            return fallback_content(
+                "generation_disabled", state.context.topic_code if state.context else None,
+                "disabled", teaching_kind(state.decision.action if state.decision else None),
+                unavailable=True,
+            )
         decision = state.decision
         context = state.context
         topic = context.topic_code if context else None
@@ -115,6 +126,7 @@ def _fallback(
         "hint_safety_rejected": (
             "I can't provide a safe incremental hint for this exercise yet. Please ask your teacher for a hint."
         ),
+        "generation_disabled": "Teaching text is disabled for this service. Deterministic decisions remain available.",
     }
     return TeachingContent(
         kind=kind, text=text_by_code[code], topic_code=topic,

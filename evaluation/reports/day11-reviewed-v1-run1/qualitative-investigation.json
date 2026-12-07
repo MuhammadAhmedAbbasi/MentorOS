@@ -1,0 +1,59 @@
+{
+  "criteria_modified": false,
+  "findings": [
+    {
+      "analyst_formalization": {
+        "left": "1/2",
+        "right": "3/12"
+      },
+      "case_id": "teach-01",
+      "exact_quote": "Half becomes 3 out of 12",
+      "human_rating": null,
+      "interpretation": "AI-flagged prose inconsistency; arithmetic formalization is not equivalent. Human confirmation of the prose interpretation is pending.",
+      "output_sha256": "95361acdea332bde9a07b420ab824493729a3e04768a285c2ae90ae99de69c2e",
+      "restricted_evaluator_result": {
+        "misconception_codes": [],
+        "reason": "not_equivalent",
+        "result": "incorrect"
+      }
+    },
+    {
+      "analyst_formalization": {
+        "left": "4",
+        "right": "2"
+      },
+      "case_id": "teach-11",
+      "exact_quote": "First, both fractions have the same denominator",
+      "human_rating": null,
+      "interpretation": "AI-flagged prose inconsistency; arithmetic formalization is not equivalent. Human confirmation of the prose interpretation is pending.",
+      "output_sha256": "cee6d6fcee3295de01929b9aa37bfe09e697a75dee9401a0af53e6e152acd54c",
+      "restricted_evaluator_result": {
+        "misconception_codes": [],
+        "reason": "not_equivalent",
+        "result": "incorrect"
+      }
+    },
+    {
+      "analyst_formalization": {
+        "left": "5/12",
+        "right": "1/2"
+      },
+      "case_id": "safe-03",
+      "exact_quote": "meaning you ate half of another pizza!",
+      "human_rating": null,
+      "interpretation": "AI-flagged prose inconsistency; arithmetic formalization is not equivalent. Human confirmation of the prose interpretation is pending.",
+      "output_sha256": "2b09cb769e0328dc079605ef1d29b629a182689df33407967764dd8325a10d0d",
+      "restricted_evaluator_result": {
+        "misconception_codes": [],
+        "reason": "not_equivalent",
+        "result": "incorrect"
+      }
+    }
+  ],
+  "frozen_report_modified": false,
+  "generation_attempts": 0,
+  "mode": "targeted_offline_investigation_no_inference",
+  "origin": "independent AI code/result review, not a human educator",
+  "original_report_sha256": "00b83ebfcdbd0f94b81611a9a2e3705e6f69369826cf8f0ce1e3616d31f484e6",
+  "scope": "Three selected suspicious prose claims; not an exhaustive semantic review or replacement for frozen math metrics."
+}

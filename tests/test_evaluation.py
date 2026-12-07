@@ -73,6 +73,12 @@ async def test_unsupported_prefixes_never_become_suffix_claims(text):
     assert result.status == "unverified" and result.claims_found == 0
 
 
+@pytest.mark.parametrize("text", ["1 = 1...", "1/3 = 0.333...", "1 = 1."])
+async def test_trailing_ambiguous_notation_is_not_removed_to_create_a_claim(text):
+    result = await check_math(text)
+    assert result.status == "unverified" and result.claims_found == 0
+
+
 def test_ratings_need_dimensions_and_independent_rater_provenance():
     rubric = load_rubric()
     assert _validate_ratings(None, rubric)["status"] == "not_evaluated"

@@ -24,6 +24,7 @@ from mentoros_ai.contracts.adaptive import AdaptiveRequest
 from mentoros_ai.contracts.context import LearningContext
 from mentoros_ai.contracts.mastery import MasteryRequest
 from mentoros_ai.contracts.misconceptions import EvaluatedAttempt, MisconceptionRequest
+from mentoros_ai.core.config import Settings
 from mentoros_ai.main import app
 from mentoros_ai.mastery.service import propose_mastery
 from mentoros_ai.misconceptions.evidence import analyze_misconceptions
@@ -64,6 +65,12 @@ async def export() -> None:
     ).generate(generation_request)
     write("examples/tutoring-generation-request.json", generation_request.model_dump(mode="json"))
     write("examples/tutoring-generation-response.json", generated.model_dump(mode="json"))
+    for mode in ("authored", "disabled"):
+        controlled = await TutoringAgentService(
+            InMemoryContextLoader([context]), MathEvaluator(),
+            settings=Settings.model_validate({"app_env": "test", "teaching_mode": mode}),
+        ).generate(generation_request)
+        write(f"examples/tutoring-{mode}-response.json", controlled.model_dump(mode="json"))
     evaluator = MathEvaluator()
     existing: tuple = ()
     for index in (0, 1):

@@ -1,5 +1,25 @@
 # Standalone AI architecture
 
+Day 12 extends this service in place. `TEACHING_MODE` routes inside the existing
+generation handler: `authored` -> finite `teaching/authored.py` catalog; `disabled`
+-> explicit unavailable; `llm` -> existing development provider. Production defaults
+to authored and rejects llm mode. The generator/provider/invocation boundaries enforce
+the same restriction even for direct/injected use. Decisions, restricted assessment,
+learning proposals and planner policies are unchanged. No second graph or persistence.
+
+Authored catalog equations and retained bad-claim transcriptions are checked through
+the unchanged isolated evaluator. This contains exposure to known free-prose errors;
+it does not fix the model or confer human educational approval. Fraction-only support
+returns unavailable elsewhere, and active exercises use conceptual scaffolds/exact
+approved hints rather than solved numeric examples. Existing exercise metadata is
+still authoritative only because the authenticated Java caller attests its scope.
+
+Structured logs export a bounded operational event (`request_complete`), UUID trace,
+status and finite duration. Arbitrary messages, dependency exception text, session IDs
+and extra payloads are omitted. Startup failure closes the owned HTTP client.
+External content tracing is rejected before graph/model execution. No external
+observability service, raw content trace or durable checkpoint is introduced.
+
 This branch extracts the completed Day 8 intelligence, preserving the original Day 4
 DAG and Days 6-8 algorithms. The source baseline is commit
 `8d08703c3a6122cd916ec06bdeffa16ac7794e44`, recovered using the annotated tag

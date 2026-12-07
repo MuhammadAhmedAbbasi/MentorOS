@@ -2557,7 +2557,8 @@
             "type": "string",
             "enum": [
               "day9-teaching-v1",
-              "day10-teaching-v1"
+              "day10-teaching-v1",
+              "day12-authored-v1"
             ],
             "title": "Prompt Version",
             "default": "day9-teaching-v1"
@@ -2571,7 +2572,9 @@
               "unsupported_action",
               "missing_context",
               "active_exercise_context_missing",
-              "hint_safety_rejected"
+              "hint_safety_rejected",
+              "authored_safe_content",
+              "generation_disabled"
             ],
             "title": "Fallback Code",
             "default": "none"

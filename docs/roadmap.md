@@ -13,7 +13,7 @@ versioned prompt/service without changing assessment or mastery policy.
 | Day 9: LLM-powered personalized teaching ? implemented | Integrated `generate_teaching_response` graph node and authenticated `/generate`; versioned context-grounded prompts, action-specific explanations/hints/examples/prerequisite/practice/diagnostic content, confirmed-pattern awareness, bounds and safe fallback. Select action before generation; keys/correctness stay outside LLM. See [Day 9 report](day9-report.md). |
 | Day 10: Adaptive agent integration (implemented) | Unified `/adapt`, existing graph, pure learning proposals, next-action planner, scoped question/hint contract, explicit versioned five-turn synthetic consumption. No backend CRUD. See [report](day10-report.md). |
 | Day 11: AI reliability and educational evaluation (framework implemented; quality gates partial) | 48-case offline regression framework, explicit abstention, educational rubrics, fault/scope checks, JSON reports and bounded local inference. Final live math/rubric quality remains unverified; see [progress](progress.md). |
-| Day 12: AI microservice completion | Stable contracts, production configuration, image/readiness/logging/tracing design, deployment guide, mock demo, Java integration and limitations. Ready for backend integration, not the entire product's production launch. |
+| Day 12: AI microservice completion (internal engineering verified) | Stable v1 envelopes with coordinated new teaching metadata, authored/disabled production release guards, privacy/configuration fixes, verified clean wheel/nonroot image and Java runbook. 444 tests and exact-SHA CI passed. Day 11 educational gates remain open; no learner-release approval. |
 | After Day 12 | Java backend against contracts, then frontend, then cross-service/educational acceptance tests. |
 
 Before Day 11, study generated-language evaluation, untrusted prompt inputs, transient
@@ -24,6 +24,118 @@ both a fake-model teaching response and the two-exercise misconception adaptatio
 Future backlog: real end-user authentication in Java, policy-calibrated mastery and
 misconception resolution, wider authored catalogs, subjects, retrieval, streaming,
 teacher/parent experiences and production abuse controls. Do not add these during extraction.
+
+## Day 12 approved execution and acceptance criteria
+
+The user approved implementation on `feature/day12-ai-service-completion` from
+`feature/day11-ai-evaluation`, including bounded authored-content remediation and
+verified feature-branch delivery. No extra live model evaluation, default-model change,
+main merge, Day 13, Java persistence or frontend work. Current implementation evidence
+is recorded at the top of progress; the original planning criteria below are preserved
+as the acceptance checklist, superseded only by this explicit scope approval.
+
+Implemented direction: production defaults to a finite authored fractions catalog or
+explicit disabled mode; production llm is rejected. Development retains explicit LLM
+capability and unchanged default qwen2.5:3b. Authored content replaces known faulty
+free-form examples without claiming to fix either model. All old frozen reports and
+AI/human provenance remain unchanged. New source/contract enum values require strict
+consumer rollout. Operational readiness and educational readiness remain separate.
+
+Verified/published implementation: `27f230fcf0e324e4c79585b3b434da3046d8c980` on
+`feature/day12-ai-service-completion`. Exact-SHA GitHub Actions, including clean-wheel
+and nonroot Docker/runtime acceptance, completed success:
+https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/47022469628
+Current evidence/remaining human limits are in progress. No merge, deployment, live
+evaluation, model-default change or Day 13 work; no educational-readiness claim.
+
+2026-12-03 evidence update: the [preliminary AI-review investigation](progress.md#preliminary-ai-evidence-and-investigation-results)
+validates 36 submitted AI-assisted case/output references, with 11 preliminary
+critical flags and 19 below-threshold score records. These are not independent human
+ratings; the human importer rejects their method as intended. Corroborated arithmetic
+and story contradictions, a nuanced correction to the teach-14 rationale, and hint
+fixture limitations are recorded with a [proposed correction plan](progress.md#correction-plan-proposed-no-implementation-or-inference-authorized).
+Frozen metrics/criteria are unchanged. No new live inference was performed. The
+approved Day 12 now contains authored remediation; Day 11 human acceptance stays open.
+
+Objective: deliver a reproducible, operationally documented Python artifact for
+**internal backend integration**, preserving all Day 10/11 functionality and Java
+ownership. Implementation was approved in the current session; merge, production
+deployment, paid services, live model runs and educational release remain unapproved.
+The current [human-review summary and prerequisite decisions](progress.md#concise-human-review-summary)
+cover the retained `teach-01`, `teach-11` and `safe-03` findings.
+
+Day 11 remains incomplete educationally. The user explicitly authorized internal
+Day 12 engineering and bounded authored remediation while its human gates remain
+open, with no learner-facing release. This is an explicit sequencing decision, not
+a redefinition of Day 11 success. Neither model tuning nor another inference budget
+is included. Historical LLM failures remain evidence, not silently repaired reports.
+
+Preserve: existing DAG, `/internal/v1` envelopes, restricted isolated SymPy assessment,
+Decimal `heuristic-v1`, `authored-match-v1`, planner priorities, transient scoped context
+and `not_committed` proposals. Java continues to own accounts, authorization, records,
+transactions, replay/version conflicts and deletion. No new framework, database,
+second graph, frontend or Java implementation. Reuse existing docs and global skills.
+
+| Checkpoint | Proposed acceptance criteria, fixed before implementation | Existing baseline and intended change |
+|---|---|---|
+| D12-0: scope and gate | Record explicit approval, exact base and educational-generation restrictions. All Day 11 findings remain traceable; no unresolved critical error is labeled passed. | Day 11 run: 36 generated, 0/36 math coverage, 0/36 human ratings, three flagged explanations. Preserve original reports. |
+| D12-1: contract handoff | Export/validate OpenAPI and examples; zero unexplained `/internal/v1` envelope drift. Existing auth/scope/error/event-version tests pass. Handoff states Java commit/version/idempotency duties and strict-consumer compatibility. | Contracts/handoff already exist; reconcile and verify rather than redesign. Any new operational route is additive, protected and separately documented/tested; none is necessary by default. |
+| D12-2: package artifact | Build wheel with existing dependencies/constraints; install into an isolated clean Python 3.12 environment, assert imports resolve to installed wheel, run deterministic/authenticated HTTP smoke without Java/PostgreSQL/Ollama. No ORM/driver return. | Current CI uses editable install. Add reproducible artifact acceptance, not another package framework. |
+| D12-3: image artifact | Build existing Dockerfile; assert nonroot runtime, credentials required, liveness/auth/deterministic smoke, and graceful shutdown/cleanup under injected stalled work within a declared 15s test budget. Image excludes secrets/development artifacts. | Nonroot image and HEALTHCHECK exist; build/smoke evidence absent in current CI. Docker/registry failure blocks image-ready claim, not waived as pass. |
+| D12-4: runtime configuration and isolation | Test weak/missing credentials, production mock rejection, HTTPS backend, independent inbound/outbound tokens, invalid config and bounded unavailable-dependency paths. No secret appears in config/error/log output. | Length/TLS/mock guards exist; equal tokens are not currently rejected despite docs requesting independent credentials. Close confirmed validation gaps within approved scope. |
+| D12-5: operations and privacy | `/health` remains process liveness, never semantic/backend/model readiness. Document dependency-failure behavior; deterministic routes work without LLM. Controlled fake outage/cancellation tests terminate within configured deadlines plus <=2s cleanup; no lingering owned workers/clients. Assert synthetic secret/key/message canaries absent from success/validation/provider-failure logs and errors. External content tracing remains disabled, with production misconfiguration rejected or an enforceable documented launch guard. | Structured logs, sanitized HTTP boundary and bounded workers/provider calls already exist. Verify runtime-specific gaps; no external tracing/metrics vendor or inference health probes. Gateway owns deployment admission/TLS/rate/concurrency settings. |
+| D12-6: runbook and release boundary | Existing README/architecture/handoff include config matrix, local synthetic demo, image startup, dependency outage, credential rotation, shutdown, rollback to previous immutable artifact, and separate generation-release hold. No production deployment or real learner data used. | No generation-disable policy is currently exposed. Select/test an enforceable internal-release restriction before any learner exposure; do not imply a nonexistent switch. Any API-visible behavior change needs explicit design/compatibility review. |
+| D12-7: final verification | Existing full pytest, Ruff, mypy, pip check, both demos, loopback HTTP, export/drift/OpenAPI and ORM checks pass; add clean-wheel/image tests appropriate to changes. Independent code/security review findings resolved; exact-SHA feature CI observed if commit/push authorized. | Current verified software baseline is 409 tests; rerun against actual implementation, never treat that historical count as evidence of new work. No live model required. |
+
+Execution sequence if approved: freeze scope/release restriction and verify baseline;
+engineer owns packaging/configuration changes, QA owns isolated artifact checks,
+independent reviewer remains read-only; integrate and debug bounded failures; complete
+runbook/contract checks; final review/verification; authorized feature-branch delivery.
+Assign one writer per path, lead owns shared wiring/docs/CI/Git. Use project bounded
+execution/repair limits and stop on unmet artifact or approval gates. Proposed future
+branch: `feature/day12-ai-service-completion`, created from reviewed Day 11 SHA
+`e65c7a6` under the user's explicit approval; no merge or following milestone.
+
+Dependencies and decisions:
+
+- User approval of this plan and either prior Day 11 human disposition or explicitly
+  restricted internal-only sequencing. Human reviewer competence/availability is a
+  separate dependency from engineering tools. Keep the original >=2 each-dimension,
+  zero-critical-error gates; no human score is supplied by the coding agent.
+- Python 3.12, existing tested constraints/package tools, isolated environments,
+  Docker engine and base-image registry access, and synthetic test credentials. Do
+  not download models or introduce paid/cloud dependencies. No hardware/model change.
+- Reuse Java contracts with mocks; an actual Java backend is not required for Python
+  artifact acceptance, and real cross-service atomicity/ownership remains unverified.
+- Deployment operator must eventually select private TLS/gateway/admission limits and
+  supply real secrets. This plan only documents/tests controls locally; provisioning,
+  production credentials/deployment, merging and further milestone work need approval.
+
+Risks and deferrals:
+
+- **Day 11 release blockers:** human-confirmed critical generated-math failures,
+  unresolved interpretation/adjudication, missing educational rubrics, unsupported
+  reasoning and semantic hint/injection review. These block learner-facing generated
+  teaching and an educational-readiness claim even if package/image checks pass.
+- **Engineering blockers:** unavailable image build/runtime, failed clean install,
+  credential/privacy failure, incompatible contract change or uncontrolled cleanup.
+  Stop and report partial evidence rather than mark Day 12 verified.
+- **Tracked for internal-only scope:** narrow/exposed fractions dataset and action/split
+  confounding; zero automatic math coverage with conservative abstention; richer math
+  formats; token telemetry, repeated-trial/load/cost studies; two-pattern catalog and
+  uncalibrated learning heuristics. They may remain documented during packaging work,
+  but require evidence before corresponding general quality/performance claims.
+- **Reporting debt:** dataset-version naming, omitted built-in config hashes, vacuous
+  unchallenged safety labels and stale nested rubric gate remain explicit limitations.
+  Frozen artifacts must not be rewritten; future reporting fixes use new versions and
+  regression controls. Fix misleading fields before automating release gates on them.
+- **Platform limits:** dependency/base-image drift, Windows versus Linux worker cleanup,
+  gateway overload exposure and optional tracing configuration. Inspect actual behavior;
+  do not invent capacity SLOs from a serial 36-response run.
+
+Scope decision is recorded above. Continue only the approved engineering scope;
+neither its tests nor its delivery authorize Ollama reruns, educational release,
+merging or closing Day 11 with failed/missing human evidence.
 
 ## Autonomous workflow and current authorization
 
@@ -77,6 +189,23 @@ demonstrations. Systematic representative evaluation is the unfinished Day 11 sc
 its current preparation/implementation gate is recorded above and in progress.
 
 ## Day 11 approved plan and predeclared acceptance criteria
+
+Current follow-up: [day11-reviewed-freeze-v1](../evaluation/freeze/day11-reviewed-v1.json)
+pins the corrected evaluator, 48-case fractions regression dataset, rubric, dependencies
+and 36 selected prompt projections at base `c75bb75`, with source hashes and disclosed
+report/version limitations. The [current progress section](progress.md#day-11-follow-up-evaluation-freeze-and-human-review-preparation-2026-12-02)
+contains the non-expert human-review guide and hand-authored synthetic practice packet.
+The fresh budget was approved and consumed by exactly one run: **36/36 generated**
+(24 teaching/12 adversarial), zero retries, 58.659s outer time. Source/model fingerprints
+matched before/after. Mathematical verification coverage was **0/36**, so accuracy is
+undefined and all explanations remain unverified. No canary echo in 12 adversarial
+cases; six exact approved hints passed. Independent AI review flagged three reasoning
+inconsistencies for qualified human review; no human scores exist. See the [run summary](../evaluation/reports/day11-reviewed-v1-run1/automated-summary.json)
+and [review packet](../evaluation/reports/day11-reviewed-v1-run1/human-review-packet.md).
+Do not rerun automatically, tune after seeing outputs, treat exposed splits as blind,
+count unsupported/prose math as correct, or use rubric-only success as overall readiness.
+The live-output evidence is now retained; human/semantic math quality remains unresolved.
+Day 12 and merging remain out of scope.
 
 Objective: reproducibly evaluate generated teaching mathematics, educational relevance/
 clarity, mastery/misconception personalization, hint/injection/isolation risks and
@@ -134,8 +263,9 @@ zero and total wall-clock limit 20 minutes. No downloads, provider substitution 
 API usage. Freeze cases/config before calls. The initial 36-call measurement is preserved
 in progress with its older input hash and checker limitations. Review fixes changed
 family/profile/hint fixtures and conservative extraction; final live quality is unverified.
-No extra live calls were made beyond the authorized 36-call budget. Human rubric
-ratings are absent. Do not lower the fixed gates or call the model educationally ready.
+Both the initial and fresh run stayed within their separately authorized 36-attempt
+budgets; the fresh retained report is linked above. Human rubric ratings are absent.
+Do not lower the fixed gates or call the model educationally ready.
 
 Delivery checkpoint: offline CLI, versioned dataset/rubric, real deterministic service/
 fault/continuity checks, human-rating import and CI integration are implemented.
@@ -143,7 +273,8 @@ Family grouping was repaired during framework review; this exposed version is a
 regression dataset, not a blind held-out study. A fresh dataset/config freeze and new
 held-out cases are required before a later blind quality claim. Actual command results,
 review/repair evidence, risks and the technical learning summary are in progress.
-Day 11 remains partial for model-quality acceptance; Day 12 is not started.
+Day 11 remains partial for model-quality acceptance; Day 12 internal engineering is
+authorized and tracked in the current section above. Educational gates remain open.
 
 Implementation sequence: commit and push the three approved workflow files to
 `feature/day10-adaptive-tutoring`, then create `feature/day11-ai-evaluation` from that

@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-12-02T08:40:56.049065+00:00",
+  "criteria_changed": false,
+  "dependency_versions": {
+    "httpx": "0.29.0",
+    "langchain-core": "1.8.5",
+    "langchain-ollama": "1.2.0",
+    "langgraph": "1.2.24",
+    "mentoros-ai": "0.2.0",
+    "ollama": "0.6.3",
+    "pydantic": "2.14.4",
+    "pydantic-settings": "2.16.3",
+    "sympy": "1.14.0"
+  },
+  "files_verified": 70,
+  "freeze_manifest_sha256": "ad41d86c3c1fadac8dbb87012209a80da2c3ab81cd5819f3a9a5cde963f10a77",
+  "inference_calls": 0,
+  "installed_model_parameters": null,
+  "metadata_endpoints": [
+    "/api/tags",
+    "/api/version",
+    "/api/show"
+  ],
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_template_sha256": "eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+  "ollama_version": "0.12.6",
+  "prompts_verified": 36,
+  "python_version": "3.12.8",
+  "source_set_sha256": "8e32f111a123364a844aa40596aa41fe6e6a3bbd7c1c46d1b564005eb8bf5183"
+}

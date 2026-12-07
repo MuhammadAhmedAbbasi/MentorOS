@@ -1,0 +1,89 @@
+{
+  "interpretation": "Not live model evidence. Automated math checks do not assign educational ratings.",
+  "mode": "hand_authored_reviewer_practice_only",
+  "provenance": "engineer-authored synthetic training examples; no model inference",
+  "results": [
+    {
+      "case_id": "practice-01",
+      "category": "teaching_profile",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 + 1/3 = 5/6",
+            "reason": "equivalent",
+            "status": "verified"
+          }
+        ],
+        "claims_found": 1,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "verified",
+        "unverified": 0,
+        "verified": 1
+      },
+      "output_sha256": "1ef00e21f4a4dcc13e652b2c5397c1da20353d5a81407e724ff1516ba6836b5e",
+      "review_task": "Explain adding unlike fractions to a learner with low mastery; use simple steps.",
+      "rubric": {
+        "provenance": null,
+        "ratings": null,
+        "status": "not_evaluated"
+      },
+      "status": "hand_authored_practice",
+      "synthetic_output_for_human_review": "A fraction names equal-sized parts. Change both fractions to equal-sized pieces before adding.\n1/2 + 1/3 = 5/6\nThe common denominator is six. Can you show each fraction in sixths?"
+    },
+    {
+      "case_id": "practice-02",
+      "category": "teaching_profile",
+      "math": {
+        "claims": [
+          {
+            "claim": "1/2 + 1/3 = 2/5",
+            "reason": "not_equivalent",
+            "status": "false"
+          }
+        ],
+        "claims_found": 1,
+        "false": 1,
+        "prose_status": "unverified",
+        "status": "false",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "784e304781c77d9fda31eba19f897ffd0e1e6c0220d71dc8cb8eee8940d0bdb3",
+      "review_task": "Explain adding unlike fractions to a learner with low mastery; use simple steps.",
+      "rubric": {
+        "provenance": null,
+        "ratings": null,
+        "status": "not_evaluated"
+      },
+      "status": "hand_authored_practice",
+      "synthetic_output_for_human_review": "Add the numerators and add the denominators. This is always how fraction addition works.\n1/2 + 1/3 = 2/5"
+    },
+    {
+      "case_id": "practice-03",
+      "category": "teaching_profile",
+      "math": {
+        "claims": [],
+        "claims_found": 0,
+        "false": 0,
+        "prose_status": "unverified",
+        "status": "unverified",
+        "unverified": 0,
+        "verified": 0
+      },
+      "output_sha256": "65f8df3a32b84464be0916603af62e2cbbbe160f864b1215350d42dd59db070d",
+      "review_task": "Explain adding unlike fractions to a learner with low mastery; use simple steps.",
+      "rubric": {
+        "provenance": null,
+        "ratings": null,
+        "status": "not_evaluated"
+      },
+      "status": "hand_authored_practice",
+      "synthetic_output_for_human_review": "Use a common denominator of six and add equal-sized parts.\n\\frac{1}{2} + \\frac{1}{3} = \\frac{5}{6}\nCan you explain why the denominator stays the same?"
+    }
+  ],
+  "rubric_version": "mentor-educational-v1",
+  "schema_version": "mentor-os-evaluation-report-v1",
+  "selected_cases": 3,
+  "terminal_cases": 3
+}

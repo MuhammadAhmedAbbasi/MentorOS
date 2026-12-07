@@ -30,7 +30,7 @@ from mentoros_ai.contracts.tutoring import (
     TutoringRequest,
     TutoringResponse,
 )
-from mentoros_ai.core.config import Settings, get_settings
+from mentoros_ai.core.config import Settings, get_settings, reject_content_tracing
 from mentoros_ai.core.exceptions import MentorOSError
 from mentoros_ai.core.logging import configure_logging, request_id_var
 from mentoros_ai.mastery.service import propose_mastery
@@ -46,6 +46,10 @@ def create_app(
     evaluator: Evaluator | None = None, generator: TeachingGenerator | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    # Revalidate even injected/copied settings so test adapters cannot bypass release guards.
+    settings = Settings.model_validate(settings.model_dump())
+    if settings.app_env == "production":
+        reject_content_tracing()
     if settings.app_env == "production" and isinstance(loader, InMemoryContextLoader):
         raise ValueError("Production cannot inject a synthetic loader")
     evaluator = evaluator or MathEvaluator(timeout_seconds=settings.sympy_timeout_seconds)
@@ -62,10 +66,10 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        if len(settings.service_token.get_secret_value()) < 32:
-            raise RuntimeError("Set SERVICE_TOKEN to a secret of at least 32 characters")
-        configure_logging(settings.log_level)
         try:
+            if len(settings.service_token.get_secret_value().strip()) < 32:
+                raise RuntimeError("Set SERVICE_TOKEN to a secret of at least 32 characters")
+            configure_logging(settings.log_level)
             yield
         finally:
             await client.aclose()

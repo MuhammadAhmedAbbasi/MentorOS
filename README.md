@@ -1,6 +1,7 @@
 # MentorOS AI
 
-Standalone Python AI microservice with Day 10 adaptive learning orchestration on the
+Standalone Python AI microservice with Day 12 operational safeguards and authored
+fraction support, extending Day 10 adaptive learning orchestration on the
 verified Day 8 extraction and Day 9 teaching graph. Java will own student records and PostgreSQL;
 Python owns deterministic learning decisions and generated teaching language.
 
@@ -158,13 +159,60 @@ verification; [roadmap](docs/roadmap.md) defines the revised Days 9-12.
 
 ```powershell
 docker build -t mentoros-ai .
-docker run --rm -p 127.0.0.1:8000:8000 -e SERVICE_TOKEN -e APP_ENV=development -e BACKEND_MODE=mock mentoros-ai
+docker run --rm -p 127.0.0.1:8000:8000 -e SERVICE_TOKEN -e APP_ENV=development -e BACKEND_MODE=mock -e TEACHING_MODE=authored mentoros-ai
 ```
 
 Production rejects mock mode. Configure `APP_ENV=production`, `BACKEND_MODE=http`,
 separate strong `SERVICE_TOKEN` and `BACKEND_TOKEN`, and an HTTPS Java endpoint.
 Deploy behind private networking and TLS, with gateway rate/concurrency limits.
 The Java context endpoint is currently a published contract tested with mock HTTP.
+
+## Operational modes and reproducible verification
+
+`TEACHING_MODE=authored` serves a small deterministic fractions catalog, including
+arithmetic prerequisite review, exact approved exercise hints, ungraded practice
+and diagnostic questions. It uses `generation_status=fallback`,
+`fallback_code=authored_safe_content`, `model=authored-fractions-v1`, and
+`prompt_version=day12-authored-v1`; it is never labeled LLM-generated. Unsupported
+topics return unavailable. Active assignments do not receive solved numeric examples.
+`TEACHING_MODE=disabled` returns unavailable `generation_disabled` for teaching while
+deterministic decisions and assessment continue. Neither mode invokes a model.
+
+When unset, production defaults to authored; development/test retain llm compatibility.
+Production explicitly rejects llm mode, reused inbound/outbound tokens, weak/blank
+credentials, mock backend and non-HTTPS backend URLs. Development llm mode remains
+experimental: the default model is still `qwen2.5:3b`, and the separate `qwen3.5:9b`
+single-call observation is not a replacement quality baseline. Do not run live model
+checks without an approved budget. External content tracing is blocked; the three
+`LANGSMITH_TRACING`, `LANGCHAIN_TRACING_V2`, `LANGCHAIN_TRACING` flags must be false.
+
+Run these from the repository root using the existing Python 3.12 environment:
+
+```powershell
+$env:PYTHONPATH = "src;."
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check src tests scripts evaluation
+.\.venv\Scripts\python.exe -m mypy src/mentoros_ai scripts evaluation
+.\.venv\Scripts\python.exe -m evaluation validate
+.\.venv\Scripts\python.exe -m evaluation fixtures --output .venv/day11-controls.json
+.\.venv\Scripts\python.exe -m evaluation.day12
+.\.venv\Scripts\python.exe scripts/verify_wheel.py
+.\.venv\Scripts\python.exe scripts/smoke_image.py --image mentoros-ai:local
+```
+
+The wheel script creates isolated build/runtime environments, installs constrained
+dependencies and verifies installed imports plus real HTTP/SymPy smoke. The image
+script requires Docker/base-image access, runs nonroot over loopback, probes auth,
+authored content, assessment and stalled-request shutdown, then removes only its own
+containers. These scripts may download build dependencies/base images; they never
+download/call models or publish an image. CI runs these same checks without Java,
+PostgreSQL or Ollama. See [Java handoff/runbook](docs/backend-handoff.md) for internal
+deployment, readiness, timeout and rollback responsibilities.
+
+Authored equations have deterministic regression evidence; prose and pedagogy still
+need qualified human review. Day 11 frozen evidence and submitted AI scores remain
+separate and unchanged. Operational/backend-integration readiness is not permission
+for learner-facing educational release or proof of learning gains.
 
 ## Limits and next learning step
 
