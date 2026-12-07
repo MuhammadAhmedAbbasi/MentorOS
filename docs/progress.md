@@ -48,6 +48,19 @@ OpenAPI/nine actual instances, Ruff/mypy/diff checks passed. Python job on56c58b
 completed successfully; only Java output ownership failed. Fix is limited to verifier
 directory creation and this evidence; application/AI contracts/policies unchanged.
 
+Published Linux ownership fix as09c85c63e9873c5ac846bcb28c6682fd11d820b6; remote SHA
+matched and working tree was clean. Its exact-SHA run47789273254 stopped before Java
+compilation: Maven Central returned HTTP429 Too Many Requests for the unchanged
+Spring Boot3.5.16 parent POM. This is distinct from the repaired output ownership
+failure and is not reported as a test pass. One failed-job retry request was attempted;
+GitHub returned HTTP403 with the existing credential, so no rerun was started and
+no token scope/permission/remote was changed. Original failing run:
+https://github.com/MuhammadAhmedAbbasi/MentorOS/actions/runs/47789273254 .
+Delivery is published; remote Java CI remains unverified until a later successful
+exact-SHA run. No repeated retries, alternative dependency registry, skipped gate,
+assertion change, main merge, PR or deployment. This documentation-only final handoff
+records actual external blockers; its push may independently trigger normal CI.
+
 Latest scope authorizes Java/Python integration and learning APIs only. Product phases
 are sequential: same lead owns frontend later in Days 15-16 after reviewed backend
 checkpoint. No frontend changes now. Existing Day 13 working tree remains uncommitted

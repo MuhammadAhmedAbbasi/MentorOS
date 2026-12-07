@@ -34,6 +34,9 @@ commit and push feature/day14-java-backend only; record exact-SHA Actions eviden
 in progress. No PR/merge/deployment/educational release is authorized.
 Implementation published as4add4dc on feature/day14-java-backend; remote SHA verified.
 Exact-SHA CI started (run47787858172); outcome still pending at this document update.
+Delivery follow-up fixed Linux verifier output ownership; fix published as09c85c6.
+Its Java run47789273254 was blocked by Maven Central429 before compilation;
+failed-job retry was denied403 by GitHub. No remote Java CI success is claimed.
 See progress for delivery evidence. Previous "local-only" paragraphs below are
 historical implementation checkpoints superseded by this explicit delivery approval.
 Next action: user backend checkpoint review; frontend awaits separate advanced UI
