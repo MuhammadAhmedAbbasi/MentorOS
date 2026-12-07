@@ -33,6 +33,21 @@ Python pytest running), not yet a passing CI claim. This documentation-only foll
 does not alter verified product code; its own head run must also be observed after push.
 No PR was created, no merge/deployment occurred, and frontend remains deferred.
 
+Remote CI follow-up: head56c58bcc run47788042569 failed in the Java verifier after
+all40 Java tests and real teaching/assessment/restart/outage checks passed. Cause:
+Linux root Maven container created backend/target owned by root; subsequent runner
+user could not write public-contract-samples.json. Windows local Docker did not expose
+that ownership distinction. Fix pre-creates the bind-mounted target directory as the
+host user before Maven; no chmod/security bypass or assertion weakening. One targeted
+CI repair cycle used. Recheck locally and on the new exact-SHA Actions run before
+claiming remote CI verification. Original run retained as failure evidence.
+Repair recheck: Linux UID1000 reproduction confirmed root-created directory fails
+while host-owned output permits schema export; full local verifier passed134.08s
+(40 tests, real integration/restart/outages/Compose and verified cleanup), public
+OpenAPI/nine actual instances, Ruff/mypy/diff checks passed. Python job on56c58bcc
+completed successfully; only Java output ownership failed. Fix is limited to verifier
+directory creation and this evidence; application/AI contracts/policies unchanged.
+
 Latest scope authorizes Java/Python integration and learning APIs only. Product phases
 are sequential: same lead owns frontend later in Days 15-16 after reviewed backend
 checkpoint. No frontend changes now. Existing Day 13 working tree remains uncommitted

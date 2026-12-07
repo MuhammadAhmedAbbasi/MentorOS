@@ -80,6 +80,9 @@ def main() -> None:
     env["DATABASE_PASSWORD"] = env["POSTGRES_PASSWORD"]
     cache = ROOT / ".venv" / "day13-m2"
     cache.mkdir(parents=True, exist_ok=True)
+    # Maven runs as root in Docker. Pre-create the bind-mounted output directory
+    # as the host user so later host-side schema export remains writable on Linux.
+    (ROOT / "backend" / "target").mkdir(parents=True, exist_ok=True)
     created_network = False
     compose_project: str | None = None
     try:
