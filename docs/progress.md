@@ -1,3 +1,224 @@
+# Frontend GitHub delivery (2026-12-08, authorized)
+
+User requested "upload on github", authorizing commit and push of the completed
+Days15-16 frontend on feature/day15-frontend and exact-SHA CI followup. No PR, merge,
+deployment, paid/model call or new milestone. Existing local changes preserved;
+baseline17a6c764922fcc0fe9de65d791ea24e5682c07b4, no branch upstream/remote branch.
+Lead owns staging/review/delivery. <=30min delivery budget, <=2 targeted CI repairs
+per cause, no test weakening; preserve backend/AI/frozen artifacts. Recheck frontend
+gates and generated contracts, credential/artifact diff review, commit/push intended
+paths, verify remote SHA and observe all jobs for the exact commit. Docker runtime
+gap remains disclosed independently of publication. Results recorded below.
+
+Pre-delivery2026-12-08 recheck: clean npm ci (zero audit vulnerabilities); public API
+regeneration matches both reviewed hashes; format/lint/strict TypeScript/25unit tests/
+production build passed. Real Java/Python/PostgreSQL Chromium suite **17passed,0skip
+in27.6s**. CI YAML and Compose profile config validate; protected source/schema/frozen
+diff empty; new-file credential/Unicode scan and git diff check clear. Reviewed intended
+frontend/source/tests/config/docs/local synthetic screenshots only; env secrets,
+node_modules/build outputs and auth traces stay ignored. No product source changes
+since preceding independent reviews. Stage owned paths then publish feature branch.
+
+# Day16: frontend integration (2026-12-07, locally verified; container gate open)
+
+Founder approved Midnight/Paper and requested next day; remaining Day15 core
+integration carried forward explicitly, not marked already complete. Baseline and
+acceptance/budgets/ownership in current roadmap. Existing uncommitted A+B preserved
+on feature/day15-frontend, HEAD17a6c76/no upstream. No publishing/deployment/model
+calls authorized. Start10:30UTC,60min ceiling; final counters below.
+Use frontend-design/browser-testing/software-testing workflows; public API only.
+Readiness of isolated Java stack rechecked; actual verification follows below.
+
+## Implemented application and boundaries
+
+Founder-approved Midnight/Paper now has a protected `/learn` student application.
+Shared root auth stays in browser memory across Next client navigation, clears on
+refresh/logout/matching401, and never enters storage/cookies/URLs/logs. New account
+onboarding and settings persist all actual profile fields, including explicit null
+education. Dashboard/catalog/progress/history use Java records exclusively, with
+useful unassessed/empty states. Fractions sessions support authored teaching and
+tracked hints; all three topics support explicit authored assignment/answer flows.
+Correct/incorrect/ambiguous feedback comes from Java; ambiguous consumes assignment
+without decisive score/count updates. No fabricated recommendations or mastery.
+Teacher shows saved messages/source labels, genuine pending states and separate answer
+submission. Session closure is explicit/read-only; session/message feeds paginate and
+deduplicate IDs. Responsive sidebar and collapsible practice/context panel are usable
+by keyboard. `/preview` remains isolated illustration, never an API-error fallback.
+
+Public API types and bounded runtime validation are generated from unchanged Java
+OpenAPI:20 student operations plus2 health/readiness operations. Responses validate
+method/status/shape/nulls/required/extra fields/arrays/basic formats before use. No
+backend business logic, PostgreSQL dependency, policy, model or prompt moved into UI.
+Browser serializes mutations; unknown message/answer results keep exact submission
+ID/version/payload for explicit replay. Definitive4xx/409 permit canonical reload,
+retained input and fresh explicit submission; non-replayable create/assign/close
+require saved-state reconciliation. Drafts survive current-session refresh. Errors
+remain sanitized with safe request IDs and rate-limit timing where exposed.
+
+## Actual verification
+
+Windows Node24.19.0/npm11.17.0; existing locked dependencies, installed Chromium,
+synthetic `mentoros-day15` Java/Python/PostgreSQL stack, authored mode only.
+
+| Executed check | Observed result |
+|---|---|
+| npm run format:check / lint / typecheck | Passed after final edits |
+| npm test | **25 passed**, no failures/skips: API auth lifecycle/replay/timeout/validation, all response schema families, Markdown/math and safe feedback copy |
+| npm run build | Passed standalone production build: /, /preview, /sign-in, /learn (+error/not-found handling) |
+| LIVE_JAVA=1 npm run test:browser | **17 passed**, no skips, final21.4s run |
+| npm run test:browser with owned Java container stopped | **12 passed,5 explicitly skipped** live cases;8.8s, confirms default frontend CI requires no Java service |
+| Actual Java/Python/PostgreSQL journeys | Register/login/me/logout/refresh; persisted onboarding/settings; client-navigation auth; authored teaching/hints; correct/incorrect/ambiguous; session close; owned history/progress; foreign-session404; lost committed response exact replay;409/422 reload/drafts;503/outage;401 expiry;22sessions and22messages pagination |
+| axe WCAG2A/AA/21AA | Zero reported violations on public/auth/preview plus all7 workspace tabs; limited automated coverage |
+| npm run api:generate | Passed, repeated deterministic APItypes SHA25681caef1f7565330f93a86438da69e2ef4067a79d5e9b0a49e5272e376abb2ecc and runtime schemas6084a7a2967a93bdb842e3f442b1ae3448f485623f9011ced136b5296e113b9f |
+| npm audit --omit=dev | Zero vulnerabilities |
+| Compose frontend-profile config / CI YAML parse / git diff --check | Passed |
+| Protected path diff + new-file credential/Unicode scan | Clear; no backend/,src/,tests/,evaluation/,Python deps or public/internal OpenAPI changes |
+| docker build -t mentoros-frontend:day16-local frontend | Blocked before Node base image resolution: Docker Hub OAuth endpoint connection timeout; no image/runtime/nonroot/shutdown success claimed |
+
+Real Chromium images under frontend/artifacts/: live-teacher desktop/tablet/mobile,
+live-dashboard desktop/mobile plus retained prototype viewports. Desktop/mobile were
+visually inspected; tablet rendered/captured and no overflow checked. Screens show
+synthetic accounts and genuinely persisted records. Seven-view live-accessibility.json
+and public accessibility.json have empty violation arrays. No Firefox/WebKit,
+physical-device, screen-reader, performance benchmark or educational-quality claim.
+
+Two independent read-only review rounds found delayedauth/me adoption, old401/newlogin,
+wrong204 validation, definitive-error recovery and refresh-input defects. All confirmed
+findings were fixed/rechecked; final account-switch identity mismatch was closed with
+explicit identity/token reset, id equality and browser regression. Reviewer independently
+reproduced old401 and late-logout/newlogin protections. Lead final diff/security review
+confirmed Java/AI/contract/frozen boundaries. Three repair groups used: initial integration
+lint/build lifecycle; review auth/recovery defects; final UI/feedback/coverage corrections.
+The final input-lock change initially disabled recovery buttons; the existing replay test
+caught it, source cause was corrected and the entire17-test suite passed. One assessment
+test's assumed arithmetic count2 was corrected against seeded catalog (actual1); no
+assertion/gate was removed. Initial host build hit Windows EBUSY because the owned
+standalone server was running; stopped that process before rebuilding successfully. Final tablet screenshot review
+found overly narrow nested practice columns; simplified the tablet CSS, rebuilt and
+reran the affected real journey/screenshot/accessibility check.
+
+## Handoff and remaining gate
+
+Frontend README now covers full architecture/routes/auth/learning/concurrency/API/
+Docker/testing/release preparation. Root README/architecture/API handoff/AGENTS,
+Compose, frontend Docker healthcheck and frontend CI reflect implemented application.
+Backend/AI gates were not rerun because their source/contracts/dependencies are unchanged;
+prior exact-SHA backend CI remains verified baseline, not a new frontend CI result.
+
+Core Day15C+Day16 application is locally implementation-verified. Day16 remains partial
+for container/runtime acceptance and remote CI: registry connectivity blocked practical
+image verification; no Git publication authorized, so frontend workflow has not run
+remotely. Existing Java CI workflow is unchanged. No commit/staging/push/PR/main merge,
+cloud resource, deployment, provider/model call or educational release occurred.
+Current branch remains feature/day15-frontend at17a6c76, no upstream; all frontend
+work is local/uncommitted. Development stack/volume are retained; unrelated mentoros_db
+was untouched. Host preview remains at localhost3000, Java at localhost8000 after
+restarting the owned container from the independence check. See earlier cleanup command.
+
+Final Day16 active window10:30-11:04UTC (about34min elapsed), within60min cap;
+three repair groups/two review rounds used. No further implementation blocker found
+in local core acceptance; open gates are explicitly listed below.
+
+Next unfinished work: frontend image build/nonroot/health/shutdown check once Docker
+Hub is reachable, then separately authorized GitHub delivery and exact-SHA CI followup.
+Future release needs target TLS/origins/operational backup/monitoring/session review;
+current authored curriculum and educational approval limits remain explicit. No automatic
+milestone advance, publishing or deployment is authorized by passing these local tests.
+
+# Day 15: frontend foundation/visual checkpoint (2026-12-07, visual approved)
+
+Historical pre-approval checkpoint below; the Day16 approval and implementation above
+supersede its pending-review and deferred-integration statements.
+
+Latest attached Day15 brief authorizes isolated frontend branch and reversible
+foundation plus runnable design checkpoint; broad design-dependent application work
+waits for founder review. Baseline clean feature/day14-java-backend at
+17a6c764922fcc0fe9de65d791ea24e5682c07b4, upstream matched. Exact-SHA CI47789652892
+completed success for Java and Python (supersedes historical failed-run narrative).
+Created feature/day15-frontend from that exact commit; preserve all historical branches.
+No Git publication, merge, PR, deployment, paid service or model call authorized.
+
+Scope/acceptance/budgets in current roadmap. Start09:52UTC, <=60min active; lead owns
+frontend/, frontend-related Compose/CI/ignore and docs only. No backend business/API/
+AI/frozen changes. Actual node24.19.0/npm11.17.0 available; no frontend/package existed.
+Use public docs/backend-openapi.json (22 operations/19 paths), memory-only24h bearer,
+20s client deadline, no auto mutation retries; preserve submissions/version on explicit
+retry; Java alone computes progress. Authored fractions teaching only; three topics/
+six assessments. Visual preview fixtures explicitly isolated and labeled.
+
+Design directions presented: Midnight/Paper recommended, QuietAcademy, SignalStudio.
+Implement recommended original navy public/editorial serif/warm ivory workspace/cobalt
+prototype, meaningful learning diagram, reduced motion, mobile/keyboard states.
+Acceptance for this checkpoint: independently runnable landing/workspace preview,
+typedclient/foundation, real browser screenshots, lint/types/tests/build, documented
+backend startup/config/Docker and explicit remaining corefrontend MilestoneC work.
+Checkpoint implementation and verification are complete; overall Day15 remains partial.
+Founder review is pending under attached brief sections8/20. No design approval inferred.
+
+Implemented frontend/ Next.js AppRouter/React/strict TypeScript/Tailwind, local licensed
+DM Sans/InstrumentSerif, Lucide/Motion, safe Markdown/math; routes /, /preview,
+/sign-in (and register query). Public Java-generated types and bounded memory-only
+bearer client cover22 operations. Real registration/login/me/logout connection check;
+workspace, composer and practice are explicitly illustrative, never saved or live AI.
+No onboarding/protected dashboard/live teacher/history/assessment UI yet.
+
+Root changes: frontend optional Compose build/public origin; frontend CI job;
+README/env/ignore/AGENTS and current roadmap/progress. Frontend README documents
+directions, architecture, routes, real/demo boundaries, commands, auth/concurrency,
+Docker, visual rationale and remaining MilestoneC/Day16 work. Full changed/new files
+are in Git status; nothing staged/committed/pushed. Baseline HEAD remains17a6c76.
+
+Actual verification (Windows Node24.19.0/npm11.17.0, installed Chromium):
+
+| Command/check | Observed result |
+|---|---|
+| npm ci | Passed clean lockfile installation; ESLint9 unsupported-major warning retained for Next plugin compatibility |
+| npm run api:generate | Passed, public Java spec only; repeated output SHA25681caef1f7565330f93a86438da69e2ef4067a79d5e9b0a49e5272e376abb2ecc |
+| npm run format:check / lint / typecheck / build | Passed after final formatting (production standalone pages /, /preview, /sign-in) |
+| npm test | 14 passed: memory/401/logout/late auth/fetch receiver, bounded errors/timeouts/replay/validation, safe Markdown/math/images |
+| LIVE_JAVA=1 npm run test:browser | 10 passed, no skipped: actual register/login/me/logout/refresh, error fixture, late-response navigation, preview actions, responsive screenshots/keyboard/panel focus, axe |
+| axe WCAG2A/AA/21AA | Zero reported violations on /, /preview, /sign-in; automated limited coverage |
+| npm audit --omit=dev | Zero vulnerabilities; transitive KaTeX overridden to patched direct0.19.1, rendering regression passes |
+| docker compose --env-file .venv/day15.env --profile frontend config --quiet | Passed |
+| docker build -t mentoros-frontend:day15-local frontend | Blocked before build: Docker Hub OAuth token endpoint connection timed out; no image/runtime/nonroot verification claimed |
+| git diff --check / protected path diff | Passed; no Java/Python/tests/evaluation/public or internal OpenAPI/dependency changes |
+
+Chromium actual screenshots: frontend/artifacts/{landing,workspace}-{desktop,tablet,
+mobile}.png at1440x1000,820x1180,390x844; visually inspected desktop/mobile, complete
+landing and readable responsive workspace. No horizontal page/headline overflow;
+reduced motion and mobile navigation/context Escape/focus restoration checked.
+Screenshots/accessibility.json are local review artifacts; auth traces ignored.
+No Firefox/WebKit/physical-device/screen-reader/performance benchmark claim.
+
+Three repair groups: (1) initial typing/lint/render readability and native fetch receiver
+(browser initially made no request, now real Java flow passes); (2) contrast/mobile
+headline clipping/panel focus; (3) independent-review late-auth and closed-sidebar
+keyboard findings, plus remote-image suppression. Two read-only review rounds;
+final reviewer independently reproduced zero late /me requests and zero offscreen
+targets among first16 mobile Tab stops. All confirmed review findings fixed/rechecked.
+One Windows text-read edit temporarily corrupted workspace Unicode, caught by compiler,
+restored through explicit UTF8 handling and verified clean/build/browser. No backend
+defect found or modified. No model/provider/paid calls or frozen evidence edits.
+
+Live stack was isolated Compose project mentoros-day15 using existing local reviewed
+backend/AI images, new synthetic PostgreSQL volume and ignored random-secret env;
+db/ai/backend healthy, Java /ready returned ready at localhost8000. Other mentoros_db
+preserved. Host frontend production preview remains at localhost3000 for founder review.
+Stop owned preview with Ctrl+C; stop only this isolated stack with:
+`docker compose --env-file .venv/day15.env -p mentoros-day15 -f compose.yaml -f .venv/day15-compose.yaml down`.
+Volume is retained; no unrelated resources deleted. Server auth sessions expire naturally
+when browser refresh/leaving discards memory token; explicit logout requests revocation.
+
+Frontend CI is configured, not remotely executed (no publication authorized). Prior
+backend exact-SHA47789652892 success is historical verified baseline, not frontend CI.
+Final checkpoint work09:52-10:24UTC (about32min elapsed, within60min cap), three repair
+groups and two review rounds consumed; no unresolved implementation blocker at the
+visual checkpoint. Remaining broad work waits for the explicit visual review gate.
+API DTOs are compile-time generated, not complete runtime-validated; MilestoneC needs
+full session/conflict refresh/replay UI, protected navigation, real profile/dashboard/
+teacher/history and assessment integration. Container verification remains blocked by
+registry connectivity. No production-readiness or educational-release claim.
+
 # Day 14: core backend integration (2026-12-07, locally verified)
 
 ## Authorized GitHub delivery (2026-12-07)

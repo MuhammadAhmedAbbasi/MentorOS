@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/",
+    "violations": []
+  },
+  {
+    "path": "/preview",
+    "violations": []
+  },
+  {
+    "path": "/sign-in",
+    "violations": []
+  }
+]

@@ -1,5 +1,13 @@
 # Java backend integration handoff
 
+## Day16 frontend continuation
+
+The founder approved Midnight/Paper. The real `/learn` student application now consumes
+this unchanged Java contract for auth, profile, dashboard, sessions, authored teaching,
+assessment, progress and paginated history. See frontend/README.md and current progress
+for actual browser results and the open frontend container gate. Earlier frontend-deferred
+statements below describe the completed backend phase, not current application status.
+
 ## Day 14 complete backend checkpoint
 
 Java 21/Spring Boot backend/ now implements the student API described in

@@ -1,6 +1,24 @@
 # MentorOS engineering workflow
 
-## Current authorized extension: Day 14 Java backend
+## Current authorized extension: Days15-16 frontend integration
+
+Latest2026-12-08 user instruction "upload on github" authorizes commit/push of the
+existing frontend feature branch and exact-SHA CI followup, superseding earlier
+local-only statements for this scope. No PR/merge/deployment/new milestone authority.
+
+Founder approved Midnight/Paper and requested the next day on2026-12-07. Day16
+now authorizes completing remaining Day15 core app plus frontend integration,
+assessment/history, verification and deployment preparation. Preserve the existing
+uncommitted branch work; no Git publication, deployment, paid/model calls or backend/
+AI contract changes. Current scope and evidence are recorded in roadmap/progress.
+
+The latest attached Day15 brief approves frontend foundation and a runnable visual
+checkpoint on feature/day15-frontend from reviewed17a6c76. Next.js/TypeScript in
+frontend/; public Java API types only. Preserve Java/Python/frozen behavior. Prototype
+landing/workspace then pause broad design-dependent MilestoneC until founder visual
+review. Reversible API/components/config work may proceed; no Git publication,
+frontend deployment, paid service, live inference or educational release authorized.
+See current roadmap/progress/frontend guidance. Historical Day14 scope follows.
 
 The latest 2026-12-07 strategy authorizes core learning APIs/Java-Python integration
 for Day 14, after rechecking Day 13. Backend/frontend development phases are sequential;
