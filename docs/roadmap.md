@@ -5,6 +5,12 @@ Days15-16 frontend feature branch and verify exact-SHA Actions, no PR/merge/depl
 See current progress for scope/checks/published SHA/CI; historical local-only statements
 below describe the preceding implementation checkpoint.
 
+Published frontend implementation681f23dd14b350770ec240d1b9d7084b3dcb0d15;
+exact-SHA Actions47977223187 passed frontend/Java/Python. See progress for evidence.
+No PR/merge/deploy; next review step is separately authorized PR preparation and the
+remaining frontend container verification. Documentation-only delivery followup
+does not alter the passing implementation.
+
 ## Day16: approved frontend integration (2026-12-07, local core verified; container gate open)
 
 Founder: "It is fine, let's proceed to next day" approves Midnight/Paper and authorizes
