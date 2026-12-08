@@ -1,4 +1,14 @@
 # Python
+# Frontend dependencies, build outputs and local browser artifacts
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/
+frontend/.env*
+!frontend/.env.example
+
 # Java backend build output and native environment files
 backend/target/
 backend/.env

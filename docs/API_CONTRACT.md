@@ -5,6 +5,12 @@ Local coordination contract prepared 2026-12-07. The user selected **Java/Spring
 sequential phases owned by the same lead; frontend begins after checkpoint review.
 This document is the shared handoff, not proof of browser acceptance.
 
+Day16 frontend now consumes this unchanged public contract from `/learn`, after
+memory-only Java authentication. Generated TypeScript/runtime response schemas,
+canonical conflict recovery, explicit assessment assignments and exact turn replay
+are implemented in frontend/. Actual browser evidence is in progress; public schema
+and Java/Python contracts are preserved. See frontend/README.md for routes/workflows.
+
 The existing [openapi.json](openapi.json) and [internal contract](api-contracts.md)
 remain the executable **internal AI** API. The Java backend's public specification
 is generated from its running application at `/v3/api-docs` into

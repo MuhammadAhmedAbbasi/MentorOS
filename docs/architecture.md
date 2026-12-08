@@ -1,9 +1,24 @@
 # Standalone AI architecture
 
+## Day16 browser application
+
+Approved Midnight/Paper frontend in `frontend/` uses Next.js AppRouter/React/TypeScript.
+The root in-memory auth provider survives client navigation, never a page refresh.
+`/learn` gates all profile/dashboard/catalog/session/assessment/history views on that
+identity. The centralized client uses public Java HTTP only, generated TypeScript and
+bounded runtime schemas from backend-openapi.json, and no database/provider credentials.
+Java remains authoritative for identity, ownership, versions, replay and progress.
+The browser serializes mutations; uncertain teaching/answer responses retain exact
+submission payloads, while versioned create/assign/close actions require canonical
+reload before another explicit action. No silent mock or educational score calculation.
+Authored teaching is labeled; only explicit assignments/verified attempts affect progress.
+Root optional frontend Compose profile builds its own nonroot standalone application.
+Actual source/testing and container gaps are in progress and frontend/README.md.
+
 ## Day 14 Java learning integration
 
-Sequential phases: backend now; Next.js/TypeScript frontend later after checkpoint
-review. Java accounts/auth/profile remain unchanged. `learning/` owns explicit session,
+Sequential phases: Java backend checkpoint preceded the now-approved frontend.
+Java accounts/auth/profile remain unchanged. `learning/` owns explicit session,
 assignment and turn workflows; `catalog/` exposes finite key-free curriculum;
 `dashboard/` reads evidence-backed summaries; `ai/` performs bounded authenticated
 HTTP and strict existing-v1 response validation. The Python graph/policy/runtime stays
@@ -11,7 +26,7 @@ independent of PostgreSQL. No AI code is relocated or replaced.
 
 ```mermaid
 flowchart LR
-    Frontend[Next.js frontend: deferred] -->|Student bearer, public v1| Java[Java Spring Boot backend]
+    Frontend[Next.js student application] -->|Student bearer, public v1| Java[Java Spring Boot backend]
     Java -->|Accounts and authoritative learning transactions| DB[(Private PostgreSQL)]
     Java -->|Service bearer and bounded inline snapshot| AI[Existing Python internal v1 API]
     AI --> Graph[Existing deterministic tutoring graph]

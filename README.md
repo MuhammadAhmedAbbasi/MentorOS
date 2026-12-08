@@ -4,7 +4,10 @@ Day14 core backend lives in [backend/](backend/README.md), with Java-owned sessi
 authored assessments/history/progress and existing Python integration. Configure
 DATABASE_PASSWORD and SERVICE_TOKEN in local untracked .env, then
 `docker compose up --build -d db ai backend`. Both product phases are now owned by the
-same lead sequentially; Next.js/TypeScript frontend waits for backend checkpoint review.
+same lead sequentially. The Day15 [frontend design checkpoint](frontend/README.md)
+now runs in `frontend/`. Approved Midnight/Paper now includes the real student
+application at `/learn`: onboarding, dashboard, authored teaching, assessment,
+progress and history. Container verification remains blocked; see frontend handoff.
 See the [public contract](docs/API_CONTRACT.md) and [handoff](docs/backend-handoff.md).
 
 The [student API contract](docs/API_CONTRACT.md) is separate from the internal AI
